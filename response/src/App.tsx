@@ -1,6 +1,8 @@
-import { useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { apply, start, total, type Action, type Decision } from './desk'
 import { Evidence, ReportSheet } from './Evidence'
+import { requestsEncore } from './encore'
+import { EncoreDialog } from './EncoreDialog'
 import { exercise } from './exercise'
 import { alternatives, orderFiles } from './files'
 import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
@@ -68,6 +70,8 @@ export default function App() {
   const [view, setView] = useState<View>('Evidence')
   const [record, setRecord] = useState('')
   const [modal, setModal] = useState<Modal>()
+  const [encore, setEncore] = useState(false)
+  const closeEncore = useCallback(() => setEncore(false), [])
   const [notice, setNotice] = useState('')
   const panel = useRef<HTMLDivElement>(null)
   const orders = useMemo(() => orderFiles(desk.files), [desk.files])
@@ -90,6 +94,7 @@ export default function App() {
     setDesk(next)
     setModal(undefined)
     if (next === desk) return
+    if (action.kind === 'add' && requestsEncore(action.input)) setEncore(true)
     setNotice(next.log.at(-1)?.text || '')
     if (action.kind === 'add' || action.kind === 'merge' || action.kind === 'split') show('Evidence')
     if (action.kind === 'undo') show(view === 'Staff warning' ? view : 'Evidence')
@@ -136,6 +141,7 @@ export default function App() {
       </main>
       <div className="banner stamp">Fictional exercise</div>
       <div className="sr-only" role="status">{notice}</div>
+      {encore && <EncoreDialog close={closeEncore} />}
       {modal && <Dialog title={titles[modal.kind]} close={() => setModal(undefined)}>
         {modal.kind === 'add' && <Intake files={desk.files} full={total(desk.files) >= capacity} commit={commit} />}
         {modal.kind === 'edit' && <EditForm file={file} commit={commit} />}

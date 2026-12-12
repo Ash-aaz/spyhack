@@ -5,6 +5,7 @@ import { defineConfig } from 'vite'
 // Use static, same-origin assets. The production desk has no data connections.
 const policy = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'",
+  "img-src data:",
   "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "object-src 'none'",
 ].join('; ')
 
