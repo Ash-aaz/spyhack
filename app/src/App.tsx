@@ -109,17 +109,16 @@ export default function App() {
           <DeskNav />
         </div>
         {dialogs}
-        <main className="mx-auto w-full max-w-[960px] flex-1 p-6">
-          <div className="border border-ink bg-sheet px-10 py-8" style={{ fontSize: 18, lineHeight: '28px' }}>
-            <nav aria-label="Steps" className="no-print flex items-center gap-8">
+        <main className="mx-auto w-full max-w-[960px] flex-1 p-3 sm:p-6">
+          <div className="border border-ink bg-sheet px-4 py-6 wrap-anywhere sm:px-10 sm:py-8" style={{ fontSize: 18, lineHeight: '28px' }}>
+            <nav aria-label="Steps" className="no-print flex flex-wrap items-center gap-x-3 gap-y-2 text-body sm:gap-x-8 sm:text-[18px]">
               {STEPS.map(([id, label], i) => (
                 <button key={id} type="button" aria-current={step === id ? 'step' : undefined} onClick={() => setStep(id)}
-                  className="link font-form" style={{ textDecoration: step === id ? 'underline' : 'none', fontWeight: step === id ? 600 : 400 }}>
+                  className="link whitespace-nowrap font-form" style={{ textDecoration: step === id ? 'underline' : 'none', fontWeight: step === id ? 600 : 400 }}>
                   {i + 1} {label}
                 </button>
               ))}
-              <span className="flex-1" />
-              <button type="button" className="link" onClick={() => echo.startDemo()}>Tutorial</button>
+              <button type="button" className="link ml-auto" onClick={() => echo.startDemo()}>Tutorial</button>
             </nav>
 
             {step === 'add' && (
