@@ -6,6 +6,7 @@ import { Inbox } from './components/Inbox'
 import { ItemSheet } from './components/ItemSheet'
 import { Trace } from './components/Trace'
 import { useEcho } from './state/useEcho'
+import { Instructions } from './components/Instructions'
 import { RegistryDemo } from './components/RegistryDemo'
 import { CaseDialog } from './components/CaseDialog'
 import { CaseShelf } from './components/CaseShelf'
@@ -75,7 +76,7 @@ export default function App() {
   if (echo.demo) {
     const leave = () => {
       echo.endDemo()
-      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.guide-entry')?.focus())
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('.guide-entry, .desk-help > summary, [aria-current="step"]')?.focus())
     }
     return (
       <main className="guide-page">
@@ -118,6 +119,7 @@ export default function App() {
             <a href="../" style={{ ...linkStyle, fontSize: 26, lineHeight: 1.1, fontWeight: 700, letterSpacing: '-.045em' }}>ECHO</a>
             <span aria-current="page" style={{ fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 6, textDecorationThickness: 2 }}>Registry</span>
           </nav>
+          <Instructions onTutorial={echo.startDemo} />
           <details className="relative">
             <summary className="cursor-pointer" style={{ listStyle: 'none' }}>More</summary>
             <div className="absolute right-0 z-10 mt-2 flex w-56 flex-col gap-2 border border-ink bg-sheet p-4">
