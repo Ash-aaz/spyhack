@@ -1,0 +1,11 @@
+# Files the deployment does not need, and anything secret.
+.git
+.claude
+claude
+.env*
+**/.env*
+docs
+test
+**/node_modules
+dist
+**/dist

@@ -512,7 +512,6 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end()
   if (req.method !== 'POST') return res.status(405).json({ ok: false, reason: 'This address only accepts POST requests.' })
   const key = process.env.GEMINI_API_KEY
-  if (!key) return res.status(500).json({ ok: false, reason: 'The model key is not set on the server.' })
   if (tooMany()) return res.status(429).json({ ok: false, reason: 'Too many requests in the last minute. Wait a moment and try again.' })
 
   let body = req.body
@@ -534,6 +533,8 @@ export default async function handler(req, res) {
   } catch (e) {
     return res.status(400).json({ ok: false, reason: e instanceof Refuse || e instanceof AnalystError ? e.message : 'The request could not be read.' })
   }
+  // Reading a link or a PDF needs no model, so only the model tasks need the key.
+  if (!key) return res.status(500).json({ ok: false, reason: 'The model key is not set on the server, so the model features are switched off. Links and PDFs can still be read.' })
   try {
     const { model, result } = await ask(key, spec, typeof body.model === 'string' ? body.model : undefined)
     return res.status(200).json({ ok: true, task, model, result })
