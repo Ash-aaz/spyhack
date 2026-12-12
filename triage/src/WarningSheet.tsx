@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { levelOf, type CaseFile } from './files'
-import { indicators, indicatorCopy, template, warningCopy } from './warning'
+import { checkWording, indicators, indicatorCopy, template, warningCopy } from './warning'
 
 interface Props {
   file: CaseFile
@@ -31,6 +31,8 @@ function Copy({ name, value }: { name: string, value: string }) {
 
 export function Warning({ file, inspect, edit, approve }: Props) {
   const list = indicators(file)
+  const wording = file.draft ?? template(file)
+  const error = checkWording(file, wording)
   const status = file.approved ? 'Approved locally / AJ / ' + file.approved : 'Draft for review'
   return (
     <article className="content warning">
@@ -45,15 +47,16 @@ export function Warning({ file, inspect, edit, approve }: Props) {
       <p className={file.approved ? 'pencil' : 'label'}>{status}</p>
       <div className={file.draft ? 'pencil grouping' : 'machine grouping'}>
         <span className="label">{file.draft ? 'Analyst wording' : file.approved ? 'Machine draft, approved' : 'Machine draft'}</span>
-        <p className="original">{file.draft ?? template(file)}</p>
+        <p className="original">{wording}</p>
       </div>
       <div className="refs">
         <span className="label">Reports on file</span>
         {file.reports.map(r => <button className="link typed" key={r.id} onClick={() => inspect(r.id)}>{r.id}</button>)}
       </div>
       <p className="label">Check the evidence before approval. Nothing is sent or blocked.</p>
+      {error && <p role="alert">{error}</p>}
       <div className="cluster warning-actions">
-        {!file.approved && <button className="btn primary" onClick={approve}>Approve locally</button>}
+        {!file.approved && <button className="btn primary" disabled={!!error} onClick={approve}>Approve locally</button>}
         {file.approved && <Copy name="warning" value={warningCopy(file)} />}
         <button className="btn" onClick={() => window.print()}>Print review</button>
       </div>

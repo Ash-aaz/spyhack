@@ -109,3 +109,15 @@ it('bounds the register and restores up to the last fifty changes', () => {
   expect(total(desk.files)).toBe(capacity - 50)
   expect(desk.log).toHaveLength(capacity + 50)
 })
+
+it('distinguishes an indicator containing an ID-shaped label from an unsupported citation', () => {
+  for (const host of ['r-312.example', 'help.r-312.example', 'desk.example']) {
+    const file = group([record(41, { destination: host, text: 'Winter timetable update' })])[0]
+    const text = template(file)
+    expect(checkWording(file, text)).toBeUndefined()
+    expect(checkWording(file, text + ' See R-312.')).toContain('R-312 is outside this file')
+    expect(checkWording(file, text + ' See R-041.')).toBeUndefined()
+    const approved = act(start(file.reports), { kind: 'approve' })
+    expect(approved.files[0].approved).toBeTruthy()
+  }
+})

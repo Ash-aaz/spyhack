@@ -47,7 +47,11 @@ export function checkWording(file: CaseFile, text: string): string | undefined {
   if (/(?:\w+:\/\/|@|[\p{L}\p{N}]\.[\p{L}\p{N}]|(?:mailto|tel|data|javascript):)/iu.test(text.replaceAll('[@]', ''))) {
     return 'Remove addresses and links. Use the bracketed indicators below.'
   }
-  const unknown = (text.match(/\bR-\d+\b/gi) || []).find(ref => !file.reports.some(r => r.id === ref))
+  // Mask only complete reported indicators. A host label can look like an ID,
+  // but a separate reference to the same number must still be validated.
+  const prose = indicators(file).reduce((s, row) => s.replaceAll(row.value.toLowerCase(), ' '), text.toLowerCase())
+  const known = new Set(file.reports.map(r => r.id))
+  const unknown = (prose.toUpperCase().match(/\bR-\d+\b/g) || []).find(ref => !known.has(ref))
   if (unknown) return `${unknown} is outside this file. Check the citations.`
 }
 
