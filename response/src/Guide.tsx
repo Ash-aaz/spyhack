@@ -53,7 +53,7 @@ export function Guide() {
       <p className="machine grouping">Violet dashes mark rule suggestions and template drafts. The desk uses no language model.</p>
       <p className="pencil">Blue pencil shows your decisions under the exercise initials AJ.</p>
       <h3>Undo a change or start again</h3>
-      <p>Use <strong>Undo last</strong> in the analyst log to reverse up to 50 changes. <strong>Reset</strong> restores the original reports. Leaving or reloading the page clears this session. Copies and printouts remain outside the desk.</p>
+      <p>Use <strong>Undo last</strong> to reverse up to 50 changes. Reloading clears the exercise. Choose <strong>Open cases</strong> to switch between named cases saved in this browser or delete one. Export and duplicate copy reports only. Keep copies and printouts private.</p>
     </div>
   )
 }

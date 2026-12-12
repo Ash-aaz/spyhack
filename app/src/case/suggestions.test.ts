@@ -18,7 +18,7 @@ const accept = entry(1, { kind: 'model', key: linkKey(link), label: 'E-002 and E
 describe('Registry model suggestions', () => {
   it('never forwards URLs, question, approval, log or other fields', async () => {
     const send = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-      expect(url).toBe('/api/model')
+      expect(url).toBe('/api/model/')
       expect(init?.method).toBe('POST')
       const { task, records } = JSON.parse(String(init?.body))
       expect(records).toEqual(file.items.map(i => ({ source: i.source.name, text: i.text, id: i.id })))

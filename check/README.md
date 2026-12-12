@@ -12,7 +12,7 @@ ECHO Check reads how a pasted report is sourced, which means it shows who the re
 4. Across filed reports, trace explicit references (address, named source, repost); shared wording of 6+ words is only a possible link and never merges two reports.
 5. Standing for each report on its own (independence counts are shown across all included reports): Corroborated in the text (2+ independent named first-hand sources, where people from one organisation count as one), Single named source, Relayed only, Anonymous only, Unsourced, each with a handling line.
 
-The rules are deterministic TypeScript in `src/engine/` and run in the browser, and pasted text read by the rules alone never leaves it. Links, images and clips are read by Google's Gemini model through the site's `/api/model` endpoint, and the analyst can ask the same model to search the web for a report's named sources; its output is shown as a suggestion and never changes the rule-based marks. Set `VITE_API_BASE` to point a local build at a deployed endpoint. The analyst can re-mark any sentence, exclude a report and set confidence; every action is a dated, initialled line in the analyst log with Undo, kept in `localStorage` under `echo-check-v1`.
+The TypeScript rules in `src/engine/` read pasted text locally. Link, media and verification actions use the site's `/api/model/` endpoint. Set `VITE_API_BASE` to point a local build at a deployed endpoint. The analyst can re-mark any sentence, exclude a report and set confidence. Each case has its own log with Undo. Cases are kept in `localStorage` under `echo-check-cases-v2`. Existing work in `echo-check-v1` is read on migration and the original log stays intact.
 
 ## Run
 

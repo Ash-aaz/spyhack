@@ -15,4 +15,6 @@ npm test          # runs each desk's tests
 | `/check/` | `check/` | ECHO Check |
 | `/response/` | `response/` | ECHO Response |
 
-Each folder is a self-contained Vite app with its own dependencies. Nothing is imported across folders. Vercel: one project, Root Directory = repository root.
+Read [the guided walkthrough](docs/Walkthrough.md) for sample data, expected decisions, limitations and the combined browser check. Append `?demo=1` to any desk URL to start its tutorial.
+
+Each desk builds with Vite and its own dependencies. The desks share tutorial styles and navigation from `tutorial/`. The cover loads the supplied staff photos on demand. The Vercel project uses the repository root.

@@ -73,7 +73,7 @@ export const asReviewedLink = (link: LinkSuggestion): Link => ({
 export async function requestSuggestions(items: Item[], send: typeof fetch = fetch): Promise<Suggestions> {
   const records = items.map(({ id, source, text }) => ({ id, text, source: source.name }))
   const request = async (task: 'claims' | 'links') => {
-    const response = await send('/api/model', {
+    const response = await send('/api/model/', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit',
       body: JSON.stringify({ task, records }), signal: AbortSignal.timeout(15000),
     })
