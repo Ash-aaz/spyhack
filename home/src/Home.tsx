@@ -7,6 +7,13 @@ const desks = [
   { id: 'registry', name: 'Registry', purpose: 'Trace a claim to its sources and write a brief.' },
   { id: 'check', name: 'Check', purpose: 'Check a claim in a document, link, image or clip.' },
 ]
+// One desk is entered in three challenges, so the cover says how it answers each of them.
+const CHALLENGES = [
+  { name: 'Intelligence Evolved', answer: 'It covers analysis, dissemination and feedback, since it traces a claim to its sources, shows which reports are copies and writes a brief that cites its evidence.' },
+  { name: 'No Time to Lie', answer: 'It shows when a story that many reports repeat comes from one source, and it works on reports you paste or upload yourself.' },
+  { name: 'From Manchester with Love', answer: 'It answers NCSC problem AI3 by grouping related reports about an incident and keeping every AI suggestion open to challenge by the analyst.' },
+]
+
 const demo = built.has('registry') ? 'registry' : desks.find(d => built.has(d.id))?.id
 
 function SourceTrace() {
@@ -57,6 +64,18 @@ export default function Home() {
                 {built.has(id)
                   ? <a className="cover-tutorial" href={'./' + id + '/?demo=1'} aria-label={name + ' tutorial'}>Tutorial</a>
                   : <span className="cover-unavailable">Unavailable</span>}
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section className="cover-desks" aria-labelledby="challenges-title">
+          <h2 id="challenges-title">How Registry answers each challenge</h2>
+          <ol>
+            {CHALLENGES.map(({ name, answer }) => (
+              <li key={name} className="cover-row">
+                <span className="cover-desk">{name}</span>
+                <span className="cover-purpose">{answer}</span>
+                <a className="cover-tutorial" href="./registry/" aria-label={'Open Registry for ' + name}>Open</a>
               </li>
             ))}
           </ol>
