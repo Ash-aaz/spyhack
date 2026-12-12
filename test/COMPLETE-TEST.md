@@ -20,7 +20,7 @@ Everything in `test/` is invented. Don't load real personal data.
 ## 1. Registry: built-in case
 | # | Do | Expect | Seen working |
 | --- | --- | --- | --- |
-| 1.1 | Open Registry, **Reset case** | 24 records; first finding reads 22 mentions, 1 traced origin, 1 unresolved link | Y |
+| 1.1 | Open Registry, **Show the evidence**, **Reset case** | 24 records; first finding reads 22 mentions, 1 traced origin, 1 unresolved link | Y |
 | 1.2 | **Show 20 copies**, then hide them | Copies fan out and stack again; counts do not change | N |
 | 1.3 | Click the dashed **Possible link** | A slip explains the shared words and says wording alone proves nothing | Y |
 | 1.4 | **Add 10 copies** | Mentions 22 → 32; origins stay at 1; the brief does not change | Y |
@@ -33,10 +33,10 @@ Everything in `test/` is invented. Don't load real personal data.
 ## 2. Registry: your own case
 | # | Do | Expect | Seen working |
 | --- | --- | --- | --- |
-| 2.1 | **New case**, paste `registry/brindle-market-paste.txt`, **Open case** | 4 records; "All records": 4 mentions, 2 origins, 2 unresolved links | Y |
-| 2.2 | **New case**, **Import JSON or CSV**, `registry/marlow-footbridge.json` | 12 records; finding 1: 8 mentions, 1 origin (E-001), 1 unresolved (E-008), **Show 6 copies**; finding 2: 1 mention | Y |
+| 2.1 | From the summary, **Add** then **New case**. On the full desk choose **New case** directly, paste `registry/brindle-market-paste.txt`, **Open case** | 4 records; "All records": 4 mentions, 2 origins, 2 unresolved links | Y |
+| 2.2 | **New case**, **Import JSON, CSV or PDF**, `registry/marlow-footbridge.json` | 12 records; finding 1: 8 mentions, 1 origin (E-001), 1 unresolved (E-008), **Show 6 copies**; finding 2: 1 mention | Y |
 | 2.3 | Same with `registry/saltmarsh-boathouse.csv` | 6 records; 5 mentions, 1 origin, 1 unresolved (E-005) | Y |
-| 2.4 | Upload `registry/brindle-market.pdf` | The four paragraphs match the text file and open as four records | Local browser and server reader |
+| 2.4 | Upload `registry/brindle-market.pdf` | Choose **Show the evidence** after opening. The four records match the text file | Local browser and server reader |
 | 2.5 | In the Marlow case open **E-010** and record what it says about the claim | The finding changes; undo restores it | N |
 | 2.6 | **New case** again with **Ask Gemini for suggestions** ticked | Suggestions arrive marked as the model's, each with quoted words; nothing counts until accepted. If the model fails, one sentence says so and the rules still run | N |
 | 2.7 | **Open cases**: switch between your cases and Northbridge | Each case is exactly as you left it | N |

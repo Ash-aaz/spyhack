@@ -4,7 +4,7 @@ The [live exercise](https://spyhack-liart.vercel.app/) uses fictional records. T
 
 | Desk | Start here | Local files | Online inputs |
 | --- | --- | --- | --- |
-| Registry | **New case**, one record per paragraph | JSON or CSV up to 64 KB | PDF |
+| Registry | **Add**, then **New case**, one record per paragraph | JSON or CSV up to 64 KB | PDF |
 | Check | **Add**, one or several reports | A JSON case file up to 1 MB | PDF, link, image or short clip |
 | Response | **Add**, one report per paragraph | JSON or text up to 4 MiB, 200 reports per case | PDF |
 
@@ -17,12 +17,12 @@ A new case never replaces the built-in one. **Open cases** lists every case in t
 ## Registry (`test/registry/`)
 
 ### A. The quick one: paste four paragraphs
-1. Open Registry and press **New case**.
-2. Paste the contents of `brindle-market-paste.txt` into **Reports**. Press **Open case**.
+1. Open Registry. On the summary, select **Add** then **New case**. In the full desk, select **New case** directly.
+2. Paste the contents of `brindle-market-paste.txt` into **Reports**. Press **Open case**, then **Show the evidence** on the summary.
 
 **What you should see:** 4 records, one finding called "All records" with 4 mentions, 2 traced origins and 2 unresolved links. Pasted paragraphs carry no source names or addresses, so Registry can only compare wording. That is the honest result for bare text.
 
-To test the PDF reader, open **New case** and **Import JSON, CSV or PDF**. Choose `brindle-market.pdf`, compare the four paragraphs with the text file and press **Open case**. Leave **Ask Gemini for suggestions** unticked for the same result.
+To test the PDF reader, open **New case** and **Import JSON, CSV or PDF**. Choose `brindle-market.pdf`, compare the four paragraphs with the text file and press **Open case**. On the summary, select **Show the evidence** to inspect each record. Leave **Ask Gemini for suggestions** unticked for the same result.
 
 ### B. Upload a case file
 1. **New case**, open **Import JSON, CSV or PDF**, choose `marlow-footbridge.json`. Give it a name. Press **Open case**.
