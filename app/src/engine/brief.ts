@@ -18,28 +18,29 @@ export function draftBrief(caseFile: CaseFile, items: Item[], a: Assessment): Pa
   const claim = (id: string) => caseFile.claims.find((c) => c.id === id)!
   const stop = (s: string) => s.replace(/\.$/, '')
 
-  const judgements = a.findings.map((f) => {
-    const counted = f.origins.filter((o) => o.counted).map((o) => o.id)
-    return f.confidence.level === 'low'
-      ? `${stop(claim(f.claimId).judgementUnverified)}${cite(f.against)}.`
-      : `${stop(claim(f.claimId).judgementSupported)}${cite(counted)}.`
-  })
+  const describe = (id: string) => {
+    const src = byId.get(id)!.source
+    return `${id} (${src.name}, ${src.reliability}, ${RELIABILITY_WORDS[src.reliability]})`
+  }
 
+  // What the record establishes. This follows the eligible evidence, not the confidence level.
+  const judgements = a.findings.map((f) =>
+    f.firstHand.length ? `${stop(claim(f.claimId).judgementSupported)}${cite(f.firstHand)}.` : `${stop(claim(f.claimId).judgementUnverified)}${cite(f.against)}.`,
+  )
+
+  // Names origins and unresolved items, never volumes: more copies of one report leave this text unchanged.
   const evidenceFor = a.findings.map((f) => {
-    const parts = [`${f.short}: ${plural(f.mentions.length, 'mention')}, ${plural(f.tracedOrigins, 'traced origin')}, ${plural(f.unresolvedLinks, 'unresolved link')}.`]
-    for (const o of f.origins) {
-      const src = byId.get(o.id)!.source
-      if (o.counted) {
-        parts.push(`${o.id} (${src.name}, ${src.reliability}, ${RELIABILITY_WORDS[src.reliability]})${o.copies.length ? ` with ${plural(o.copies.length, 'copy').replace('copys', 'copies')}` : ''}.`)
-      } else {
-        parts.push(`${o.id} is excluded from the assessment${o.copies.length ? `; ${plural(o.copies.length, 'mention')} depend on it` : ''}.`)
-      }
-    }
-    if (f.tracedOrigins === 0 && f.mentions.length) parts.push('No traced origin remains in the assessment.')
-    else if (f.mentions.length > f.tracedOrigins + f.unresolvedLinks) parts.push('Repetition shows reach, not corroboration.')
+    const parts: string[] = []
+    const reported = f.origins.filter((o) => o.counted && !o.firstHand)
+    const firstHand = f.origins.filter((o) => o.counted && o.firstHand)
+    if (reported.length) parts.push(`The repeated reports trace to ${plural(reported.length, 'observed origin')}: ${reported.map((o) => describe(o.id)).join(', ')}.`)
+    if (firstHand.length) parts.push(`First-hand ${firstHand.length === 1 ? 'record' : 'records'}: ${firstHand.map((o) => describe(o.id)).join(', ')}.`)
+    for (const o of f.origins) if (!o.counted) parts.push(`${o.id} is excluded from the assessment${o.copies.length ? '; the mentions that trace to it have no eligible origin' : ''}.`)
+    if (f.tracedOrigins === 0) parts.push('No traced origin remains in the assessment.')
     for (const l of f.unresolved) parts.push(`${l.from} gives no reference; possible link to ${l.to} unresolved.`)
+    if (reported.some((o) => o.copies.length)) parts.push('Repetition shows reach, not corroboration.')
     for (const g of f.gaps) if (!g.open) parts.push(`${stop(g.text)}${cite(g.ids)}.`)
-    return parts.join(' ')
+    return `${f.short}: ${parts.join(' ')}`
   })
 
   const evidenceAgainst = a.findings.map((f) =>

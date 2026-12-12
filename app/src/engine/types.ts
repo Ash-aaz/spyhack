@@ -59,6 +59,8 @@ export interface ClaimDef {
 }
 
 export interface GapDef {
+  /** Name a decision rule can refer to. */
+  id?: string
   text: string
   /** The gap closes once a first-hand record supports the claim. */
   closedWhenFirstHand?: boolean
@@ -71,14 +73,22 @@ export interface GapDef {
 }
 
 export interface Gap {
+  id?: string
   text: string
   ids: string[]
   open: boolean
 }
 
+/**
+ * A rule for the recommended action. It reads the evidence, never the analyst's confidence:
+ * the analyst can hold any confidence without changing what the record establishes.
+ * The first rule whose condition holds is used. A rule with no claim always holds.
+ */
 export interface DecisionRule {
   claim?: string
-  atLeast?: Level
+  /** 'first-hand': an eligible first-hand record supports the claim. 'gap-closed': the named gap is closed by eligible evidence. */
+  requires?: 'first-hand' | 'gap-closed'
+  gap?: string
   judgement: string
   nextAction: string
 }
@@ -139,6 +149,8 @@ export interface Finding {
   mentions: string[]
   origins: Origin[]
   tracedOrigins: number
+  /** Counted origins that are first-hand records. The claim is supported when there is at least one. */
+  firstHand: string[]
   /** Possible links from included mentions. Never merged into an origin. */
   unresolved: Link[]
   unresolvedLinks: number

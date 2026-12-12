@@ -70,7 +70,7 @@ describe('plan test 1: many reports trace to one claim source', () => {
     expect(f.mentions.length).toBe(32)
     expect(f.tracedOrigins).toBe(1)
     expect(f.unresolvedLinks).toBe(1)
-    expect(f.confidence).toEqual({ ...b.confidence, reasons: f.confidence.reasons })
+    expect(f.confidence).toEqual(b.confidence)
     expect(f.confidence.level).toBe('low')
     expect(f.gaps).toEqual(b.gaps)
     expect(after.judgement).toBe(before.judgement)
@@ -152,7 +152,7 @@ describe('the independent record', () => {
     const f = finding(after, 'C2')
     expect([f.mentions.length, f.tracedOrigins, f.unresolvedLinks]).toEqual([2, 2, 0])
     expect(f.confidence.level).toBe('high')
-    expect(f.gaps).toEqual([{ text: 'Unauthorised replacement.', ids: ['E-025'], open: false }])
+    expect(f.gaps).toEqual([{ id: 'authorisation', text: 'Unauthorised replacement.', ids: ['E-025'], open: false }])
     expect(after.judgement).toBe('Warn staff about the unauthorised replacement messages.')
   })
   it('one first-hand record of a compromise changes the allegation where ten copies did not', () => {
@@ -197,6 +197,53 @@ describe('analyst log', () => {
     const cited = v.signature.match(/E-\d{3}/g) ?? []
     expect(cited.length).toBeGreaterThan(5)
     for (const id of cited) expect(ids.has(id)).toBe(true)
+  })
+})
+
+describe('COD-B checks from issue #3', () => {
+  let n = 100
+  const entry = (act: Act): Entry => ({ id: ++n, at: now.toISOString(), initials: 'AJ', act })
+  const para = (v: ReturnType<typeof view>, k: string) => v.brief.find((p) => p.key === k)!.text
+  const statement = () => entry({ kind: 'add', items: presetItems(echoCase, preset('statement'), echoCase.items, now), label: 'x' })
+
+  it('analyst confidence does not change what the record establishes', () => {
+    const opening = view(echoCase, [])
+    const c1 = view(echoCase, [entry({ kind: 'confidence', claimId: 'C1', claimShort: 'x', level: 'moderate' })])
+    expect(para(c1, 'judgement')).toBe(para(opening, 'judgement'))
+    expect(para(c1, 'action')).toBe(para(opening, 'action'))
+    expect(para(c1, 'confidence')).toMatch(/moderate \(set by the analyst\)/)
+    const c2 = view(echoCase, [entry({ kind: 'confidence', claimId: 'C2', claimShort: 'x', level: 'high' })])
+    expect(c2.assessment.judgement).toBe('Caution staff while we check the replacement messages.')
+  })
+  it('a second receipt record without authorisation evidence does not trigger the warning', () => {
+    const second = manualItem(echoCase, { type: 'internal', source: { name: 'Mail team', reliability: 'B' }, text: 'Mail gateway log shows inbound messages announcing a replacement portal.' }, echoCase.items, now)
+    const a = run([...echoCase.items, second])
+    expect(a.judgement).toBe('Caution staff while we check the replacement messages.')
+    const f = finding(a, 'C2')
+    expect(f.firstHand.length).toBe(2)
+    expect(f.confidence.level).toBe('moderate')
+    expect(f.gaps.find((g) => g.id === 'authorisation')?.open).toBe(true)
+  })
+  it('the denial alone supports the warning when the receipt record is excluded', () => {
+    const v = view(echoCase, [statement(), entry({ kind: 'exclude', itemId: 'E-023' })])
+    expect(v.assessment.judgement).toBe('Warn staff about the unauthorised replacement messages.')
+    expect(para(v, 'action')).not.toMatch(/whether a replacement was authorised/)
+    expect(para(v, 'judgement')).toMatch(/E-025/)
+    expect(para(v, 'judgement')).not.toMatch(/E-023/)
+  })
+  it('ten copies after approval leave the brief text and the approval intact', () => {
+    const opening = view(echoCase, [])
+    const approve = entry({ kind: 'approve', signature: opening.signature })
+    const copies = entry({ kind: 'add', items: presetItems(echoCase, preset('copies'), echoCase.items, now), label: 'x' })
+    const after = view(echoCase, [approve, copies])
+    expect(after.signature).toBe(opening.signature)
+    expect(after.approved).toBe(true)
+    expect(after.assessment.findings[0].mentions.length).toBe(32)
+  })
+  it('the brief does not describe the unresolved email as traced', () => {
+    const v = view(echoCase, [])
+    expect(v.signature).not.toMatch(/22 mentions trace/)
+    expect(para(v, 'for')).toMatch(/E-022 gives no reference/)
   })
 })
 

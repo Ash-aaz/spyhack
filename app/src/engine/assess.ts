@@ -3,8 +3,6 @@ import { extractReferences } from './references'
 import { longestSharedRun, MIN_SHARED_WORDS, tokens } from './similarity'
 
 const byTime = (a: Item, b: Item) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id)
-const LEVELS: Level[] = ['low', 'moderate', 'high']
-export const atLeast = (level: Level, floor: Level) => LEVELS.indexOf(level) >= LEVELS.indexOf(floor)
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 export const list = (ids: string[]) => ids.join(', ')
 
@@ -172,18 +170,38 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
     const dependOnExcluded = mentions.filter((id) => roles[id] === 'copy' && ![...rootsOf(id)].some((r) => countedIds.has(rep[r])))
     const against = allAgainst.map((i) => i.id).filter(included)
 
-    // Machine suggestion for confidence, with its reasons.
+    // Gaps: standing gaps from the case, then gaps found in the trace.
     const counted = origins.filter((o) => o.counted)
     const firstHand = counted.filter((o) => o.firstHand)
+    const gaps: Gap[] = []
+    const matching = (pattern: string, pool: Item[]) => pool.filter((i) => included(i.id) && new RegExp(pattern, 'i').test(i.text)).map((i) => i.id)
+    for (const g of claim.gaps) {
+      if (g.closedWhenFirstHand) {
+        if (firstHand.length === 0) gaps.push({ id: g.id, text: g.text, ids: [], open: true })
+      } else if (g.closedBy) {
+        const closers = matching(g.closedBy, all)
+        gaps.push(closers.length ? { id: g.id, text: g.closedText ?? '', ids: closers, open: false } : { id: g.id, text: g.text, ids: [], open: true })
+      } else if (g.cite) {
+        const cited = matching(g.cite, [...all, ...allAgainst])
+        if (cited.length) gaps.push({ id: g.id, text: g.text, ids: cited, open: true })
+      } else {
+        gaps.push({ id: g.id, text: g.text, ids: [], open: true })
+      }
+    }
+    for (const o of counted) if (!o.firstHand) gaps.push({ text: '[earlier source not established]', ids: [o.id], open: true })
+    if (unresolved.length) gaps.push({ text: `[${plural(unresolved.length, 'possible link')} unresolved]`, ids: unresolved.map((l) => l.from), open: true })
+
+    // Machine suggestion for confidence, with its reasons. The reasons name
+    // evidence, not volumes, so more copies of the same report change nothing here.
     const reasons: string[] = []
     let level: Level
     if (counted.length === 0) {
       level = 'low'
       reasons.push('No traced origin remains in the assessment.')
-      if (dependOnExcluded.length) reasons.push(`${plural(dependOnExcluded.length, 'mention')} depend${dependOnExcluded.length === 1 ? 's' : ''} on an excluded source.`)
+      if (dependOnExcluded.length) reasons.push('The remaining mentions depend on an excluded source.')
     } else if (firstHand.length === 0) {
       level = 'low'
-      reasons.push(`${plural(mentions.length, 'mention')} trace to ${plural(counted.length, 'origin')} (${list(counted.map((o) => o.id))}). Repetition shows reach, not corroboration.`)
+      reasons.push(`Every traced mention leads to ${plural(counted.length, 'origin')} (${list(counted.map((o) => o.id))}). Repetition shows reach, not corroboration.`)
       reasons.push('No first-hand record supports the claim.')
     } else if (firstHand.length === 1) {
       level = 'moderate'
@@ -192,33 +210,16 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
       level = 'high'
       reasons.push(`${firstHand.length} first-hand records support the claim (${list(firstHand.map((o) => o.id))}).`)
     }
-    if (against.length) {
+    const cap = (why: string) => {
       if (level === 'high') level = 'moderate'
-      reasons.push(`${list(against)} ${against.length === 1 ? 'does' : 'do'} not support the claim.`)
+      reasons.push(why)
     }
+    if (against.length) cap(`${list(against)} ${against.length === 1 ? 'does' : 'do'} not support the claim.`)
+    for (const g of gaps) if (g.open && g.id) cap(`${g.text} is still open.`)
     if (unresolved.length) reasons.push(`${plural(unresolved.length, 'possible link')} unresolved.`)
     const suggested: Confidence = { level, by: 'machine', reasons }
     const set = analystConfidence[claim.id]
     const confidence: Confidence = set ? { level: set, by: 'analyst', reasons } : suggested
-
-    // Gaps: standing gaps from the case, then gaps found in the trace.
-    const gaps: Gap[] = []
-    const matching = (pattern: string, pool: Item[]) => pool.filter((i) => included(i.id) && new RegExp(pattern, 'i').test(i.text)).map((i) => i.id)
-    for (const g of claim.gaps) {
-      if (g.closedWhenFirstHand) {
-        if (firstHand.length === 0) gaps.push({ text: g.text, ids: [], open: true })
-      } else if (g.closedBy) {
-        const closers = matching(g.closedBy, all)
-        gaps.push(closers.length ? { text: g.closedText ?? '', ids: closers, open: false } : { text: g.text, ids: [], open: true })
-      } else if (g.cite) {
-        const cited = matching(g.cite, [...all, ...allAgainst])
-        if (cited.length) gaps.push({ text: g.text, ids: cited, open: true })
-      } else {
-        gaps.push({ text: g.text, ids: [], open: true })
-      }
-    }
-    for (const o of counted) if (!o.firstHand) gaps.push({ text: '[earlier source not established]', ids: [o.id], open: true })
-    if (unresolved.length) gaps.push({ text: `[${plural(unresolved.length, 'possible link')} unresolved]`, ids: unresolved.map((l) => l.from), open: true })
 
     return {
       claimId: claim.id,
@@ -227,6 +228,7 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
       mentions,
       origins,
       tracedOrigins: counted.length,
+      firstHand: firstHand.map((o) => o.id),
       unresolved,
       unresolvedLinks: unresolved.length,
       dependOnExcluded,
@@ -240,12 +242,15 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
     }
   })
 
-  const rule =
-    caseFile.decision.find((r) => {
-      if (!r.claim) return true
-      const f = findings.find((x) => x.claimId === r.claim)
-      return !!f && atLeast(f.confidence.level, r.atLeast ?? 'moderate')
-    }) ?? caseFile.decision[caseFile.decision.length - 1]
+  // The recommended action follows the eligible evidence, not the confidence level.
+  const holds = (r: (typeof caseFile.decision)[number]) => {
+    if (!r.claim) return true
+    const f = findings.find((x) => x.claimId === r.claim)
+    if (!f) return false
+    if (r.requires === 'gap-closed') return f.gaps.some((g) => g.id === r.gap && !g.open)
+    return f.firstHand.length > 0
+  }
+  const rule = caseFile.decision.find(holds) ?? caseFile.decision[caseFile.decision.length - 1]
 
   return { findings, judgement: rule.judgement, nextAction: rule.nextAction }
 }
