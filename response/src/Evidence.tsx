@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { type CaseFile, type Link, titleOf } from './files'
+import { type CaseFile, type Link, linkKey, linkReason, titleOf } from './files'
 import { impacts, type Report } from './records'
 import { ReportRefs } from './ReportRefs'
-import { compare, labels, signals, type Mark } from './rules'
+import { compare, signals, type Mark } from './rules'
 
 interface FileView {
   file: CaseFile
@@ -12,7 +12,7 @@ interface FileView {
 
 const fallback = '[not given]'
 const columns = [
-  { key: 'sender', name: 'Sender', hint: 'The mailbox must match exactly, apart from capital letters in the domain.' },
+  { key: 'sender', name: 'Sender', hint: 'Matching ignores capital letters in mailboxes and spacing or punctuation in phone numbers.' },
   { key: 'destination', name: 'Host', hint: 'Only the host name has to match. The rest of the address is ignored.' },
   { key: 'wording', name: 'Wording', hint: 'At least three words must match and account for two thirds of the distinct words in both reports combined.' },
 ] as const
@@ -56,12 +56,13 @@ function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
   )
 }
 
-export function Evidence({ file, inspect, links, merge, review, split }: FileView & {
+export function Evidence({ file, inspect, links, merge, review, split, keptApart, separate }: FileView & {
   links: Link[], merge: (id: string) => void, review: () => void
+  keptApart: string[], separate: (id: string) => void
 }) {
   const n = file.reports.length
   const [first] = file.reports
-  const near = links.filter(l => l.marks.length > 0)
+  const near = links.filter(l => (l.marks.length || l.senderDomain) && !keptApart.includes(linkKey(file, l.file)))
   return (
     <article className="evidence">
       <div className="content">
@@ -91,9 +92,14 @@ export function Evidence({ file, inspect, links, merge, review, split }: FileVie
         </div>
         {near.length > 0 && <div className="possible">
           <h3 className="machine">Possible links</h3>
-          {near.map(link => <button key={link.file.id} className="link machine" onClick={() => merge(link.file.id)}>
-            {link.file.id} / {link.from.id} and {link.to.id} / {link.marks.map(mark => labels[mark]).join(', ')}
-          </button>)}
+          <p className="label">Open a suggestion to compare the reports before merging. Keep separate dismisses it for both files.</p>
+          {near.map(link => <div className="row" key={link.file.id}>
+            <button className="link machine" onClick={() => merge(link.file.id)}>
+              {link.file.id} / {link.from.id} and {link.to.id} / {linkReason(link)}
+            </button>
+            <button className="link" aria-label={'Keep separate from ' + link.file.id}
+              onClick={() => separate(link.file.id)}>Keep separate</button>
+          </div>)}
         </div>}
       </div>
       <div className="actions">

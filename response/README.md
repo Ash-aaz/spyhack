@@ -34,7 +34,8 @@ The **How to use Response** guide sits below the report queue. Its links follow 
 ## What the rules do
 
 - A batch replays fixed report IDs in numerical order. Intake appends one new report. An automatic join requires two of three matching fields against **every** existing member of exactly one file. An ambiguous match starts a separate file. Analyst decisions and edits protect an existing file from automatic additions.
-- Fields are the exact reported mailbox, destination host, and wording. The mailbox domain ignores case. The local part is preserved. Only conservative ASCII mailbox and host forms count. Paths and query strings are ignored. No address is visited.
+- The sender comparison ignores capitalisation across a reported mailbox and removes formatting from complete phone numbers of 7 to 15 digits. Original reports keep the supplied spelling. A telephone prefix is never inferred. Distinct addresses that differ only by case can therefore be confused. Destination comparisons use the host and ignore paths and query strings. No reported address is visited.
+- A shared mailbox domain or a single matching field can suggest that you compare two files. Neither is sufficient to join them automatically. **Keep separate** dismisses the suggestion on both files, writes to the log and can be undone. Adding or moving reports lets the desk suggest the link again.
 - Wording uses the subject if present, otherwise the report text. Compare sets built from the first 40 terms of at least three characters. At least three terms must match and the intersection must cover two thirds of the union. A possible link is a prompt to inspect particular reports.
 - A reported disclosure or payment suggests **Immediate**. Opening a link or file, or an English cue about sensitive activity, suggests **Priority**. Everything else starts at **Routine**. The strongest cue sets the file's suggested urgency. Ties between files use the file number. Any of these judgements can be wrong.
 - The immutable source list belongs to the current file. Splitting or merging starts fresh drafts and urgency decisions. **Undo last** restores the previous state without reusing report IDs. Up to 50 recent changes can be undone. Reset starts a new exercise.
@@ -50,7 +51,14 @@ The built-in register produces nine files for nine labelled events. Four erroneo
 
 The independent test of `725813a` identified the urgent single report first, yet returned 28 groups for 18 intended events. It joined 34 of 73 related pairs. All 34 automatic joins were correct on that small set. Variations in sender, missing fields, telephone numbers and paraphrases split related reports. A single shared service can also merge unrelated events. **Inspect other files before acting.** Both tests use synthetic data. Neither measures time saved by an analyst or field accuracy.
 
-The [sealed hashes](https://github.com/Ash-aaz/spyhack/issues/9#issuecomment-7652333187) match [both independent files and the recorded output](https://github.com/Ash-aaz/spyhack/tree/b7381185c63f2a08941101f62d1cc5df11e527ee/docs/evaluation/triage). The current rules reproduced the output byte for byte. Keep that result with the evaluated version when comparing later changes.
+The [sealed hashes](https://github.com/Ash-aaz/spyhack/issues/9#issuecomment-7652333187) match [both independent files and the recorded output](https://github.com/Ash-aaz/spyhack/tree/b7381185c63f2a08941101f62d1cc5df11e527ee/docs/evaluation/triage). The original rules reproduced the output byte for byte. Keep that result with the evaluated version when comparing later changes.
+
+### Review after changing sender comparison
+
+We ran the same 40 published reports again after allowing capitalisation differences and formatted telephone numbers. The revised rules joined 38 related pairs, joined no unrelated pairs and missed 35 of 73 related pairs. They still put the reported payment first. These figures are a retrospective comparison on known synthetic data.
+
+Run `node scripts/review-links.mjs` from this directory to count the suggestions before a person acts. The desk suggested 16 distinct pairs of files. Eleven connected related reports and covered the 35 missed report pairs. Five suggestions connected unrelated files. Accepting everything would therefore introduce mistakes. Suggested links are excluded from the automatic results.
+
 ## Repeat the checks
 
 ```sh

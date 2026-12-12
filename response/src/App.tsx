@@ -125,6 +125,7 @@ export default function App() {
           </nav>
           <div className="paper panel scroll" key={file.id + view} ref={panel}>
             {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
+              keptApart={desk.keptApart} separate={fileId => commit({ kind: 'keep-apart', fileId })}
               merge={fileId => setModal({ kind: 'merge', fileId })} review={() => show('Staff warning')} />}
             {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
             {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
