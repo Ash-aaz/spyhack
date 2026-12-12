@@ -40,15 +40,15 @@ export default function Home() {
             <h1>Trace a report<br />to its source.</h1>
             <p>{demo === 'registry'
               ? 'Find out where a rumour about the staff portal started and decide what to tell your colleagues.'
-              : 'Work through a fictional case, then try one of the desks on your own.'}</p>
+              : 'Work through a fictional case, then try it on your own records.'}</p>
             {demo && <a className="cover-start" href={'./' + demo + '/?demo=1'}>Start guided demo</a>}
           </div>
           {demo === 'registry' && <SourceTrace />}
         </section>
         <section className="cover-desks" aria-labelledby="desks-title">
-          <h2 id="desks-title">Choose a desk</h2>
+          <h2 id="desks-title">{built.size > 1 ? 'Choose a desk' : 'Open the desk'}</h2>
           <ol>
-            {desks.map(({ id, name, purpose }) => (
+            {desks.filter(({ id }) => built.has(id)).map(({ id, name, purpose }) => (
               <li key={id} className="cover-row">
                 {built.has(id)
                   ? <a className="cover-desk" href={'./' + id + '/'} aria-label={'Open ' + name}>{name}</a>
@@ -65,9 +65,8 @@ export default function Home() {
           <details>
             <summary>How to read the case files</summary>
             <p><strong>Black ink</strong> shows what the original records say. <span className="cover-machine">Violet</span> marks a suggestion. <em>Blue pencil</em> records an analyst’s decision.</p>
-            <p>Guided demos use fictional data and leave your work untouched. Each desk keeps separate cases in this browser. Choose <strong>New case</strong> to try public or fictional records and <strong>Open cases</strong> to switch back.</p>
-            <p>Registry and Response can send records to Google’s Gemini for a second opinion. Check the quoted words before accepting anything. A match can’t prove a story is true.</p>
-            <p>Check can ask Gemini to read media. The web check looks for named sources in public headlines and Wikipedia. Check the source before repeating a claim.</p>
+            <p>The guided demo uses fictional data and leaves your work untouched. Cases are kept in this browser. Choose <strong>New case</strong> to try public or fictional records and <strong>Open cases</strong> to switch between them.</p>
+            <p>Registry can send records to Google’s Gemini for a second opinion when you ask it to. Check the quoted words before accepting anything. A match can’t prove a story is true.</p>
           </details>
           <TeamPhotos variant="stamp" />
         </footer>
