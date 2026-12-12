@@ -56,7 +56,7 @@ export function Reading({ check, reportId, sentence, onSentence, verification }:
       )}
       <div className="record-wrap">
         {a.sentences.length === 0 ? (
-          <p className="typed">{a.report.extracted ? 'There was no text in this item for our rules to read. [no text to read]' : '[no text to read]'}</p>
+          <p className="typed">{a.report.extracted?.mime === 'application/pdf' ? 'This PDF has no text layer, which usually means it is a scan, so there was nothing for our rules to read. Paste its text under Add instead. [no text to read]' : a.report.extracted ? 'There was no text in this item for our rules to read. [no text to read]' : '[no text to read]'}</p>
         ) : (
           <Record a={a} selected={sentence} onSentence={onSentence} />
         )}
@@ -82,6 +82,14 @@ export function Legend() {
 
 /** What the model said about a link, image or clip. A machine mark: violet and dashed, never read by the rules. */
 export function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['report']['extracted']>; hasText: boolean }) {
+  if (x.mime === 'application/pdf') {
+    return (
+      <div>
+        <p>{x.description}</p>
+        {x.notes.length > 0 && <p className="note">Notes from reading the file: {x.notes.join(' ')}</p>}
+      </div>
+    )
+  }
   return (
     <section className="machine flex gap-3">
       {x.thumb && <img src={x.thumb} alt="Thumbnail of the uploaded image" className="h-20 w-auto border border-dashed border-machine" />}

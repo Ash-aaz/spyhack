@@ -59,12 +59,14 @@ export async function callModel<T>(payload: unknown, fetchImpl: Fetch = fetch, t
 
 const IMAGE = ['image/png', 'image/jpeg', 'image/webp']
 const CLIP = ['video/mp4', 'video/webm', 'audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/x-wav', 'audio/wave']
-export const ACCEPT = [...IMAGE, ...CLIP].join(',')
+const PDF = ['application/pdf']
+export const ACCEPT = [...IMAGE, ...CLIP, ...PDF, '.pdf'].join(',')
 export const isImage = (mime: string) => IMAGE.includes(mime)
+export const isPdf = (mime: string) => PDF.includes(mime)
 
 /** Why a file can't be sent, or undefined if it can. */
 export function fileProblem(mime: string, size: number): string | undefined {
-  if (![...IMAGE, ...CLIP].includes(mime)) return `We can only read PNG, JPEG or WebP images and MP4, WebM, MP3 or WAV clips, and this file is ${mime || 'of an unknown type'}.`
+  if (![...IMAGE, ...CLIP, ...PDF].includes(mime)) return `We can only read PNG, JPEG or WebP images, MP4, WebM, MP3 or WAV clips and PDFs, and this file is ${mime || 'of an unknown type'}.`
   if (size > MAX_UPLOAD_BYTES) return `This file is ${(size / 1024 / 1024).toFixed(1)} MB, but we can only send files under 3 MB to the model, so please use a smaller or shorter version.`
   return undefined
 }

@@ -33,3 +33,24 @@ export function reportFromExtract(r: ExtractResult, model: string, from: { url?:
     },
   }
 }
+
+/** What a PDF's description says. The server reads the PDF's own text layer; no model is involved. */
+export const PDF_DESCRIPTION = 'Read directly from the PDF file by our server. No model was involved.'
+
+/** Turn the server's PDF reading into a report, filed the same way as a link's text. The title, if any, is the source name. */
+export function reportFromPdf(r: ExtractResult, model: string, fileName?: string): Omit<Report, 'id'> {
+  const text = (r.text ?? '').trim()
+  return {
+    source: r.title?.trim() || fileName || NO_SOURCE,
+    url: '',
+    text,
+    origin: 'media',
+    extracted: {
+      description: PDF_DESCRIPTION,
+      title: r.title,
+      notes: Array.isArray(r.notes) ? r.notes : [],
+      model,
+      mime: 'application/pdf',
+    },
+  }
+}

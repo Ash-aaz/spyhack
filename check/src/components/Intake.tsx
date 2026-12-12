@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Check } from '../state/useCheck.ts'
-import { ACCEPT, callModel, FALLBACK, fileProblem, isImage, type ExtractResult } from '../lib/model.ts'
-import { reportFromExtract } from '../lib/intake.ts'
+import { ACCEPT, callModel, FALLBACK, fileProblem, isImage, isPdf, type ExtractResult } from '../lib/model.ts'
+import { reportFromExtract, reportFromPdf } from '../lib/intake.ts'
 import { NO_SOURCE } from '../engine/types.ts'
 
 function readBase64(file: File): Promise<string> {
@@ -67,8 +67,24 @@ export function Intake({ check, onFiled, mode }: { check: Check; onFiled: (id: s
     onFiled(id)
   }
 
+  const readPdf = async (f: File) => {
+    setBusy('Reading the PDF.')
+    setMessage('')
+    const data = await readBase64(f)
+    const reply = await callModel<ExtractResult>({ task: 'extract', media: { mime_type: 'application/pdf', data } })
+    setBusy('')
+    if (!reply.ok) {
+      setMessage(`We couldn't read this PDF. ${reply.reason} Paste its text under Paste text and our rules will read it.`)
+      return
+    }
+    const [id] = check.file([reportFromPdf(reply.result, reply.model, f.name)], 'a PDF read by our server')
+    setFile(undefined)
+    onFiled(id)
+  }
+
   const readFile = async () => {
     if (!file) return
+    if (isPdf(file.type)) return readPdf(file)
     setBusy(isImage(file.type) ? 'Reading the image.' : 'Reading the clip.')
     setMessage('')
     const [data, thumb] = await Promise.all([readBase64(file), isImage(file.type) ? thumbnail(file) : Promise.resolve(undefined)])
@@ -118,15 +134,17 @@ export function Intake({ check, onFiled, mode }: { check: Check; onFiled: (id: s
       {mode !== 'link' && (
         <>
           <label className="field">
-            <span>Image or clip (you can also drop or paste one here)</span>
+            <span>Image, clip or PDF (you can also drop or paste one here)</span>
             <input type="file" accept={ACCEPT} onChange={(e) => pick(e.target.files?.[0])} />
           </label>
           {file && <p className="note">Ready to send: {file.name}, {(file.size / 1024).toFixed(0)} KB.</p>}
-          <label className="field">
-            <span>Caption or claimed context (optional)</span>
-            <input value={caption} onChange={(e) => setCaption(e.target.value)} />
-          </label>
-          <p className="note machine">We send the image or clip to Google's Gemini model to read it. Pasted text never leaves this browser.</p>
+          {!(file && isPdf(file.type)) && (
+            <label className="field">
+              <span>Caption or claimed context (optional)</span>
+              <input value={caption} onChange={(e) => setCaption(e.target.value)} />
+            </label>
+          )}
+          <p className="note machine">We send an image or clip to Google's Gemini model to read it. A PDF is sent to our server, which reads its text and doesn't keep the file. A scanned PDF with no text layer comes back empty, so paste the text instead. Pasted text never leaves this browser.</p>
           <div className="add-actions">
             <button type="button" className="btn btn-primary" disabled={!!busy || !file} onClick={readFile}>
               Read it

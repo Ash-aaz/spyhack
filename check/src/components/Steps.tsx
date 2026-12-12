@@ -86,7 +86,7 @@ export function Evidence({ check, story, verification, onRef }: { check: Check; 
         <CautionsBox story={story} onRef={onRef} />
         {a?.report.extracted && (
           <section className="plain-section">
-            <h3 className="heading">What the model saw</h3>
+            <h3 className="heading">{a.report.extracted.mime === 'application/pdf' ? 'Where the text came from' : 'What the model saw'}</h3>
             <ModelDescription x={a.report.extracted} hasText={a.sentences.length > 0} />
           </section>
         )}

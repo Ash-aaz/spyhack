@@ -10,7 +10,7 @@ type Way = 'text' | 'link' | 'media'
 const WAYS: { id: Way; label: string }[] = [
   { id: 'text', label: 'Paste text' },
   { id: 'link', label: 'Link' },
-  { id: 'media', label: 'Image or clip' },
+  { id: 'media', label: 'File' },
 ]
 
 /**

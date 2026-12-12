@@ -162,7 +162,7 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
 
       <Para n={7} heading="Limits" fiction={me?.example}>
         <p>
-          ECHO Check's rules read the words of the report and who they name for each claim, and where a link, image or clip was used, Google's Gemini model supplied that text and any description, which the rules don't use. Neither can tell whether a named source exists or really said this, and the model's web check, where it was run, is a suggestion to follow up rather than a verification. Honest breaking news often rests on unnamed sources, and
+          ECHO Check's rules read the words of the report and who they name for each claim, and where a link, image or clip was used, Google's Gemini model supplied that text and any description, which the rules don't use. Where a PDF was used, our server read the file's own text. Neither can tell whether a named source exists or really said this, and the model's web check, where it was run, is a suggestion to follow up rather than a verification. Honest breaking news often rests on unnamed sources, and
           a state actor could invent a named source, which is why we treat this sheet as a list of things to verify rather than a verification.
         </p>
         {remarked.length > 0 && (
