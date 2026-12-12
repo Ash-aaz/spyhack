@@ -1,6 +1,6 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:29 GMT** by COD-A.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:38 GMT** by COD-A.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
@@ -57,13 +57,13 @@ Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. 
 | --- | --- | --- |
 | 0:00–0:35 | Point to E-001 and its stack. Open **Possible link**, then **Close**. | “Twenty reports repeat this one article. One email has similar wording and no reference. We keep that link unresolved. Where the article got its story is still unknown.” |
 | 0:35–0:55 | Open **Brief**, review it, then **Jump to next action** → **Approve brief** → **Trace**. | “Our service desk has received reports about a replacement portal. We advise caution while the registry checks who authorised it.” |
-| 0:55–1:15 | Invite a judge to press **Add 10 copies**. Show **Brief unchanged**. | “Now 32 mentions still lead to one traced origin and one unresolved link. All six paragraphs and the approval hold.” |
+| 0:55–1:15 | Invite a judge to press **Add 10 copies**. Open **Brief unchanged**, then return to **Trace**. | “Now 32 mentions still lead to one traced origin and one unresolved link. All six paragraphs and the approval hold.” |
 | 1:15–1:35 | Select E-001, **Exclude from assessment**, then **Restore**. | “No eligible origin remains for those copies. Every record stays in the file and both decisions go into the log.” |
 | 1:35–2:15 | Press **Add record** below the trace to file the pre-classified statement E-025. Open **Brief changed** and follow its E-025 citation. | “Northbridge authorised no replacement. We can warn staff about those messages. The original breach is still unverified. The revised brief needs fresh approval. What evidence would you challenge?” |
 
 **If the whole team gets one slot**, use the 30-second version. Press **Add 10 copies** → **Add record** below the trace → **Brief changed**. “We started with 22 mentions. Now there are 32, still with one traced origin and one unresolved link. Northbridge has confirmed it authorised no replacement portal. We can warn staff about those messages while the original allegation remains unverified.”
 
-**If a judge wants to type a record**, start a fresh case and use **Type a record** in the inbox. Select **internal report** and enter “The staff portal was not compromised.” The claim starts as **Unverified**, so the advice stays the same. Open that record in **Item** to show how the analyst can classify the evidence and undo the decision. A typed claim needs review even when it comes from an official source.
+**If a judge wants to type a record during questions**, start a fresh case and use **Type a record** in the inbox. Select **internal report**, put “Northbridge duty desk” in **Source** and “The staff portal was not compromised.” in **Text**. Leave the claim **Unverified** and press **Add record** in the form. The advice stays the same. Open E-026 in **Item** to show how the analyst can classify the evidence and undo the decision.
 
 ### Evidence for the judges
 
