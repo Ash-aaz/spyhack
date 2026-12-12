@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { ANALYST_INITIALS, echoCase } from '../case'
-import { describe, previousView, view, type Act, type Entry } from './log'
+import { describe, issuedIds, previousView, view, type Act, type Entry } from './log'
 
 const STORE = 'echo-log-v1'
 
@@ -51,7 +51,9 @@ export function useEcho() {
     [entries, current],
   )
 
-  return { caseFile: echoCase, entries, lines, current, previous, act, reset }
+  const issued = useMemo(() => issuedIds(entries), [entries])
+
+  return { caseFile: echoCase, entries, lines, current, previous, issued, act, reset }
 }
 
 export type Echo = ReturnType<typeof useEcho>

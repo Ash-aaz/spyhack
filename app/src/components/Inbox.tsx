@@ -65,7 +65,7 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
       setError('Source and text are both needed. Fill them in and add the record again.')
       return
     }
-    const item = manualItem(echo.caseFile, { type, source: { name: name.trim(), reliability }, text: text.trim() }, echo.current.derived.items, new Date())
+    const item = manualItem(echo.caseFile, { type, source: { name: name.trim(), reliability }, text: text.trim() }, echo.current.derived.items, new Date(), echo.issued)
     echo.act({ kind: 'add', items: [item], label: `a typed ${TYPE_WORDS[type]}` })
     onDone()
   }

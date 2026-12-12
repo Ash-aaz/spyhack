@@ -51,6 +51,11 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
         break
       case 'add':
         d.items.push(...a.items)
+        // A record filed now cannot carry an exclusion made before it existed.
+        for (const i of a.items) {
+          d.excluded.delete(i.id)
+          delete d.exclusions[i.id]
+        }
         break
       case 'confidence':
         d.analystConfidence[a.claimId] = a.level
@@ -128,6 +133,11 @@ export function describe(act: Act, entries: Entry[]): string {
 export function nextId(items: Item[], reserved: string[] = []): number {
   const nums = [...items.map((i) => i.id), ...reserved].map((id) => Number(id.replace(/\D/g, ''))).filter((n) => !Number.isNaN(n))
   return Math.max(0, ...nums) + 1
+}
+
+/** Every evidence ID the session has issued, including additions that were later undone. IDs are never reused. */
+export function issuedIds(entries: Entry[]): string[] {
+  return entries.flatMap((e) => (e.act.kind === 'add' ? e.act.items.map((i) => i.id) : []))
 }
 
 export const evidenceId = (n: number) => `E-${String(n).padStart(3, '0')}`

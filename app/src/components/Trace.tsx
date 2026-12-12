@@ -152,7 +152,7 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
   const add = (presetId: string) => {
     const preset = echo.caseFile.presets.find((p) => p.id === presetId)
     if (!preset) return
-    const items = presetItems(echo.caseFile, preset, derived.items, new Date())
+    const items = presetItems(echo.caseFile, preset, derived.items, new Date(), echo.issued)
     echo.act({ kind: 'add', items, label: preset.logLabel })
     setReason(undefined)
   }

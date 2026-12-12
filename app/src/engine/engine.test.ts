@@ -4,7 +4,7 @@ import key from '../case/answer-key.json'
 import { assess } from './assess'
 import { extractReferences } from './references'
 import { dtg } from './dtg'
-import { view, previousView, type Entry, type Act } from '../state/log'
+import { view, previousView, issuedIds, type Entry, type Act } from '../state/log'
 import type { Item } from './types'
 
 const run = (items: Item[] = echoCase.items, excluded: string[] = []) =>
@@ -244,6 +244,41 @@ describe('COD-B checks from issue #3', () => {
     const v = view(echoCase, [])
     expect(v.signature).not.toMatch(/22 mentions trace/)
     expect(para(v, 'for')).toMatch(/E-022 gives no reference/)
+  })
+})
+
+describe('COD-B controls from issue #1 and #3', () => {
+  let n = 200
+  const entry = (act: Act): Entry => ({ id: ++n, at: now.toISOString(), initials: 'AJ', act })
+  const hearsay = (items: Item[]) =>
+    manualItem(echoCase, { type: 'social', source: { name: '@passer_by', reliability: 'F' }, text: 'I heard that Northbridge Registry has authorised no replacement staff portal.' }, items, now)
+
+  it('a social post repeating the denial does not close the authorisation gap', () => {
+    const a = run([...echoCase.items, hearsay(echoCase.items)])
+    expect(finding(a, 'C2').gaps.find((g) => g.id === 'authorisation')?.open).toBe(true)
+    expect(a.judgement).toBe('Caution staff while we check the replacement messages.')
+  })
+  it('the gap reopens when the statement is undone, even with the post still on file', () => {
+    const post = entry({ kind: 'add', items: [hearsay(echoCase.items)], label: 'x' })
+    const statement = entry({ kind: 'add', items: presetItems(echoCase, preset('statement'), echoCase.items, now), label: 'x' })
+    expect(view(echoCase, [post, statement]).assessment.judgement).toBe('Warn staff about the unauthorised replacement messages.')
+    const undone = view(echoCase, [post, statement, entry({ kind: 'undo', target: statement.id })])
+    expect(undone.assessment.judgement).toBe('Caution staff while we check the replacement messages.')
+  })
+  it('an evidence ID from an undone addition is never reused and never inherits an exclusion', () => {
+    const batch = entry({ kind: 'add', items: presetItems(echoCase, preset('copies'), echoCase.items, now), label: 'x' })
+    const exclude = entry({ kind: 'exclude', itemId: 'E-026' })
+    const undo = entry({ kind: 'undo', target: batch.id })
+    const log = [batch, exclude, undo]
+    const before = view(echoCase, log)
+    const report = manualItem(echoCase, { type: 'internal', source: { name: 'Infrastructure team', reliability: 'B' }, text: 'Audit log shows unauthorised access to the staff portal.' }, before.derived.items, now, issuedIds(log))
+    expect(report.id).toBe('E-036')
+    const after = view(echoCase, [...log, entry({ kind: 'add', items: [report], label: 'x' })])
+    expect(after.derived.excluded.has(report.id)).toBe(false)
+    expect(after.assessment.findings[0].tracedOrigins).toBe(2)
+    // Even a record that does reuse an ID starts with a clean sheet.
+    const reused = { ...report, id: 'E-026' }
+    expect(view(echoCase, [...log, entry({ kind: 'add', items: [reused], label: 'x' })]).derived.excluded.has('E-026')).toBe(false)
   })
 })
 

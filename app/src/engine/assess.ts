@@ -179,7 +179,8 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
       if (g.closedWhenFirstHand) {
         if (firstHand.length === 0) gaps.push({ id: g.id, text: g.text, ids: [], open: true })
       } else if (g.closedBy) {
-        const closers = matching(g.closedBy, all)
+        // Only a first-hand record can close a gap. A post repeating the words establishes nothing.
+        const closers = matching(g.closedBy, all.filter(isFirstHand))
         gaps.push(closers.length ? { id: g.id, text: g.closedText ?? '', ids: closers, open: false } : { id: g.id, text: g.text, ids: [], open: true })
       } else if (g.cite) {
         const cited = matching(g.cite, [...all, ...allAgainst])
