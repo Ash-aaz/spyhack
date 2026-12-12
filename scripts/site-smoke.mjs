@@ -10,6 +10,46 @@ const require = createRequire(import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
 const origin = 'http://127.0.0.1'
+
+async function checkReadRetry(page, failure) {
+  const button = name => page.getByRole('button', { name, exact: true })
+  await button('File a report').click()
+  await page.getByText('Read a link, image or clip', { exact: true }).click()
+  const input = page.locator('.check-source input[type=file]')
+  const read = button('Read the image or clip')
+  const link = button('Read the link')
+  await page.getByLabel('Link', { exact: true }).fill('https://news.example/')
+  await page.getByLabel('Caption or claimed context (optional)').fill('Library opening')
+  const clip = { name: 'sample.wav', mimeType: 'audio/wav', buffer: Buffer.from('fixture') }
+  const requests = []
+  const handle = route => {
+    requests.push(route.request().postDataJSON())
+    return route.fulfill({ json: { ok: true, task: 'extract', model: 'fixture',
+      result: { text: 'The library opens at noon.', description: 'A recorded announcement.' } } })
+  }
+  await page.route('**/api/model/', handle)
+  // Fail locally once, then exercise a real FileReader when the same file is selected again.
+  await page.evaluate(event => {
+    const read = FileReader.prototype.readAsDataURL
+    FileReader.prototype.readAsDataURL = function () {
+      FileReader.prototype.readAsDataURL = read
+      this.dispatchEvent(new ProgressEvent(event))
+    }
+  }, failure)
+  await input.setInputFiles(clip)
+  await read.click()
+  await page.locator('.check-source [role=alert]').filter({ hasText: /read the file/i }).waitFor()
+  assert.equal(requests.length, 0)
+  assert(await read.isEnabled() && await link.isEnabled())
+  await input.setInputFiles(clip)
+  await read.click()
+  await page.getByText('A recorded announcement.', { exact: true }).waitFor()
+  assert.equal(requests.length, 1)
+  assert.equal(requests[0].caption, 'Library opening')
+  assert.equal(requests[0].media.data, clip.buffer.toString('base64'))
+  await page.unroute('**/api/model/', handle)
+}
+
 try {
   for (const [width, height] of [[1280, 720], [390, 844], [320, 640]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' })
@@ -81,6 +121,7 @@ try {
     await page.getByLabel('Reports', { exact: true }).fill('The library will stay open on Sunday, according to a librarian.')
     await click('Open case')
     await button('New case').waitFor()
+    await checkReadRetry(page, width === 390 ? 'abort' : 'error')
     await tutorial('Registry')
     await click('Add 10 copies')
     assert.match(await text(), /brief is unchanged/i)
@@ -121,7 +162,7 @@ try {
     await fits()
     assert.deepEqual(calls.map(c => c.task).sort(), ['claims', 'links'])
     assert.deepEqual(errors, [])
-    console.log('PASS ' + width + '×' + height + ' • photos, three tutorials, case isolation, model fixtures and undo')
+    console.log('PASS ' + width + '×' + height + ' • photos, three tutorials, file retry, case isolation, model fixtures and undo')
     await page.close()
   }
 } finally {
