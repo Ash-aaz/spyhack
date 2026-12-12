@@ -1,0 +1,118 @@
+MISSED MERGES
+  19-87: answer groups 0 / 0
+    19 [RE: Confirm payroll details] <PAYROLL@KVW-HR.EXAMPLE> https://kvw-hr-portal.example/login?ref=dec
+    87 [Fwd: Payroll details] <payroll@kvw-hr.example> kvw-hr-portal.example/login
+  19-256: answer groups 0 / 0
+    19 [RE: Confirm payroll details] <PAYROLL@KVW-HR.EXAMPLE> https://kvw-hr-portal.example/login?ref=dec
+    256 [Colleague pasted this link in the team chat saying] <-> kvw-hr-portal.example/login
+  19-412: answer groups 0 / 0
+    19 [RE: Confirm payroll details] <PAYROLL@KVW-HR.EXAMPLE> https://kvw-hr-portal.example/login?ref=dec
+    412 [Action required: confirm your payroll details before 15 Dec] <payroll@kvw-hr.example> kvw-hr-portal.example/login
+  19-733: answer groups 0 / 0
+    19 [RE: Confirm payroll details] <PAYROLL@KVW-HR.EXAMPLE> https://kvw-hr-portal.example/login?ref=dec
+    733 [weird HR email] <payroll-team@kvw-hr.example> kvw-hr-portal.example/login
+  19-958: answer groups 0 / 0
+    19 [RE: Confirm payroll details] <PAYROLL@KVW-HR.EXAMPLE> https://kvw-hr-portal.example/login?ref=dec
+    958 [FYI suspicious message] <payroll@kvw-hr.example> kvw-hr-portal.example
+  87-256: answer groups 0 / 0
+    87 [Fwd: Payroll details] <payroll@kvw-hr.example> kvw-hr-portal.example/login
+    256 [Colleague pasted this link in the team chat saying] <-> kvw-hr-portal.example/login
+  87-733: answer groups 0 / 0
+    87 [Fwd: Payroll details] <payroll@kvw-hr.example> kvw-hr-portal.example/login
+    733 [weird HR email] <payroll-team@kvw-hr.example> kvw-hr-portal.example/login
+  256-412: answer groups 0 / 0
+    256 [Colleague pasted this link in the team chat saying] <-> kvw-hr-portal.example/login
+    412 [Action required: confirm your payroll details before 15 Dec] <payroll@kvw-hr.example> kvw-hr-portal.example/login
+  256-733: answer groups 0 / 0
+    256 [Colleague pasted this link in the team chat saying] <-> kvw-hr-portal.example/login
+    733 [weird HR email] <payroll-team@kvw-hr.example> kvw-hr-portal.example/login
+  256-958: answer groups 0 / 0
+    256 [Colleague pasted this link in the team chat saying] <-> kvw-hr-portal.example/login
+    958 [FYI suspicious message] <payroll@kvw-hr.example> kvw-hr-portal.example
+  412-733: answer groups 0 / 0
+    412 [Action required: confirm your payroll details before 15 Dec] <payroll@kvw-hr.example> kvw-hr-portal.example/login
+    733 [weird HR email] <payroll-team@kvw-hr.example> kvw-hr-portal.example/login
+  733-958: answer groups 0 / 0
+    733 [weird HR email] <payroll-team@kvw-hr.example> kvw-hr-portal.example/login
+    958 [FYI suspicious message] <payroll@kvw-hr.example> kvw-hr-portal.example
+  142-301: answer groups 1 / 1
+    142 [Spam? mailbox limit] <it-helpdesk@kestrelmail-support.example> -
+    301 [Mailbox storage warning] <it-helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota?u=r.okafor
+  142-640: answer groups 1 / 1
+    142 [Spam? mailbox limit] <it-helpdesk@kestrelmail-support.example> -
+    640 [Your mailbox is 98% full] <it-helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota
+  142-875: answer groups 1 / 1
+    142 [Spam? mailbox limit] <it-helpdesk@kestrelmail-support.example> -
+    875 [Quota] <helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota
+  301-875: answer groups 1 / 1
+    301 [Mailbox storage warning] <it-helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota?u=r.okafor
+    875 [Quota] <helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota
+  640-875: answer groups 1 / 1
+    640 [Your mailbox is 98% full] <it-helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota
+    875 [Quota] <helpdesk@kestrelmail-support.example> kestrelmail-support.example/quota
+  64-523: answer groups 2 / 2
+    64 [Got an SMS 'Hi it's Elin, are you free? need a qui] <+44 7700 900123> -
+    523 [Text from someone claiming to be Director Elin Fen] <+44 7700 900123> -
+  64-810: answer groups 2 / 2
+    64 [Got an SMS 'Hi it's Elin, are you free? need a qui] <+44 7700 900123> -
+    810 [Message from a number saying it is the director, w] <+447700900123> -
+  523-810: answer groups 2 / 2
+    523 [Text from someone claiming to be Director Elin Fen] <+44 7700 900123> -
+    810 [Message from a number saying it is the director, w] <+447700900123> -
+  205-377: answer groups 3 / 3
+    205 [Pipeline invoice] <ar@pipeline-supplies.example> pipeline-supplies-pay.example/invoice/4471
+    377 [Invoice INV-4471 overdue] <accounts@pipeline-supplies.example> pipeline-supplies-pay.example/invoice/4471
+  205-902: answer groups 3 / 3
+    205 [Pipeline invoice] <ar@pipeline-supplies.example> pipeline-supplies-pay.example/invoice/4471
+    902 [Overdue payment reminder - INV 4471] <accounts@pipeline-supplies.example> pipeline-supplies-pay.example/invoice/4471
+  33-344: answer groups 4 / 4
+    33 [Congratulations, you've won a festive hamper] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  33-671: answer groups 4 / 4
+    33 [Congratulations, you've won a festive hamper] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  118-344: answer groups 4 / 4
+    118 [You are a winner!] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  118-671: answer groups 4 / 4
+    118 [You are a winner!] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  189-344: answer groups 4 / 4
+    189 [Claim your hamper] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  189-671: answer groups 4 / 4
+    189 [Claim your hamper] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  270-344: answer groups 4 / 4
+    270 [Fwd: Festive hamper winner] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  270-671: answer groups 4 / 4
+    270 [Fwd: Festive hamper winner] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  344-459: answer groups 4 / 4
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+    459 [Congratulations, you've won a festive hamper] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+  344-588: answer groups 4 / 4
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+    588 [Winner notification] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim/
+  344-744: answer groups 4 / 4
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+    744 [Congratulations!] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+  344-921: answer groups 4 / 4
+    344 [hamper??] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+    921 [FYI hamper spam] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+  459-671: answer groups 4 / 4
+    459 [Congratulations, you've won a festive hamper] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  588-671: answer groups 4 / 4
+    588 [Winner notification] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim/
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+  671-744: answer groups 4 / 4
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+    744 [Congratulations!] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+  671-921: answer groups 4 / 4
+    671 [Your festive hamper is waiting] <winners@hamper-giveaway.example> hamper-giveaway.example/claim
+    921 [FYI hamper spam] <prizes@hamper-giveaway.example> hamper-giveaway.example/claim
+  158-549: answer groups 6 / 6
+    158 [Your parcel could not be delivered. A redelivery f] <+44 7700 900456> swiftparcel-track.example/redeliver
+    549 [Same parcel text as everyone else: 'Your parcel co] <+44 7700 900456> swiftparcel-track.example/redeliver
