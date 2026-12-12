@@ -1,0 +1,6 @@
+shuffle seed 1: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":28,"groupsB":28} byte-identical=yes
+shuffle seed 2: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":28,"groupsB":28} byte-identical=yes
+shuffle seed 3: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":28,"groupsB":28} byte-identical=yes
+shuffle seed 4: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":28,"groupsB":28} byte-identical=yes
+shuffle seed 5: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":28,"groupsB":28} byte-identical=yes
+renumber seed 7: {"samePartition":true,"sameOrder":false,"sameTop":true,"sameLevelsAndDecisive":false,"groupsA":28,"groupsB":28}

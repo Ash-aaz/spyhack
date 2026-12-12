@@ -1,0 +1,242 @@
+{
+  "accepted": 40,
+  "rejected": [],
+  "groups": [
+    {
+      "ids": [
+        697
+      ],
+      "level": "Immediate",
+      "decisive": 697,
+      "reason": "Sent money"
+    },
+    {
+      "ids": [
+        87,
+        412,
+        958
+      ],
+      "level": "Priority",
+      "decisive": 87,
+      "reason": "Opened the link or file"
+    },
+    {
+      "ids": [
+        205
+      ],
+      "level": "Priority",
+      "decisive": 205,
+      "reason": "Opened the link or file"
+    },
+    {
+      "ids": [
+        227
+      ],
+      "level": "Priority",
+      "decisive": 227,
+      "reason": "Mentions “password”"
+    },
+    {
+      "ids": [
+        301,
+        640
+      ],
+      "level": "Priority",
+      "decisive": 301,
+      "reason": "Opened the link or file"
+    },
+    {
+      "ids": [
+        377,
+        902
+      ],
+      "level": "Priority",
+      "decisive": 377,
+      "reason": "Mentions “Invoice”"
+    },
+    {
+      "ids": [
+        612
+      ],
+      "level": "Priority",
+      "decisive": 612,
+      "reason": "Opened the link or file"
+    },
+    {
+      "ids": [
+        785
+      ],
+      "level": "Priority",
+      "decisive": 785,
+      "reason": "Mentions “password”"
+    },
+    {
+      "ids": [
+        19
+      ],
+      "level": "Routine",
+      "decisive": 19,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        33,
+        118,
+        189,
+        270,
+        459,
+        588,
+        744,
+        921
+      ],
+      "level": "Routine",
+      "decisive": 33,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        50
+      ],
+      "level": "Routine",
+      "decisive": 50,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        64
+      ],
+      "level": "Routine",
+      "decisive": 64,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        96
+      ],
+      "level": "Routine",
+      "decisive": 96,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        142
+      ],
+      "level": "Routine",
+      "decisive": 142,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        158
+      ],
+      "level": "Routine",
+      "decisive": 158,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        256
+      ],
+      "level": "Routine",
+      "decisive": 256,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        331
+      ],
+      "level": "Routine",
+      "decisive": 331,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        344,
+        671
+      ],
+      "level": "Routine",
+      "decisive": 344,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        468
+      ],
+      "level": "Routine",
+      "decisive": 468,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        489
+      ],
+      "level": "Routine",
+      "decisive": 489,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        523
+      ],
+      "level": "Routine",
+      "decisive": 523,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        549
+      ],
+      "level": "Routine",
+      "decisive": 549,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        733
+      ],
+      "level": "Routine",
+      "decisive": 733,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        810
+      ],
+      "level": "Routine",
+      "decisive": 810,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        816
+      ],
+      "level": "Routine",
+      "decisive": 816,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        864
+      ],
+      "level": "Routine",
+      "decisive": 864,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        875
+      ],
+      "level": "Routine",
+      "decisive": 875,
+      "reason": "No escalation cue found"
+    },
+    {
+      "ids": [
+        977
+      ],
+      "level": "Routine",
+      "decisive": 977,
+      "reason": "No escalation cue found"
+    }
+  ]
+}
