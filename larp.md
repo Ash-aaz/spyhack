@@ -1,8 +1,8 @@
 # ECHO in plain words
 
-Last updated 17:53 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts for each challenge are in [`docs/submission/`](docs/submission/). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
+Last updated 17:57 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts for each challenge are in [`docs/submission/`](docs/submission/). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
 
-> **Site address changed at 17:50.** The site is now at https://spyhack-eight.vercel.app/ (deployed from a teammate's Vercel account, because the first account hit its daily deployment limit). The old address still shows an older version. On the new address the Gemini features (screenshot import, Ask Gemini, Ask the analyst) are off until `GEMINI_API_KEY` is added to that Vercel project; everything else, including PDF import, works.
+> **Site address changed at 17:50.** The site is now at https://spyhack-eight.vercel.app/ (deployed from a teammate's Vercel account, because the first account hit its daily deployment limit). The old address still shows an older version. Checked at 17:56 on the new address: the Gemini key is set, and screenshot import, PDF import and the main Registry steps all work.
 
 **Live site: https://spyhack-eight.vercel.app/** (Registry is at `/registry/`)
 

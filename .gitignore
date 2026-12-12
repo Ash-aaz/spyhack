@@ -8,3 +8,4 @@ dist
 
 # Local Claude Code settings
 .claude/
+.vercel
