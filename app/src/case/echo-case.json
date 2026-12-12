@@ -38,14 +38,14 @@
     {
       "id": "C2",
       "short": "Replacement messages",
-      "claim": "Staff are receiving messages that announce a replacement portal Northbridge did not authorise.",
+      "claim": "Reports mention a replacement staff portal. Did Northbridge authorise it?",
       "supportPatterns": [
         "replacement (staff )?portal",
         "announcing a replacement"
       ],
       "againstPatterns": [],
-      "judgementSupported": "Staff are receiving messages that announce a replacement portal.",
-      "judgementUnverified": "Reports of messages announcing a replacement portal have no first-hand record.",
+      "judgementSupported": "A first-hand record mentions a replacement staff portal.",
+      "judgementUnverified": "No first-hand record establishes a replacement portal announcement.",
       "gaps": [
         {
           "text": "[authorisation unknown]",
@@ -74,7 +74,7 @@
       "claim": "C2",
       "requires": "first-hand",
       "judgement": "Caution staff while we check the replacement messages.",
-      "nextAction": "Advise staff to pause before acting on the messages. Ask the registry whether a replacement was authorised."
+      "nextAction": "Ask the registry whether a replacement was authorised. Advise staff to verify any portal notice with the service desk."
     },
     {
       "judgement": "Hold any staff warning. Neither finding rests on a first-hand record.",

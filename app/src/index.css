@@ -53,10 +53,22 @@ body {
   line-height: 22px;
 }
 
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
+@layer base {
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  button:enabled:hover, summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  :where(button, summary, textarea) {
+    scroll-margin-block: 10px;
+  }
 }
 
 :focus-visible {
@@ -177,6 +189,119 @@ button {
     text-decoration-thickness: 2px;
     color: var(--color-pencil);
   }
+
+  .registry-sheet {
+    margin: 16px auto;
+    padding: 16px 20px;
+    width: min(100% - 32px, 80ch);
+    overflow-wrap: anywhere;
+  }
+  .registry-bar, .cable-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+  .registry-bar {
+    justify-content: space-between;
+  }
+  .registry-section {
+    border-top: 1px solid var(--color-ink);
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .registry-section > * + *, .record-text p + p {
+    margin-top: 8px;
+  }
+  .record-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 72ch;
+  }
+  .registry-sheet .link {
+    display: inline;
+    text-align: left;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .registry-sheet .link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .source-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    border: 1px solid var(--color-ink);
+    margin: 12px 0;
+    gap: 1px;
+    background: var(--color-ink);
+  }
+  .source-fields > div {
+    background: var(--color-sheet);
+    padding: 6px 10px;
+  }
+  .reference-row {
+    display: grid;
+    grid-template-columns: 6ch 1fr;
+    gap: 12px;
+  }
+  .reference-loop {
+    border-block: 3px double var(--color-ink);
+    padding: 8px 0;
+    margin-top: 12px;
+  }
+  .reference-loop + .registry-section {
+    border-top: none;
+    padding-top: 0;
+  }
+  .reference-index summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .reference-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 6px;
+  }
+  .suggested-links {
+    border: 1px dashed var(--color-machine);
+    color: var(--color-machine);
+    padding: 10px 12px;
+  }
+  .cable-routing {
+    margin-block: 8px;
+    padding-block: 6px;
+    border-block: 1px solid var(--color-ink);
+  }
+  .cable-difference {
+    padding: 8px 12px;
+    border-left: 3px solid var(--color-pencil);
+  }
+  .cable-editor > * + * {
+    margin-top: 8px;
+  }
+  .cable-editor .field > textarea {
+    color: var(--color-pencil);
+    font: italic 16px/22px var(--font-form);
+    margin-block: 6px;
+  }
+  .cable .registry-section > .pencil {
+    display: block;
+  }
+  .print-only {
+    display: none;
+  }
+  @media (max-width: 1350px), (max-height: 780px) {
+    .registry-sheet {
+      padding: 12px 14px;
+      margin-block: 8px;
+      width: min(100% - 16px, 80ch);
+    }
+    .registry-section {
+      margin-top: 10px;
+      padding-top: 8px;
+    }
+  }
 }
 
 /* Trace canvas: flat folder, no React Flow chrome. */
@@ -203,6 +328,32 @@ button {
 }
 
 @media print {
+  @page { margin: 14mm; }
+  .print-only {
+    display: block;
+  }
+  .registry-sheet {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .registry-sheet .typed, .registry-sheet .pencil, .registry-sheet .heading {
+    font-size: 10pt;
+    line-height: 1.25;
+  }
+  .registry-section {
+    break-inside: avoid;
+    margin-top: 6pt;
+    padding-top: 4pt;
+  }
+  .registry-section > * + *, .record-text p + p {
+    margin-top: 3pt;
+  }
+  .registry-sheet .record-text {
+    max-width: none;
+  }
   .no-print {
     display: none !important;
   }
