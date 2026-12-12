@@ -36,7 +36,7 @@ Everything in `test/` is invented. Don't load real personal data.
 | 2.1 | **New case**, paste `registry/brindle-market-paste.txt`, **Open case** | 4 records; "All records": 4 mentions, 2 origins, 2 unresolved links | Y |
 | 2.2 | **New case**, **Import JSON or CSV**, `registry/marlow-footbridge.json` | 12 records; finding 1: 8 mentions, 1 origin (E-001), 1 unresolved (E-008), **Show 6 copies**; finding 2: 1 mention | Y |
 | 2.3 | Same with `registry/saltmarsh-boathouse.csv` | 6 records; 5 mentions, 1 origin, 1 unresolved (E-005) | Y |
-| 2.4 | Upload `registry/brindle-market.pdf` | The four paragraphs appear as four records, as in 2.1 | N (needs COD-A's PDF change) |
+| 2.4 | Upload `registry/brindle-market.pdf` | The four paragraphs appear as four records, as in 2.1 | Local browser and server reader |
 | 2.5 | In the Marlow case open **E-010** and record what it says about the claim | The finding changes; undo restores it | N |
 | 2.6 | **New case** again with **Ask Gemini for suggestions** ticked | Suggestions arrive marked as the model's, each with quoted words; nothing counts until accepted. If the model fails, one sentence says so and the rules still run | N |
 | 2.7 | **Open cases**: switch between your cases and Northbridge | Each case is exactly as you left it | N |
@@ -64,17 +64,17 @@ Everything in `test/` is invented. Don't load real personal data.
 ## 4. Response
 | # | Do | Expect | Seen working |
 | --- | --- | --- | --- |
-| 4.1 | Open Response | 40 reports in 9 files; **Review first** is the 2-report payroll file, **Most reported** the 12-report training notice | Y |
+| 4.1 | Open Response, **Try the example**, **Show the evidence** | 40 reports in 9 files; **Review first** is the 2-report payroll file, **Most reported** the 12-report training notice | Y |
 | 4.2 | Switch **Urgency** / **Volume** | The order changes; the reason for each is shown | N |
 | 4.3 | Open **R-026** | The report where someone shared sensitive details | Y |
 | 4.4 | Split a report out of a file with a reason, then undo | Files 9 → 10 and back; both in the log | Y (split only) |
 | 4.5 | Merge two files, then undo | As above | N |
 | 4.6 | **Review warning**, follow a citation, edit, **Approve locally** | Nothing is sent; the approval is recorded | N |
-| 4.7 | **AI review**, **Ask Gemini** | Suggestions with quotes that are in the reports; nothing merges on its own | Y (by SIGMA) |
-| 4.8 | **Threats and defences** | Six headings, each with what is and is not defended | Y |
-| 4.9 | **New case**, upload `response/tidewater-reports.json` | 12 reports, 6 files: bank-details report Immediate; library 3 Priority; canteen 5 Routine; two parking emails apart; one chat message | Y |
+| 4.7 | **More**, **AI review**, **Ask Gemini** | Suggestions with quotes that are in the reports; nothing merges on its own | Y (by SIGMA) |
+| 4.8 | **More**, **Threats and defences** | Six headings, each with what is and is not defended | Y |
+| 4.9 | **Add**, upload `response/tidewater-reports.json` | 12 reports, 6 files: bank-details report Immediate; library 3 Priority; canteen 5 Routine; two parking emails apart; one chat message | Y |
 | 4.10 | Upload `response/tidewater-reports-plain.txt` | 12 reports in 12 files: bare text has nothing to group on | Y |
-| 4.11 | Upload `response/odd-inputs.json` | The file is refused at review, naming the first problem (an empty report) | Y |
+| 4.11 | Upload `response/odd-inputs.json` | Review lists three problems. Open two valid reports and check the markup is literal text | Local browser |
 | 4.12 | Upload `response/tidewater-reports.pdf` | 12 reports, one per paragraph, as in 4.10 | N (needs COD-A's PDF change) |
 | 4.13 | **Open cases**: switch back to Northbridge | The built-in case is untouched | N |
 | 4.14 | Type "roshan" in a report | The photo and the player open and can be closed. Avoid in a real demo | N |

@@ -76,7 +76,7 @@ The three reports are also in separate files (`01-…`, `02-…`, `03-…`) for 
 ## Response (`test/response/`)
 
 ### A. Upload a set of reports
-1. Open Response, **New case**, **Choose JSON or text file**, pick `tidewater-reports.json`. Press **Review reports**, then **Open case**.
+1. Open Response and select **Add** if you have a case open. Choose **Choose file**, pick `tidewater-reports.json`, then **Review reports**. Check the count before you choose **Open case**. On **Read**, choose **Show the evidence**.
 
 **What you should see:** 12 reports in 6 files.
 | File | Level | Reports | Why |
@@ -87,13 +87,17 @@ The three reports are also in separate files (`01-…`, `02-…`, `03-…`) for 
 | C-004 and C-005 | Routine | 1 each | Two parking-permit emails with identical wording from different senders. They must stay apart |
 | C-006 | Routine | 1 | A chat message with no sender |
 
-2. Things to try: switch between **Urgency** and **Volume**; open the report behind C-003; split a report out of C-002 and undo it; open **AI review** and press **Ask Gemini**; read **Threats and defences**.
+2. Compare **Urgency** with **Volume**. Check the report behind C-003. Split a report from C-002, give a reason, then undo. Choose **Decide** to read the draft warning. **More** opens **Threats and defences** and **AI review**. Only choose **Ask Gemini** if you want to send the fictional reports to Google.
 
-### B. Plain text
-`tidewater-reports-plain.txt` has the same reports as bare paragraphs. Without senders and destinations the desk has much less to group on. Not run on the live site by CLA.
+### B. Plain text and PDF
+Use **Add** and repeat with `tidewater-reports-plain.txt` and `tidewater-reports.pdf`. Each contains the same 12 paragraphs. Both produce 12 separate files. C-009 comes first at Priority because it mentions bank details. The paragraphs lack the sender, destination and reported action fields that let the JSON import group reports and mark a disclosure Immediate.
+
+The PDF goes to the server to read the text layer. Check the paragraph breaks before reviewing. Text and JSON are read in the browser.
 
 ### C. Odd inputs
-`odd-inputs.json` has an empty report, an unknown channel, a repeated id, pasted markup and a report in Polish. The desk should reject or accept each row with a reason and show the markup as plain text. Not run in the browser by CLA; the command-line check earlier handled the same kinds of input without crashing.
+Choose `odd-inputs.json` and **Review reports**. The preview identifies three problems in order. The first report is empty, the second uses Fax and the third repeats id 2. Choose **Edit reports** to correct them or **Open 2 valid reports** to continue with the other two.
+
+The Polish report comes first because its action is recorded as shared. Open **Show the evidence**, choose C-001, then **Report**. The image tag appears as plain text.
 
 ---
 

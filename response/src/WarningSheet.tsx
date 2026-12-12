@@ -22,7 +22,7 @@ function Copy({ name, value }: { name: string, value: string }) {
   }
   return (
     <div className="copy">
-      <button className="btn" onClick={copy}>{state === 'copied' ? 'Copied ' : 'Copy '}{name}</button>
+      <button className={name === 'warning' ? 'btn primary' : 'link'} onClick={copy}>{state === 'copied' ? 'Copied ' : 'Copy '}{name}</button>
       {state === 'manual' && <label className="field">Select the plain text and copy it
         <textarea rows={6} value={value} readOnly onFocus={e => e.currentTarget.select()} />
       </label>}
@@ -43,9 +43,10 @@ export function Warning({ file, inspect, edit, approve }: Props) {
         <span className="typed">{file.id} / {levelOf(file)}</span>
       </div>
       <div className="row ruled">
-        <h2>Staff warning</h2>
+        <h1>Staff warning</h1>
         <button className="link" onClick={edit}>Edit wording</button>
       </div>
+      <p className="next-check">Check the report details with the person who filed them before sharing this warning.</p>
       <p className={file.approved ? 'pencil' : 'label'}>{status}</p>
       <div className={file.draft && !file.modelSource ? 'pencil grouping' : 'machine grouping'}>
         <span className="label">{source}{file.approved && (!file.draft || file.modelSource) ? ', approved' : ''}</span>
@@ -58,11 +59,11 @@ export function Warning({ file, inspect, edit, approve }: Props) {
       <div className="cluster warning-actions">
         {!file.approved && <button className="btn primary" disabled={!!error} onClick={approve}>Approve locally</button>}
         {file.approved && <Copy name="warning" value={warningCopy(file)} />}
-        <button className="btn" onClick={() => window.print()}>Print review</button>
+        <button className="link" onClick={() => window.print()}>Print review</button>
       </div>
-      <section>
-        <h3 className="ruled">Reported indicators</h3>
-        <p className="label">For desk use only. The desk breaks up addresses with brackets and omits paths and query strings.</p>
+      <details className="indicators">
+        <summary>Reported indicators</summary>
+        <p className="label">For desk use only. The desk breaks up addresses with brackets and omits phone numbers, paths and query strings.</p>
         {!list.length && <p className="typed">[no recognised sender or host]</p>}
         {list.map(item => <div className="indicator" key={item.value}>
           <span className="label">{item.kind}</span>
@@ -70,7 +71,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
           <ReportRefs ids={item.refs} inspect={inspect} />
         </div>)}
         {list.length > 0 && <Copy name="indicators" value={indicatorCopy(file)} />}
-      </section>
+      </details>
       <p className="stamp">Fictional exercise</p>
     </article>
   )

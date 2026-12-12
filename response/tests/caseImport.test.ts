@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import example from '../src/case-example.json?raw'
-import { caseByteLimit, parseCase, parseText, readCaseFile } from '../src/caseImport'
+import { caseByteLimit, parseCase, parseText, readCaseFile, readPdf, reviewImport } from '../src/caseImport'
 import { nameError, newCase, reportsJSON, restoreCase } from '../src/caseBook'
 import { apply, start, total } from '../src/desk'
 import { levelOf, rank } from '../src/files'
@@ -127,4 +127,33 @@ it('replays decisions, selection and undo while exports carry only the report fi
   expect(nameError('Bookings', [item], item.id)).toBeUndefined()
   expect(() => restoreCase(item.id, '[]')).toThrow()
   expect(() => restoreCase(item.id, JSON.stringify({ ...item.source, actions: [{ ...event, action: { kind: 'bogus' } }] }))).toThrow()
+})
+
+it('previews valid rows separately and keeps case restoration strict', () => {
+  const raw = JSON.stringify([{ ...row, text: '' }, { ...row, id: 2 }, row])
+  const preview = reviewImport(raw, true, time)
+  expect(preview.reports.map(r => r.id)).toEqual(['R-002'])
+  expect(preview.invalid).toBe(2)
+  expect(preview.errors[0]).toMatch(/Report 1.*report text/)
+  expect(preview.errors[1]).toMatch(/Report 3.*Duplicate id/)
+  expect(() => parseCase(raw, time)).toThrow(/Report 1/)
+})
+
+it('preserves the unprocessed tail of large cases for a second import', () => {
+  for (const json of [true, false]) {
+    const rows = Array.from({ length: capacity + 2 }, (_, index) => ({ ...row, id: index + 1, text: 'Item ' + (index + 1) }))
+    const raw = json ? JSON.stringify(rows) : rows.map(r => r.text).join('\n---\n')
+    const { reports, invalid, rest, extra } = reviewImport(raw, json, time)
+    expect(reports).toHaveLength(capacity)
+    expect(invalid).toBe(0)
+    expect(extra).toBe(2)
+    expect(reviewImport(rest, json, time).reports.map(r => r.text)).toEqual(['Item 201', 'Item 202'])
+  }
+})
+
+it('rejects oversized and incorrectly labelled PDFs before sending them', async () => {
+  const signal = new AbortController().signal
+  await expect(readPdf(new File(['bad'], 'bad.pdf'), signal)).rejects.toThrow(/valid PDF/)
+  const huge = new File(['%PDF-', new Uint8Array(3 * 1024 * 1024)], 'too-big.pdf')
+  await expect(readPdf(huge, signal)).rejects.toThrow(/3 MiB/)
 })
