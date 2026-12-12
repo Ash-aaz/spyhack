@@ -8,6 +8,21 @@ export interface Report {
   text: string
   /** True when it came from the built-in fictional examples. */
   example?: boolean
+  /** How the text arrived. Pasted text is read by the rules alone; a link or a file was read by the model first. */
+  origin?: 'pasted' | 'link' | 'media'
+  /** What the model said about a link or file, shown as a model mark and never used by the rules. */
+  extracted?: {
+    description: string
+    title?: string
+    publisher?: string
+    date?: string
+    notes: string[]
+    model?: string
+    caption?: string
+    mime?: string
+    /** A small JPEG data URL for images, made in the browser. */
+    thumb?: string
+  }
 }
 
 export const NO_SOURCE = '[source not given]'

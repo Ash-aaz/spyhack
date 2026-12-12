@@ -1,6 +1,8 @@
 import type { Level } from '../engine/types.ts'
 import { CAUTION_WORDS } from '../engine/types.ts'
 import { CAVEAT, type Story } from '../engine/analyse.ts'
+import { resultFor, type Decision, type Verification } from '../engine/decision.ts'
+import { WebResult } from './WebResult.tsx'
 import { dtg } from '../engine/dtg.ts'
 import type { Check } from '../state/useCheck.ts'
 import { Box, Cited, Count, Refs, type OnRef } from './common.tsx'
@@ -8,7 +10,7 @@ import { cap } from '../lib/text.ts'
 
 const LEVELS: Level[] = ['low', 'moderate', 'high']
 
-export function StandingBox({ check, story, before, onRef }: { check: Check; story?: Story; before?: Story; onRef: OnRef }) {
+export function StandingBox({ check, story, before, decision, onRef }: { check: Check; story?: Story & { modelReasons?: string[]; handlingLowered?: boolean }; before?: Story; decision?: Decision; onRef: OnRef }) {
   const id = story?.reports[0]?.report.id
   const conf = id ? check.current.derived.confidence[id] : undefined
   const confBefore = id ? check.previous?.derived.confidence[id] : undefined
@@ -31,7 +33,7 @@ export function StandingBox({ check, story, before, onRef }: { check: Check; sto
             {standingChanged && <span className="struck mr-2 font-normal">{b.standing}</span>}
             {s.standing}
           </p>
-          <p className="mt-1 font-medium">{s.handling}</p>
+          <p className={`mt-1 font-medium ${s.handlingLowered ? 'machine' : ''}`}>{s.handling}</p>
           <p className="label mt-1">{CAVEAT}</p>
           <div className="mt-2 flex border-y border-ink py-1">
             <Count label="Claims" now={s.counts.claims} before={b?.counts.claims} />
@@ -47,6 +49,16 @@ export function StandingBox({ check, story, before, onRef }: { check: Check; sto
               </li>
             ))}
           </ul>
+          {s.modelReasons && s.modelReasons.length > 0 && (
+            <div className="machine-box mt-2 px-2 py-1">
+              <div className="label">Suggested by the model, from a web search</div>
+              {s.modelReasons.map((r, n) => (
+                <p key={n} className="label">
+                  {r}
+                </p>
+              ))}
+            </div>
+          )}
         </>
       )}
       <div className="mt-2 border-t-2 border-double border-ink pt-1">
@@ -76,11 +88,18 @@ export function StandingBox({ check, story, before, onRef }: { check: Check; sto
           <span className="typed">[not set by the analyst]</span>
         )}
       </p>
+      {decision && (
+        <div className="mt-2 border-t border-ink pt-2">
+          <div className="label">Decision for the press officer</div>
+          <p className={`heading ${decision.outcome === 'rebut' ? 'machine' : ''}`}>{decision.words}</p>
+          <p>{decision.reason}</p>
+        </div>
+      )}
     </Box>
   )
 }
 
-export function SourcesBox({ story, onRef }: { story?: Story; onRef: OnRef }) {
+export function SourcesBox({ story, verification, onRef }: { story?: Story; verification?: Verification; onRef: OnRef }) {
   if (!story) return null
   const { first, second, groups } = story
   return (
@@ -96,6 +115,7 @@ export function SourcesBox({ story, onRef }: { story?: Story; onRef: OnRef }) {
                 {x.org && x.org !== x.name && <span className="label">, for {x.org}</span>}
                 {x.docs.length > 0 && <span className="label">, {x.docs.join(', ')}</span>}
                 <Refs refs={x.supports} onRef={onRef} />
+                {resultFor(verification, x.name) && <WebResult r={resultFor(verification, x.name)!} />}
               </div>
             ))}
             {g.length > 1 && <div className="label">Same organisation; counted as one voice.</div>}

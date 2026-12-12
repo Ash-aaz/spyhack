@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { focusStory } from './engine/analyse.ts'
+import { applyVerification, decide } from './engine/decision.ts'
 import type { Ref } from './engine/types.ts'
 import { Banner, DeskSwitcher } from './components/common.tsx'
 import { Limits } from './components/Limits.tsx'
@@ -31,6 +32,9 @@ export default function App() {
   const now = check.current
   const prev = check.previous
   const focus = useMemo(() => focusStory(now.story, current, now.derived.remarks), [now, current])
+  const verification = current ? now.derived.verifications[current] : undefined
+  const checked = useMemo(() => (focus ? applyVerification(focus, verification) : undefined), [focus, verification])
+  const decision = useMemo(() => (focus ? decide(focus, verification) : undefined), [focus, verification])
   const focusBefore = useMemo(() => (prev ? focusStory(prev.story, current, prev.derived.remarks) : undefined), [prev, current])
 
   const openReport = (id: string) => {
@@ -87,7 +91,7 @@ export default function App() {
             ))}
           </div>
           <div role="tabpanel" className={`print-flow min-h-0 flex-1 overflow-y-auto border border-ink ${tab === 'trace' ? 'bg-folder' : 'bg-sheet'}`}>
-            {tab === 'reading' && <Reading check={check} reportId={current} sentence={sentence} onSentence={setSentence} />}
+            {tab === 'reading' && <Reading check={check} reportId={current} sentence={sentence} onSentence={setSentence} focus={focus} verification={verification} />}
             {tab === 'trace' && <Trace check={check} onRef={onRef} />}
             {tab === 'sheet' && <Sheet check={check} story={focus} onRef={onRef} />}
             {tab === 'limits' && <Limits />}
@@ -95,8 +99,8 @@ export default function App() {
         </section>
 
         <aside className="no-print flex min-h-0 flex-col gap-2 overflow-y-auto">
-          <StandingBox check={check} story={focus} before={focusBefore} onRef={onRef} />
-          <SourcesBox story={focus} onRef={onRef} />
+          <StandingBox check={check} story={checked} before={focusBefore} decision={decision} onRef={onRef} />
+          <SourcesBox story={focus} verification={verification} onRef={onRef} />
           <CautionsBox story={focus} onRef={onRef} />
           <NextBox story={focus} onRef={onRef} />
           <AnalystLog check={check} onRef={onRef} />
