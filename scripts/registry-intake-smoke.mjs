@@ -29,6 +29,7 @@ export async function checkRegistry(page, origin) {
   const reports = dialog.locator('textarea[aria-describedby="report-help"]')
   const heading = name => page.getByRole('heading', { level: 1 }).filter({ hasText: name }).waitFor()
   await page.goto(origin + '/registry/')
+  await click('Show the evidence')
   await visible('24 items')
   await click('Add 10 copies')
   await visible('34 items')
@@ -99,6 +100,7 @@ export async function checkRegistry(page, origin) {
   await page.locator('.shelf-select').filter({ hasText: 'Footbridge' }).click()
   await heading('Footbridge')
   await page.reload()
+  await click('Show the evidence')
   await heading('Footbridge')
   console.log('PASS Registry · PDF validation, retry, extraction, edit, case switching and reload')
 }
