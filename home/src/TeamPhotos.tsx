@@ -1,24 +1,27 @@
 import { useRef, useState } from 'react'
 import './team-photos.css'
 
-const photos = import.meta.glob<string>('../../response/src/assets/{olli.jpg,anni.png}', {
+const photos = import.meta.glob<string>('../../response/src/assets/{olli.jpg,anni.png,ashaaz.png}', {
   eager: true,
   import: 'default',
   query: '?url',
 })
-const olli = photos['../../response/src/assets/olli.jpg']
-const anni = photos['../../response/src/assets/anni.png']
+const files = [
+  { number: '01', name: 'Olli', src: photos['../../response/src/assets/olli.jpg'] },
+  { number: '02', name: 'Anni', src: photos['../../response/src/assets/anni.png'] },
+  { number: '03', name: 'Ashaaz', src: photos['../../response/src/assets/ashaaz.png'] },
+]
 
 export function TeamPhotos({ variant }: { variant: 'wordmark' | 'stamp' }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [file, setFile] = useState<1 | 2 | null>(null)
+  const [index, setIndex] = useState<number | null>(null)
   const className = variant === 'wordmark' ? 'cover-wordmark' : 'cover-file'
   const label = variant === 'wordmark' ? 'ECHO' : 'Staff file 01'
-  if (!olli) return <span className={className}>{label}</span>
+  if (!files[0].src) return <span className={className}>{label}</span>
 
-  const name = file === 2 ? 'Anni' : 'Olli'
-  const other = file === 2 ? 1 : 2
+  const file = index === null ? null : files[index]
+  const next = index !== null && files[index + 1]?.src ? index + 1 : 0
   return (
     <>
       <button
@@ -27,7 +30,7 @@ export function TeamPhotos({ variant }: { variant: 'wordmark' | 'stamp' }) {
         type="button"
         aria-haspopup="dialog"
         onClick={() => {
-          setFile(1)
+          setIndex(0)
           dialog.current?.showModal()
         }}
       >
@@ -42,19 +45,24 @@ export function TeamPhotos({ variant }: { variant: 'wordmark' | 'stamp' }) {
         }}
         onClose={() => {
           if (dialog.current?.open) return
-          setFile(null)
+          setIndex(null)
           trigger.current?.focus({ preventScroll: true })
         }}
       >
         <div className="team-photos-sheet">
           <div className="team-photos-row">
-            <span>Staff file 0{file ?? 1}</span>
+            <span>Staff file {file?.number}</span>
             <button type="button" onClick={() => dialog.current?.close()}>Close</button>
           </div>
-          {file && <img key={file} src={file === 2 ? anni : olli} alt={'Portrait of ' + name} />}
+          {file && <img key={file.number} src={file.src} alt={'Portrait of ' + file.name} />}
           <div className="team-photos-row">
-            <strong aria-live="polite">{name}</strong>
-            {anni && <button type="button" onClick={() => setFile(other)}>File 0{other}</button>}
+            <strong aria-live="polite">{file?.name}</strong>
+            {index !== null && index > 0 && index - 1 !== next && (
+              <button type="button" onClick={() => setIndex(index - 1)}>File {files[index - 1].number}</button>
+            )}
+            {index !== null && next !== index && (
+              <button type="button" onClick={() => setIndex(next)}>File {files[next].number}</button>
+            )}
           </div>
         </div>
       </dialog>

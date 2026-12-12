@@ -43,18 +43,35 @@ try {
       await page.evaluate(() => document.fonts.ready)
       assert(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth), 'Horizontal scroll at ' + page.url())
     }
+    let openedThirdFile = false
+    page.on('request', req => {
+      if (!openedThirdFile && req.url().includes('/ashaaz-')) errors.push('Staff file 03 loaded before it was opened')
+    })
     await page.goto(origin)
     await fits()
     for (const trigger of ['ECHO', 'Staff file 01']) {
       await click(trigger)
-      const image = page.getByRole('dialog').locator('img')
-      for (const [person, next] of [['Olli', 'File 02'], ['Anni', 'File 01'], ['Olli', '']]) {
+      const dialog = page.getByRole('dialog')
+      const image = dialog.locator('img')
+      assert.equal(await button('File 03').count(), 0)
+      for (const [person, next] of [
+        ['Olli', 'File 02'], ['Anni', 'File 03'], ['Ashaaz', 'File 02'], ['Anni', 'File 01'],
+        ['Olli', 'File 02'], ['Anni', 'File 03'], ['Ashaaz', 'File 01'], ['Olli', ''],
+      ]) {
         await image.evaluate(img => img.decode())
         assert.equal(await image.getAttribute('alt'), 'Portrait of ' + person)
+        assert.equal(await dialog.locator('strong').innerText(), person)
+        if (person === 'Ashaaz') {
+          assert.match(await dialog.innerText(), /Staff file 03/)
+          assert.match(await image.getAttribute('src'), /ashaaz-.*\.png/)
+          assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth))
+        }
+        if (next === 'File 03') openedThirdFile = true
         if (next) await click(next)
       }
       await page.keyboard.press('Escape')
       await page.getByRole('dialog').waitFor({ state: 'hidden' })
+      assert(await button(trigger).evaluate(el => document.activeElement === el))
     }
     const tutorial = async name => {
       await page.goto(origin)
