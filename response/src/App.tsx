@@ -14,11 +14,11 @@ type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' }
   | { kind: 'leave', href: string }
 const titles = {
   add: 'Add a staff report', split: 'Split a report', merge: 'Merge files', edit: 'Edit warning',
-  help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency', leave: 'Leave Triage?',
+  help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency', leave: 'Leave Response?',
 }
 
 const desks = [
-  ['ECHO', '../'], ['Registry', '../registry/'], ['Check', '../check/'], ['Triage', '../triage/'],
+  ['ECHO', '../'], ['Registry', '../registry/'], ['Check', '../check/'], ['Response', '../response/'],
 ] as const
 
 function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
@@ -29,7 +29,7 @@ function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
   }
   return (
     <nav aria-label="Desks" className="desk-nav">
-      {desks.map(([name, href]) => name === 'Triage'
+      {desks.map(([name, href]) => name === 'Response'
         ? <span key={name} className="btn primary" aria-current="page">{name}</span>
         : <a key={name} className="btn" href={href} onClick={e => follow(e, href)}>{name}</a>)}
     </nav>
@@ -134,7 +134,7 @@ export default function App() {
         {modal.kind === 'help' && <Guide />}
         {modal.kind === 'leave' && <>
           <p>This tab has local changes. Leaving will clear the reports you added, your decisions and the log.</p>
-          <a className="btn primary" href={modal.href}>Leave Triage</a>
+          <a className="btn primary" href={modal.href}>Leave Response</a>
         </>}
         {modal.kind === 'reset' && <>
           <p>Restore the 40 exercise reports and clear all local changes, drafts and log entries?</p>
