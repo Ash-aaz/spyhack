@@ -4,6 +4,9 @@ import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, sep } from 'node:path'
+import { checkRegistry } from './registry-intake-smoke.mjs'
+import { checkIntake } from './check-intake-smoke.mjs'
+import { checkResponse } from '../response/scripts/check-response.mjs'
 
 const root = fileURLToPath(new URL('../dist', import.meta.url))
 const require = createRequire(import.meta.url)
@@ -13,12 +16,11 @@ const origin = 'http://127.0.0.1'
 
 async function checkReadRetry(page, failure) {
   const button = name => page.getByRole('button', { name, exact: true })
-  await button('File a report').click()
-  await page.getByText('Read a link, image or clip', { exact: true }).click()
-  const input = page.locator('.check-source input[type=file]')
-  const read = button('Read the image or clip')
-  const link = button('Read the link')
-  await page.getByLabel('Link', { exact: true }).fill('https://news.example/')
+  await page.locator('.more-menu > summary').click()
+  await button('New case').click()
+  await page.getByRole('radio', { name: 'File' }).click()
+  const input = page.locator('input[type=file][accept*="audio"]')
+  const read = button('Read it')
   await page.getByLabel('Caption or claimed context (optional)').fill('Library opening')
   const clip = { name: 'sample.wav', mimeType: 'audio/wav', buffer: Buffer.from('fixture') }
   const requests = []
@@ -38,19 +40,47 @@ async function checkReadRetry(page, failure) {
   }, failure)
   await input.setInputFiles(clip)
   await read.click()
-  await page.locator('.check-source [role=alert]').filter({ hasText: /read the file/i }).waitFor()
+  await page.getByRole('alert').filter({ hasText: /read the file/i }).waitFor()
   assert.equal(requests.length, 0)
-  assert(await read.isEnabled() && await link.isEnabled())
+  assert(await read.isEnabled() && await input.isEnabled())
   await input.setInputFiles(clip)
   await read.click()
-  await page.getByText('A recorded announcement.', { exact: true }).waitFor()
+  await page.locator('main .record').waitFor()
+  await page.getByText('A recorded announcement.', { exact: true }).waitFor({ state: 'attached' })
   assert.equal(requests.length, 1)
   assert.equal(requests[0].caption, 'Library opening')
   assert.equal(requests[0].media.data, clip.buffer.toString('base64'))
   await page.unroute('**/api/model/', handle)
 }
 
+async function desk(name, run) {
+  const page = await browser.newPage({ reducedMotion: 'reduce', serviceWorkers: 'block' })
+  page.setDefaultTimeout(5000)
+  const errors = []
+  page.on('pageerror', err => errors.push(err.message))
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    const path = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''))
+    if (url.origin !== origin || !path.startsWith(root + sep) || !existsSync(path)) {
+      errors.push(url.href)
+      return route.abort()
+    }
+    return route.fulfill({ path })
+  })
+  try {
+    await run(page, origin)
+    assert.deepEqual(errors, [])
+    console.log('PASS ' + name + ' desk')
+  } catch (error) {
+    console.error('FAIL ' + name, error, errors)
+    process.exitCode = 1
+  } finally {
+    await page.close()
+  }
+}
+
 try {
+  await Promise.all([desk('Registry', checkRegistry), desk('Check', checkIntake), desk('Response', checkResponse)])
   for (const [width, height] of [[1280, 720], [390, 844], [320, 640]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' })
     page.setDefaultTimeout(5000)
@@ -89,6 +119,15 @@ try {
     })
     await page.goto(origin)
     await fits()
+    for (const name of ['Registry', 'Check', 'Response']) {
+      const url = origin + '/' + name.toLowerCase() + '/'
+      await page.getByRole('link', { name: 'Open ' + name, exact: true }).click()
+      await page.waitForURL(url)
+      await page.locator('main').first().waitFor()
+      await fits()
+      await page.goto(origin)
+    }
+    console.log('PASS cover links at ' + width)
     for (const trigger of ['ECHO', 'Staff file 01']) {
       await click(trigger)
       const dialog = page.getByRole('dialog')
@@ -134,10 +173,9 @@ try {
     await page.locator('.guide-primary').click()
     await fits()
     await click('Open Check')
-    await button('Open case').waitFor()
-    await page.getByLabel('Reports', { exact: true }).fill('The library will stay open on Sunday, according to a librarian.')
-    await click('Open case')
-    await button('New case').waitFor()
+    await page.locator('.check-paste textarea').fill('The library will stay open on Sunday, according to a librarian.')
+    await click('Read it')
+    await page.locator('main .record').waitFor()
     await checkReadRetry(page, width === 390 ? 'abort' : 'error')
     await tutorial('Registry')
     await click('Add 10 copies')
@@ -182,6 +220,9 @@ try {
     console.log('PASS ' + width + '×' + height + ' • photos, three tutorials, file retry, case isolation, model fixtures and undo')
     await page.close()
   }
+} catch (error) {
+  console.error('FAIL assembled site', error)
+  process.exitCode = 1
 } finally {
   await browser.close()
 }
