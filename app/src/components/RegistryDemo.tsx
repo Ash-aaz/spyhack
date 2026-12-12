@@ -36,7 +36,7 @@ export function RegistryDemo({ echo, onExit }: { echo: Echo; onExit: () => void 
           {step === 1 ? 'Trace the breach report' : step === 2 ? 'Check what the copies changed' : 'Read the revised advice'}
         </h1>
         <p>{step === 1
-          ? 'Start in Trace. Of the 24 records, 22 mention a possible breach. Add ten copies to see whether they give you another source.'
+          ? 'Of the 24 records, 22 mention a possible breach. Add ten copies to see whether they give you another source.'
           : step === 2
             ? 'The ten copies all lead back to the same article. Now file a statement from Northbridge about the replacement messages.'
             : 'Northbridge says it never authorised a replacement portal. That changes the warning, while the original breach remains unverified.'}</p>

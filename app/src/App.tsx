@@ -76,7 +76,7 @@ export default function App() {
   if (echo.demo) {
     const leave = () => {
       echo.endDemo()
-      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.guide-entry')?.focus())
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('.guide-entry, .desk-help > summary, [aria-current="step"]')?.focus())
     }
     return (
       <main className="guide-page">
