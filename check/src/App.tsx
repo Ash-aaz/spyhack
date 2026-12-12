@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CheckDemo } from './CheckDemo'
 import { changeTutorial, inTutorial } from '../../tutorial/navigation'
 import '../../tutorial/guide.css'
@@ -7,22 +7,20 @@ import { applyVerification, decide } from './engine/decision.ts'
 import type { Ref } from './engine/types.ts'
 import { Banner, DeskSwitcher } from './components/common.tsx'
 import { Limits } from './components/Limits.tsx'
-import { Reading } from './components/Reading.tsx'
+import { Reading, WebCheck } from './components/Reading.tsx'
 import { Register } from './components/Register.tsx'
 import { NewCase, OpenCases } from './components/Cases.tsx'
 import './first-report.css'
 import { Sheet } from './components/Sheet.tsx'
-import { AnalystLog, CautionsBox, NextBox, SourcesBox, StandingBox } from './components/Side.tsx'
+import { AnalystLog } from './components/Side.tsx'
+import { Answer, DecideStep, Evidence, Stepper } from './components/Steps.tsx'
 import { Trace } from './components/Trace.tsx'
+import { stepFor, type Step } from './state/steps.ts'
 import { useCheck } from './state/useCheck.ts'
 
-type Tab = 'reading' | 'trace' | 'sheet' | 'limits'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'reading', label: 'Reading' },
-  { id: 'trace', label: 'Trace' },
-  { id: 'sheet', label: 'Sheet' },
-  { id: 'limits', label: 'Limits' },
-]
+/** Views reached from the More menu. 'steps' is the default Add, Read, Decide flow. */
+type View = 'steps' | 'trace' | 'sheet' | 'limits' | 'log'
+const VIEW_TITLES: Record<Exclude<View, 'steps'>, string> = { trace: 'Trace', sheet: 'Sheet', limits: 'Limits', log: 'Analyst log' }
 
 export default function App() {
   const [demo, setDemo] = useState(inTutorial)
@@ -31,13 +29,14 @@ export default function App() {
     setDemo(show)
   }
   const check = useCheck()
-  const [tab, setTab] = useState<Tab>('reading')
+  const [view, setView] = useState<View>('steps')
+  const [wanted, setWanted] = useState<Step | undefined>()
   const [selected, setSelected] = useState<string | undefined>()
   const [sentence, setSentence] = useState<number | undefined>()
   const [creating, setCreating] = useState(false)
-  const intake = creating || !check.active
+  const more = useRef<HTMLDetailsElement>(null)
   const reports = check.current.derived.reports
-  const fictional = !intake && reports.some((r) => r.example)
+  const hasReport = !!check.active && reports.length > 0
   const current = reports.find((r) => r.id === selected)?.id ?? reports[reports.length - 1]?.id
   // The standing is read for the selected report alone, so a pasted article is never pooled with an example.
   const now = check.current
@@ -47,22 +46,39 @@ export default function App() {
   const checked = useMemo(() => (focus ? applyVerification(focus, verification) : undefined), [focus, verification])
   const decision = useMemo(() => (focus ? decide(focus, verification) : undefined), [focus, verification])
   const focusBefore = useMemo(() => (prev ? focusStory(prev.story, current, prev.derived.remarks) : undefined), [prev, current])
+  const step = stepFor({ hasReport, hasDecision: !!decision, wanted })
+  const fictional = step !== 'add' && reports.some((r) => r.example)
 
+  const go = (v: View, s?: Step) => {
+    setView(v)
+    if (s) setWanted(s)
+    if (more.current) more.current.open = false
+    window.scrollTo({ top: 0 })
+  }
   const openReport = (id: string) => {
     setSelected(id)
     setSentence(undefined)
-    setTab('reading')
+    go('steps', 'read')
   }
   const onRef = (r: Ref) => {
     setSelected(r.reportId)
     setSentence(r.sentence)
-    setTab('reading')
+    go('steps', 'read')
   }
   const switchCase = (id?: string) => {
-    setCreating(false)
     setSelected(id)
     setSentence(undefined)
-    setTab('reading')
+    go('steps', 'read')
+  }
+  const newCase = () => {
+    // A new case starts on Add with nothing selected. The current case stays in Open cases.
+    setSelected(undefined)
+    setCreating(true)
+    go('steps', 'add')
+  }
+  const printSheet = () => {
+    go('sheet')
+    setTimeout(() => window.print(), 100)
   }
 
   return (
@@ -77,48 +93,67 @@ export default function App() {
         <CheckDemo onExit={() => tutorial(false)} />
       </main>
     )}
-    <div hidden={demo} className="app-shell flex h-screen flex-col bg-desk">
+    <div hidden={demo} className="app-shell">
       <Banner fictional={fictional} />
-      <header className="no-print check-header flex items-center gap-4 border-y border-ink bg-sheet px-4 py-2">
+      <header className="no-print check-header">
         <DeskSwitcher />
-        <span className="stamp border border-ink px-2 text-heading">ECHO Check</span>
-        <h1 className="min-w-0 flex-1 truncate font-form text-question font-semibold">{intake ? 'Trace the sources behind a report.' : check.active?.name}</h1>
-        {!intake && <button type="button" className="btn" onClick={() => setCreating(true)}>New case</button>}
-        <OpenCases check={check} onSwitch={() => switchCase()} onNew={() => setCreating(true)} />
-        <button type="button" className="guide-entry" onClick={() => tutorial(true)}>Tutorial</button>
+        <span className="check-name">ECHO Check{hasReport && check.active ? <span className="case-name">, {check.active.name}</span> : null}</span>
+        <details ref={more} className="more-menu">
+          <summary>More</summary>
+          <div className="more-panel">
+            {hasReport && <button type="button" className="menu-item" onClick={() => go('trace')}>Trace across reports</button>}
+            {hasReport && <button type="button" className="menu-item" onClick={() => go('sheet')}>Sheet</button>}
+            {hasReport && <button type="button" className="menu-item" onClick={() => go('log')}>Analyst log</button>}
+            <button type="button" className="menu-item" onClick={() => go('limits')}>Limits</button>
+            <hr />
+            {check.active && <button type="button" className="menu-item" onClick={newCase}>New case</button>}
+            <OpenCases check={check} onSwitch={() => { setCreating(false); switchCase() }} onNew={newCase} />
+            <button type="button" className="menu-item guide-entry" onClick={() => tutorial(true)}>Tutorial</button>
+          </div>
+        </details>
       </header>
-      {check.warning && <p role="alert" className="no-print bg-folder px-4 py-1">{check.warning}</p>}
-      {intake ? <NewCase check={check} onOpen={data => {
-        check.create(data)
-        switchCase(data.entries.length === 1 ? 'R-001' : undefined)
-      }} onCancel={check.active ? () => setCreating(false) : undefined} /> : (
-      <main key={check.active?.id} className="app-main grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_360px] gap-2 p-2">
-        <Register check={check} selected={current} onSelect={openReport} />
+      {check.warning && <p role="alert" className="no-print warning">{check.warning}</p>}
 
-        <section className="flex min-h-0 flex-col">
-          <div role="tablist" className="no-print flex">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)}>
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <div role="tabpanel" className={`print-flow min-h-0 flex-1 overflow-y-auto border border-ink ${tab === 'trace' ? 'bg-folder' : 'bg-sheet'}`}>
-            {tab === 'reading' && <Reading check={check} reportId={current} sentence={sentence} onSentence={setSentence} focus={focus} verification={verification} />}
-            {tab === 'trace' && <Trace check={check} onRef={onRef} />}
-            {tab === 'sheet' && <Sheet check={check} story={focus} onRef={onRef} />}
-            {tab === 'limits' && <Limits />}
-          </div>
-        </section>
-
-        <aside className="no-print flex min-h-0 flex-col gap-2 overflow-y-auto">
-          <StandingBox check={check} story={checked} before={focusBefore} decision={decision} onRef={onRef} />
-          <SourcesBox story={focus} verification={verification} onRef={onRef} />
-          <CautionsBox story={focus} onRef={onRef} />
-          <NextBox story={focus} onRef={onRef} />
-          <AnalystLog check={check} onRef={onRef} />
-        </aside>
-      </main>
+      {view !== 'steps' ? (
+        <main className="page print-flow">
+          <p className="no-print back"><button type="button" className="link" onClick={() => go('steps')}>Back to the steps</button></p>
+          <h2 className="step-title no-print">{VIEW_TITLES[view]}</h2>
+          {view === 'trace' && <Trace check={check} onRef={onRef} />}
+          {view === 'sheet' && <Sheet check={check} story={focus} onRef={onRef} />}
+          {view === 'limits' && <Limits />}
+          {view === 'log' && <AnalystLog check={check} onRef={onRef} />}
+        </main>
+      ) : (
+        <main key={check.active?.id} className="page">
+          {(hasReport || creating) && <Stepper step={creating ? 'add' : step} hasReport={hasReport && !creating} hasDecision={!!decision} onStep={(s) => { setCreating(false); go('steps', s) }} />}
+          {creating || step === 'add' ? (
+            <NewCase
+              check={check}
+              adding={hasReport && !creating}
+              onOpen={(data) => {
+                check.create(data)
+                setCreating(false)
+                switchCase(data.entries.length === 1 ? 'R-001' : undefined)
+              }}
+              onFiled={(id) => { setCreating(false); openReport(id) }}
+              onCancel={hasReport ? () => { setCreating(false); go('steps', 'read') } : undefined}
+            />
+          ) : step === 'read' ? (
+            <div className={reports.length > 1 ? 'read-grid' : ''}>
+              {reports.length > 1 && <Register check={check} selected={current} onSelect={openReport} />}
+              <div className="step">
+                <Answer story={checked} before={focusBefore} decision={decision}>
+                  {current && <WebCheck key={current} check={check} focus={focus} reportId={current} done={!!verification} />}
+                </Answer>
+                <Reading check={check} reportId={current} sentence={sentence} onSentence={setSentence} focus={focus} verification={verification} />
+                <Evidence check={check} story={checked} verification={verification} onRef={onRef} />
+                <p className="no-print"><button type="button" className="link" onClick={() => go('steps', 'decide')}>Go to Decide</button></p>
+              </div>
+            </div>
+          ) : (
+            <DecideStep check={check} story={focus} decision={decision} onRef={onRef} onSheet={() => go('sheet')} onPrint={printSheet} />
+          )}
+        </main>
       )}
       {fictional && <Banner fictional />}
     </div>

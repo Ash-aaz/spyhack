@@ -29,7 +29,7 @@ async function thumbnail(file: File): Promise<string | undefined> {
 }
 
 /** Read a link, an image or a clip with the model, then file the text so our rules read it like any pasted report. */
-export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string) => void }) {
+export function Intake({ check, onFiled, mode }: { check: Check; onFiled: (id: string) => void; mode?: 'link' | 'media' }) {
   const [url, setUrl] = useState('')
   const [caption, setCaption] = useState('')
   const [file, setFile] = useState<File | undefined>()
@@ -59,7 +59,7 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
     const reply = await callModel<ExtractResult>({ task: 'extract', url: u })
     setBusy('')
     if (!reply.ok) {
-      setMessage(`${FALLBACK} ${reply.reason} Paste the article's text into the box above and our rules will read it.`)
+      setMessage(`${FALLBACK} ${reply.reason} Paste the article's text under Paste text and our rules will read it.`)
       return
     }
     const [id] = check.file([reportFromExtract(reply.result, reply.model, { url: u })], 'read from a link by the model')
@@ -90,7 +90,7 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
 
   return (
     <div
-      className="flex flex-col gap-1"
+      className="add-intake"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -101,29 +101,42 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
         if (f) pick(f)
       }}
     >
-      <p className="label machine">Links, images and clips are sent to Google's Gemini model to be read, but text pasted into the box above is read by our rules in this browser only.</p>
-      <label className="field">
-        <span>Link</span>
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-      </label>
-      <button type="button" className="btn btn-small" disabled={!!busy || !url.trim()} onClick={readLink}>
-        Read the link
-      </button>
-      <label className="field">
-        <span>Add an image or clip (or drop or paste one here)</span>
-        <input type="file" accept={ACCEPT} onChange={(e) => pick(e.target.files?.[0])} />
-      </label>
-      {file && <p className="label">Ready to send: {file.name}, {(file.size / 1024).toFixed(0)} KB.</p>}
-      <label className="field">
-        <span>Caption or claimed context (optional)</span>
-        <input value={caption} onChange={(e) => setCaption(e.target.value)} />
-      </label>
-      <button type="button" className="btn btn-small" disabled={!!busy || !file} onClick={readFile}>
-        Read the image or clip
-      </button>
-      {busy && <p className="typed">{busy}</p>}
+      {mode !== 'media' && (
+        <>
+          <label className="field">
+            <span>Link to the report</span>
+            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
+          </label>
+          <p className="note machine">We send the link to Google's Gemini model to read the page. Pasted text never leaves this browser.</p>
+          <div className="add-actions">
+            <button type="button" className="btn btn-primary" disabled={!!busy || !url.trim()} onClick={readLink}>
+              Read it
+            </button>
+          </div>
+        </>
+      )}
+      {mode !== 'link' && (
+        <>
+          <label className="field">
+            <span>Image or clip (you can also drop or paste one here)</span>
+            <input type="file" accept={ACCEPT} onChange={(e) => pick(e.target.files?.[0])} />
+          </label>
+          {file && <p className="note">Ready to send: {file.name}, {(file.size / 1024).toFixed(0)} KB.</p>}
+          <label className="field">
+            <span>Caption or claimed context (optional)</span>
+            <input value={caption} onChange={(e) => setCaption(e.target.value)} />
+          </label>
+          <p className="note machine">We send the image or clip to Google's Gemini model to read it. Pasted text never leaves this browser.</p>
+          <div className="add-actions">
+            <button type="button" className="btn btn-primary" disabled={!!busy || !file} onClick={readFile}>
+              Read it
+            </button>
+          </div>
+        </>
+      )}
+      {busy && <p className="note">{busy}</p>}
       {message && (
-        <p role="alert" className="label bg-sheet p-1">
+        <p role="alert" className="note">
           {message}
         </p>
       )}

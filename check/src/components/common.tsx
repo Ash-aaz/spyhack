@@ -64,18 +64,18 @@ export function Cited({ text, onRef, fictional }: { text: string; onRef: OnRef; 
 
 export function Banner({ fictional }: { fictional: boolean }) {
   return (
-    <div className="stamp flex gap-6 bg-desk px-4 py-1 text-body text-sheet">
+    <div className="banner">
       <span>ECHO Check reads how a report is sourced. It doesn't decide whether the report is true.</span>
-      {fictional && <span>Contains fictional exercise records</span>}
+      {fictional && <strong className="stamp">Contains fictional exercise records</strong>}
     </div>
   )
 }
 
-/** A ruled form box with its label inside the top-left corner. */
+/** A plain section with a heading. No border: the space between sections does the work. */
 export function Box({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`box px-3 pb-3 pt-2 ${className}`}>
-      <div className="label mb-1">{label}</div>
+    <section className={`plain-section ${className}`}>
+      <h3 className="heading">{label}</h3>
       {children}
     </section>
   )
@@ -99,21 +99,21 @@ export function Count({ label, now, before }: { label: string; now: number; befo
 export function DeskSwitcher() {
   const built = builtDesks(import.meta.env.VITE_DESKS as string | undefined)
   return (
-    <nav aria-label="Desks" className="no-print flex items-center gap-1">
-      <a className="btn btn-small" href="../">
+    <nav aria-label="Desks" className="no-print desks">
+      <a href="../">
         ECHO
       </a>
       {DESKS.map(([name, href]) =>
         name === 'Check' ? (
-          <span key={name} className="btn btn-small btn-primary" aria-current="page">
+          <span key={name} aria-current="page">
             {name}
           </span>
         ) : built.has(href.replace(/[./]/g, '')) ? (
-          <a key={name} className="btn btn-small" href={href}>
+          <a key={name} href={href}>
             {name}
           </a>
         ) : (
-          <span key={name} className="btn btn-small" aria-disabled="true" title="[not yet filed]">
+          <span key={name} aria-disabled="true" title="[not yet filed]">
             {name}
           </span>
         ),
