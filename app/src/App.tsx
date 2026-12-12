@@ -123,7 +123,7 @@ export default function App() {
               </div>
               <ol>
                 <li><strong>1. Add a case</strong>Choose <strong>New case</strong> under <strong>Add</strong>. Paste one report per paragraph or import JSON, CSV or a text-based PDF.</li>
-                <li><strong>2. Trace the claim</strong>Choose Show the evidence. Open a stack to see the copies. Select an <strong>Inbox</strong> record to grade its source and information.</li>
+                <li><strong>2. Trace the claim</strong>Choose <strong>Show the evidence</strong>. Open a stack to see copies. Choose <strong>Records</strong> to inspect and grade each report.</li>
                 <li><strong>3. Decide what to say</strong>Return to <strong>Summary</strong>. Choose <strong>Decide</strong>, open the brief and check the cited records before downloading it.</li>
               </ol>
               <p className="help-note">A traced source is the earliest record found in this case. Check it before relying on it.</p>
