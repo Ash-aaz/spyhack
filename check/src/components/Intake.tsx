@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Check } from '../state/useCheck.ts'
-import { ACCEPT, callModel, FALLBACK, fileProblem, isImage, type ExtractResult } from '../lib/model.ts'
+import { ACCEPT, callModel, FALLBACK, fileProblem, isImage, type ExtractResult, type ModelReply } from '../lib/model.ts'
 import { reportFromExtract } from '../lib/intake.ts'
 import { NO_SOURCE } from '../engine/types.ts'
 
@@ -9,6 +9,7 @@ function readBase64(file: File): Promise<string> {
     const r = new FileReader()
     r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ''))
     r.onerror = () => reject(r.error)
+    r.onabort = () => reject(r.error)
     r.readAsDataURL(file)
   })
 }
@@ -21,7 +22,11 @@ async function thumbnail(file: File): Promise<string | undefined> {
     const c = document.createElement('canvas')
     c.width = Math.max(1, Math.round(bmp.width * scale))
     c.height = Math.max(1, Math.round(bmp.height * scale))
-    c.getContext('2d')?.drawImage(bmp, 0, 0, c.width, c.height)
+    try {
+      c.getContext('2d')?.drawImage(bmp, 0, 0, c.width, c.height)
+    } finally {
+      bmp.close()
+    }
     return c.toDataURL('image/jpeg', 0.7)
   } catch {
     return undefined
@@ -37,7 +42,7 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
   const [message, setMessage] = useState('')
 
   const pick = (f: File | undefined) => {
-    if (!f) return
+    if (!f || busy) return
     const problem = fileProblem(f.type, f.size)
     if (problem) {
       setMessage(problem)
@@ -71,9 +76,18 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
     if (!file) return
     setBusy(isImage(file.type) ? 'Reading the image.' : 'Reading the clip.')
     setMessage('')
-    const [data, thumb] = await Promise.all([readBase64(file), isImage(file.type) ? thumbnail(file) : Promise.resolve(undefined)])
-    const reply = await callModel<ExtractResult>({ task: 'extract', media: { mime_type: file.type, data }, ...(caption.trim() ? { caption: caption.trim() } : {}) })
-    setBusy('')
+    let reply: ModelReply<ExtractResult>
+    let thumb: string | undefined
+    try {
+      const data = await readBase64(file)
+      if (isImage(file.type)) thumb = await thumbnail(file)
+      reply = await callModel<ExtractResult>({ task: 'extract', media: { mime_type: file.type, data }, ...(caption.trim() ? { caption: caption.trim() } : {}) })
+    } catch {
+      setMessage("We couldn't read the file. Try again or choose another file.")
+      return
+    } finally {
+      setBusy('')
+    }
     if (!reply.ok) {
       if (caption.trim()) {
         const [id] = check.file([{ text: caption.trim(), source: NO_SOURCE, url: '', origin: 'pasted' }], 'caption typed by the analyst, model unavailable')
@@ -111,12 +125,15 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
       </button>
       <label className="field">
         <span>Add an image or clip (or drop or paste one here)</span>
-        <input type="file" accept={ACCEPT} onChange={(e) => pick(e.target.files?.[0])} />
+        <input type="file" disabled={!!busy} accept={ACCEPT} onChange={e => {
+          pick(e.currentTarget.files?.[0])
+          e.currentTarget.value = ''
+        }} />
       </label>
       {file && <p className="label">Ready to send: {file.name}, {(file.size / 1024).toFixed(0)} KB.</p>}
       <label className="field">
         <span>Caption or claimed context (optional)</span>
-        <input value={caption} onChange={(e) => setCaption(e.target.value)} />
+        <input value={caption} disabled={!!busy} onChange={(e) => setCaption(e.target.value)} />
       </label>
       <button type="button" className="btn btn-small" disabled={!!busy || !file} onClick={readFile}>
         Read the image or clip
