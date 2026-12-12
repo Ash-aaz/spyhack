@@ -1,8 +1,10 @@
 // ECHO shared model endpoint. POST /api/model with { task, ...data }.
-// The Gemini key stays here, in the GEMINI_API_KEY environment variable. The browser
-// never sends a prompt, only a task name and data, so this cannot be used as a general proxy.
+// The GEMINI_API_KEY and task instructions stay on the server. The browser supplies
+// a task name and data, including the case question when using the analyst.
 // Every prompt treats the supplied text as data. Quotes returned by the model are checked
 // against the records before they are passed back.
+
+import { analyst, AnalystError } from '../lib/registry-analyst.js'
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 // Fast, inexpensive models first. A request may name one of these to be tried first.
@@ -182,6 +184,7 @@ async function readPdf(base64) {
 }
 
 const TASKS = {
+  analyst,
   // Which claims a set of records is about, and which records mention each one.
   claims(body) {
     const recs = records(body)
@@ -419,14 +422,19 @@ async function ask(key, spec, prefer) {
   const tried = []
   for (const model of order.slice(0, 3)) {
     // Leave room to answer inside the function's own time limit.
-    if (Date.now() - started > 40_000) break
+    const elapsed = Date.now() - started
+    if (elapsed >= (spec.budgetMs ?? 40_000)) break
     tried.push(model)
     const body = { model, input: spec.input }
+    if (spec.instructions) {
+      body.system_instruction = spec.instructions
+      body.store = false
+    }
     if (spec.tools) body.tools = spec.tools
     else if (spec.json) body.response_format = { type: 'text', mime_type: 'application/json' }
     const ctl = new AbortController()
-    const timer = setTimeout(() => ctl.abort(), 18_000)
-    let r
+    const timer = setTimeout(() => ctl.abort(), spec.budgetMs ? spec.budgetMs - elapsed : 18_000)
+    let r, raw
     try {
       r = await fetch(API, {
         method: 'POST',
@@ -434,13 +442,13 @@ async function ask(key, spec, prefer) {
         body: JSON.stringify(body),
         signal: ctl.signal,
       })
+      raw = await r.text()
     } catch (e) {
       last = e?.name === 'AbortError' ? `The model took too long to answer (${model}).` : 'The model could not be reached.'
       continue
     } finally {
       clearTimeout(timer)
     }
-    const raw = await r.text()
     if (!r.ok) {
       let msg = ''
       try {
@@ -463,7 +471,8 @@ async function ask(key, spec, prefer) {
     }
     const texts = []
     const cites = []
-    harvest(data, texts, cites)
+    if (spec.responseText) texts.push(spec.responseText(data))
+    else harvest(data, texts, cites)
     const out = parseJson(texts.join('\n'))
     if (!out) {
       last = 'The model answered, but not in the form we asked for.'
@@ -517,12 +526,15 @@ export default async function handler(req, res) {
     spec = await TASKS[task](body)
     if (spec.direct) return res.status(200).json({ ok: true, task, model: 'none: read directly from the page or file', result: await spec.direct() })
   } catch (e) {
-    return res.status(400).json({ ok: false, reason: e instanceof Refuse ? e.message : 'The request could not be read.' })
+    return res.status(400).json({ ok: false, reason: e instanceof Refuse || e instanceof AnalystError ? e.message : 'The request could not be read.' })
   }
   try {
     const { model, result } = await ask(key, spec, typeof body.model === 'string' ? body.model : undefined)
     return res.status(200).json({ ok: true, task, model, result })
   } catch (e) {
+    if (task === 'analyst' && !(e instanceof AnalystError)) {
+      return res.status(502).json({ ok: false, reason: 'Gemini could not answer this case question.' })
+    }
     return res.status(502).json({ ok: false, reason: e?.message ?? 'The model did not answer.' })
   }
 }

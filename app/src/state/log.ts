@@ -3,9 +3,11 @@ import { assess, isFirstHand, matchClaims } from '../engine/assess'
 import { draftBrief, type Paragraph } from '../engine/brief'
 import { rebuildClaims, type CustomInput } from '../case/custom'
 import { asReviewedLink, validLink, type LinkSuggestion } from '../case/suggestions'
+import { validGrade, type RecordGrade } from './grades'
 
 /** One analyst action. The log is append-only: undoing adds a line, it never removes one. */
 export type Act =
+  | ({ kind: 'grade'; itemId: string } & RecordGrade)
   | { kind: 'claims'; claims: NonNullable<CustomInput['claims']>; question: string; suggestion?: string }
   | { kind: 'model'; key: string; label: string; accepted: boolean; link?: LinkSuggestion }
   | { kind: 'first-hand'; itemId: string; value: boolean }
@@ -35,6 +37,7 @@ export interface Derived {
   decisions: Map<string, boolean>
   acceptedLinks: LinkSuggestion[]
   items: Item[]
+  grades: Map<string, RecordGrade>
   /** Typed first-hand records still awaiting a decision on every matched claim. */
   unverified: Set<string>
   excluded: Set<string>
@@ -50,12 +53,21 @@ export interface Derived {
 export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
   const undone = new Set<number>()
   for (const e of entries) if (e.act.kind === 'undo') undone.add(e.act.target)
-  const d: Derived = { file: caseFile, claimVersion: 0, decisions: new Map(), acceptedLinks: [], items: [...caseFile.items], unverified: new Set(), excluded: new Set(), exclusions: {}, analystConfidence: {}, edits: {}, undone }
+  const d: Derived = { file: caseFile, claimVersion: 0, decisions: new Map(), acceptedLinks: [], items: [...caseFile.items], grades: new Map(), unverified: new Set(), excluded: new Set(), exclusions: {}, analystConfidence: {}, edits: {}, undone }
   for (const e of entries) {
     if (undone.has(e.id)) continue
     const a = e.act
     const sameClaims = (e.claimVersion ?? 0) === d.claimVersion
     switch (a.kind) {
+      case 'grade': {
+        const index = d.items.findIndex(i => i.id === a.itemId)
+        // A later undo can remove the underlying record. Never apply its grade to a new item.
+        if (index < 0 || !validGrade(a)) break
+        const item = d.items[index]
+        d.items[index] = { ...item, source: { ...item.source, reliability: a.reliability } }
+        d.grades.set(a.itemId, { reliability: a.reliability, information: a.information })
+        break
+      }
       case 'claims':
         d.file = rebuildClaims(d.file, a.claims, a.question)
         if (a.suggestion) d.decisions.set(a.suggestion, true)
@@ -119,7 +131,8 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
   for (const item of d.items) {
     if (!isFirstHand(item) || item.review === undefined) continue
     const matches = matchClaims(item, d.file.claims)
-    if (matches.length && matches.every(m => (item.review?.[m.claimId] ?? 'unverified') === 'unverified')) {
+    // No matching claim means the record cannot have been reviewed for this assessment.
+    if (matches.every(m => (item.review?.[m.claimId] ?? 'unverified') === 'unverified')) {
       d.unverified.add(item.id)
     }
   }
@@ -172,7 +185,9 @@ export function view(caseFile: CaseFile, entries: Entry[]): View {
   })
   // Freeze section boundaries and the basis of each edit at signing time. Replaying
   // an undo must never rewrite what an earlier approval meant.
-  const signature = JSON.stringify(brief.map(p => [p.key, p.text, derived.edits[p.key]?.base]))
+  const paragraphs = brief.map(p => [p.key, p.text, derived.edits[p.key]?.base])
+  // Bind both grades to approval without changing the signatures of older, ungraded briefs.
+  const signature = JSON.stringify(derived.grades.size ? [paragraphs, [...derived.grades]] : paragraphs)
   const issues = checkCitations(derived, brief.map((p, i) => ({ key: p.key, text: p.text, template: draft[i].text })))
   const required = brief.some(p => p.stale) || Object.values(issues).some(ids => ids.length > 0)
   const approved = !required && derived.approval?.signature === signature
@@ -186,6 +201,8 @@ export function previousView(caseFile: CaseFile, entries: Entry[]): View | undef
 
 export function describe(act: Act, entries: Entry[]): string {
   switch (act.kind) {
+    case 'grade':
+      return `Graded ${act.itemId}. Source reliability ${act.reliability}, information credibility ${act.information}.`
     case 'claims':
       if (act.suggestion) return 'Accepted Gemini claim “' + act.suggestion.slice(6) + '”.'
       return act.claims.length ? 'Updated claims to ' + act.claims.map(c => '“' + c.name + '”').join(', ') + '.' : 'Cleared claims to trace all records.'

@@ -11,6 +11,7 @@ import { CaseDialog } from './components/CaseDialog'
 import { CaseShelf } from './components/CaseShelf'
 import { EditClaims } from './components/EditClaims'
 import { ModelReview } from './components/ModelReview'
+import { AnalystChat } from './components/AnalystChat'
 import '../../tutorial/guide.css'
 
 type Tab = 'trace' | 'item' | 'brief'
@@ -33,6 +34,7 @@ export default function App() {
   // The desk opens on a short summary. The full workspace is one press away, or at ?view=desk.
   const [detail, setDetail] = useState(() => new URLSearchParams(location.search).get('view') === 'desk')
   const [step, setStep] = useState<'add' | 'read' | 'decide'>('read')
+  const [chatSession, setChatSession] = useState(0)
   const findings = useRef<HTMLElement>(null)
   const desk = useRef<HTMLElement>(null)
   const reveal = () => {
@@ -52,6 +54,7 @@ export default function App() {
   }
   const reset = () => {
     echo.reset()
+    setChatSession(n => n + 1)
     setSelected(undefined)
     trace(echo.caseFile.claims[0].id)
     setConfirmReset(false)
@@ -275,6 +278,7 @@ export default function App() {
         </aside>
       </main>
       <Banner custom={echo.custom} />
+      <AnalystChat key={caseNumber + '-' + chatSession} echo={echo} claimId={claimId} selected={selected} onSelect={open} />
     </div>
   )
 }

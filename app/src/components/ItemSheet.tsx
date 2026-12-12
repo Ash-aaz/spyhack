@@ -3,7 +3,8 @@ import { reviewFields } from '../case'
 import { isFirstHand, matchClaims } from '../engine/assess'
 import { dtg, RELIABILITY_WORDS, TYPE_WORDS } from '../engine/dtg'
 import { extractReferences } from '../engine/references'
-import type { Link } from '../engine/types'
+import type { Item, Link } from '../engine/types'
+import { informationGrades, validGrade, type RecordGrade } from '../state/grades'
 import type { Echo } from '../state/useEcho'
 
 interface ItemProps {
@@ -38,6 +39,54 @@ function recordText(text: string, links: Link[], select: ItemProps['onSelect']) 
   return [...content, text.slice(cursor)]
 }
 
+function Grading({ echo, item }: { echo: Echo; item: Item }) {
+  const grade = echo.current.derived.grades.get(item.id)
+  return (
+    <details className="no-print mb-3">
+      <summary className="cursor-pointer underline underline-offset-4">
+        {grade ? 'Change grades' : 'Grade this record'}
+      </summary>
+      <form className="mt-2 grid gap-2" key={item.source.reliability + (grade?.information ?? '')}
+        onSubmit={event => {
+          event.preventDefault()
+          const form = event.currentTarget
+          const data = new FormData(form)
+          const next = {
+            reliability: String(data.get('source')),
+            information: Number(data.get('information')),
+          } as RecordGrade
+          if (!validGrade(next)) return
+          if (grade?.reliability !== next.reliability || grade.information !== next.information) {
+            echo.act({ kind: 'grade', itemId: item.id, ...next })
+          }
+          const details = form.closest('details')
+          if (details) {
+            details.open = false
+            details.querySelector('summary')?.focus()
+          }
+        }}>
+        <p className="label">Grade the source separately from what it says. A grade alone cannot verify a claim. You can undo it in the analyst log.</p>
+        <label className="field">
+          <span>Source reliability</span>
+          <select name="source" aria-label="Source reliability" required defaultValue={item.source.reliability === 'unknown' ? '' : item.source.reliability}>
+            <option value="" disabled>Choose a source grade</option>
+            {Object.entries(RELIABILITY_WORDS).filter(([code]) => code !== 'unknown')
+              .map(([code, words]) => <option key={code} value={code}>{code}, {words}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Information credibility</span>
+          <select name="information" aria-label="Information credibility" required defaultValue={grade?.information ?? ''}>
+            <option value="" disabled>Choose an information grade</option>
+            {Object.entries(informationGrades).map(([code, words]) => <option key={code} value={code}>{code}, {words}</option>)}
+          </select>
+        </label>
+        <button className="btn btn-small justify-self-start" type="submit">Save grades</button>
+      </form>
+    </details>
+  )
+}
+
 export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
   const { items, exclusions, excluded } = echo.current.derived
   const { findings } = echo.current.assessment
@@ -53,8 +102,9 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
     .filter(l => l.from === itemId || l.to === itemId).map(l => [l.id, l])).values()]
   const matches = matchClaims(item, echo.caseFile.claims)
   const reviews = item.review === undefined ? [] : reviewFields(echo.caseFile, item)
-  const held = reviews.length > 0 && reviews.every(({ choice }) => choice.value === 'unverified')
+  const held = echo.current.derived.unverified.has(itemId)
   const exclusion = exclusions[itemId]
+  const grade = echo.current.derived.grades.get(itemId)
   const circular = outgoing.filter(l => l.circular)
   const dependent = findings.some(f => f.dependOnExcluded.includes(itemId))
   const ref = (id: string) => (
@@ -69,8 +119,10 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
       </header>
       <dl className="source-fields">
         <div><dt className="label">Source</dt><dd className="typed">{item.source.name}</dd></div>
-        <div><dt className="label">Source reliability</dt><dd className="typed">{item.source.reliability !== 'unknown' && item.source.reliability + ', '}{RELIABILITY_WORDS[item.source.reliability]}</dd></div>
+        <div><dt className="label">Source reliability</dt><dd className={grade ? 'pencil' : 'typed'}>{item.source.reliability !== 'unknown' && item.source.reliability + ', '}{RELIABILITY_WORDS[item.source.reliability]}</dd></div>
+        {grade && <div><dt className="label">Information credibility</dt><dd className="pencil">{grade.information}, {informationGrades[grade.information]}</dd></div>}
       </dl>
+      <Grading echo={echo} item={item} />
       {echo.custom && <label className="no-print flex items-start gap-2">
         <input type="checkbox" className="mt-1" checked={isFirstHand(item)}
           onChange={event => echo.act({ kind: 'first-hand', itemId, value: event.target.checked })} />
@@ -79,6 +131,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
       <div className="registry-bar">
         <p className={exclusion || dependent ? 'pencil' : 'label'} role="status">{exclusion
           ? 'Excluded by ' + exclusion.initials + ' / ' + dtg(exclusion.at)
+          : held && !reviews.length ? 'Unverified. This record matches none of the current claims.'
           : held ? 'On file. No verified claim in this record.'
           : dependent ? 'This report depends on an excluded source.' : 'Included in assessment'}</p>
         <button type="button" className="btn" onClick={() => echo.act({ kind: exclusion ? 'restore' : 'exclude', itemId })}>

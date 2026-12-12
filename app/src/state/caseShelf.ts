@@ -4,6 +4,7 @@ import type { CaseFile, Item } from '../engine/types'
 import { endDemo, exampleDesk, loadCase, openSession, readSuspendedEdit, startDemo, type PendingEdit, type Session } from './demoSession'
 import type { Entry } from './log'
 import { validateSuggestions, type Suggestions } from '../case/suggestions'
+import { validGrade } from './grades'
 
 export interface Folder {
   id: string
@@ -57,6 +58,7 @@ function checkEntries(entries: Entry[], file: CaseFile) {
     if (entry.claimVersion && (entry.claimVersion >= entry.id || entries[entry.claimVersion - 1]?.act.kind !== 'claims')) return false
     const a = entry.act
     switch (a.kind) {
+      case 'grade': return live.has(a.itemId) && validGrade(a)
       case 'claims':
         if (file === echoCase || !Array.isArray(a.claims) || !text(a.question, 200) || (a.suggestion !== undefined && !text(a.suggestion, 90))) return false
         rebuildClaims(file, a.claims, a.question)
