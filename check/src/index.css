@@ -49,8 +49,8 @@
     background: var(--color-desk);
     color: var(--color-ink);
     font-family: var(--font-form);
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 17px;
+    line-height: 26px;
   }
 
   button {
@@ -73,8 +73,8 @@
   }
   .label {
     font-family: var(--font-form);
-    font-size: 13px;
-    line-height: 16px;
+    font-size: 15px;
+    line-height: 22px;
     font-weight: 400;
   }
   .typed {

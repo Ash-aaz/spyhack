@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Check } from '../state/useCheck.ts'
-import { ACCEPT, callModel, FALLBACK, fileProblem, isImage, type ExtractResult, type ModelReply } from '../lib/model.ts'
-import { reportFromExtract } from '../lib/intake.ts'
+import { ACCEPT, callModel, FALLBACK, fileProblem, isImage, isPdf, type ExtractResult, type ModelReply } from '../lib/model.ts'
+import { reportFromExtract, reportFromPdf } from '../lib/intake.ts'
 import { NO_SOURCE } from '../engine/types.ts'
 
 function readBase64(file: File): Promise<string> {
@@ -34,7 +34,7 @@ async function thumbnail(file: File): Promise<string | undefined> {
 }
 
 /** Read a link, an image or a clip with the model, then file the text so our rules read it like any pasted report. */
-export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string) => void }) {
+export function Intake({ check, onFiled, mode }: { check: Check; onFiled: (id: string) => void; mode?: 'link' | 'media' }) {
   const [url, setUrl] = useState('')
   const [caption, setCaption] = useState('')
   const [file, setFile] = useState<File | undefined>()
@@ -64,7 +64,7 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
     const reply = await callModel<ExtractResult>({ task: 'extract', url: u })
     setBusy('')
     if (!reply.ok) {
-      setMessage(`${FALLBACK} ${reply.reason} Paste the article's text into the box above and our rules will read it.`)
+      setMessage(`${FALLBACK} ${reply.reason} Paste the article's text under Paste text and our rules will read it.`)
       return
     }
     const [id] = check.file([reportFromExtract(reply.result, reply.model, { url: u })], 'read from a link by the model')
@@ -72,8 +72,24 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
     onFiled(id)
   }
 
+  const readPdf = async (f: File) => {
+    setBusy('Reading the PDF.')
+    setMessage('')
+    const data = await readBase64(f)
+    const reply = await callModel<ExtractResult>({ task: 'extract', media: { mime_type: 'application/pdf', data } })
+    setBusy('')
+    if (!reply.ok) {
+      setMessage(`We couldn't read this PDF. ${reply.reason} Paste its text under Paste text and our rules will read it.`)
+      return
+    }
+    const [id] = check.file([reportFromPdf(reply.result, reply.model, f.name)], 'a PDF read by our server')
+    setFile(undefined)
+    onFiled(id)
+  }
+
   const readFile = async () => {
     if (!file) return
+    if (isPdf(file.type)) return readPdf(file)
     setBusy(isImage(file.type) ? 'Reading the image.' : 'Reading the clip.')
     setMessage('')
     let reply: ModelReply<ExtractResult>
@@ -104,7 +120,7 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
 
   return (
     <div
-      className="flex flex-col gap-1"
+      className="add-intake"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
@@ -115,32 +131,47 @@ export function Intake({ check, onFiled }: { check: Check; onFiled: (id: string)
         if (f) pick(f)
       }}
     >
-      <p className="label machine">Links, images and clips are sent to Google's Gemini model to be read, but text pasted into the box above is read by our rules in this browser only.</p>
-      <label className="field">
-        <span>Link</span>
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-      </label>
-      <button type="button" className="btn btn-small" disabled={!!busy || !url.trim()} onClick={readLink}>
-        Read the link
-      </button>
-      <label className="field">
-        <span>Add an image or clip (or drop or paste one here)</span>
-        <input type="file" disabled={!!busy} accept={ACCEPT} onChange={e => {
-          pick(e.currentTarget.files?.[0])
-          e.currentTarget.value = ''
-        }} />
-      </label>
-      {file && <p className="label">Ready to send: {file.name}, {(file.size / 1024).toFixed(0)} KB.</p>}
-      <label className="field">
-        <span>Caption or claimed context (optional)</span>
-        <input value={caption} disabled={!!busy} onChange={(e) => setCaption(e.target.value)} />
-      </label>
-      <button type="button" className="btn btn-small" disabled={!!busy || !file} onClick={readFile}>
-        Read the image or clip
-      </button>
-      {busy && <p className="typed">{busy}</p>}
+      {mode !== 'media' && (
+        <>
+          <label className="field">
+            <span>Link to the report</span>
+            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
+          </label>
+          <p className="note machine">We send the link to our server, which reads the page itself and doesn't keep it. Pasted text never leaves this browser.</p>
+          <div className="add-actions">
+            <button type="button" className="btn btn-primary" disabled={!!busy || !url.trim()} onClick={readLink}>
+              Read it
+            </button>
+          </div>
+        </>
+      )}
+      {mode !== 'link' && (
+        <>
+          <label className="field">
+            <span>Image, clip or PDF (you can also drop or paste one here)</span>
+            <input type="file" disabled={!!busy} accept={ACCEPT} onChange={e => {
+              pick(e.currentTarget.files?.[0])
+              e.currentTarget.value = ''
+            }} />
+          </label>
+          {file && <p className="note">Ready to send: {file.name}, {(file.size / 1024).toFixed(0)} KB.</p>}
+          {!(file && isPdf(file.type)) && (
+            <label className="field">
+              <span>Caption or claimed context (optional)</span>
+              <input value={caption} disabled={!!busy} onChange={(e) => setCaption(e.target.value)} />
+            </label>
+          )}
+          <p className="note machine">We send an image or clip to Google's Gemini model to read it. A PDF is sent to our server, which reads its text and doesn't keep the file. A scanned PDF with no text layer comes back empty, so paste the text instead. Pasted text never leaves this browser.</p>
+          <div className="add-actions">
+            <button type="button" className="btn btn-primary" disabled={!!busy || !file} onClick={readFile}>
+              Read it
+            </button>
+          </div>
+        </>
+      )}
+      {busy && <p className="note">{busy}</p>}
       {message && (
-        <p role="alert" className="label bg-sheet p-1">
+        <p role="alert" className="note">
           {message}
         </p>
       )}

@@ -8,7 +8,6 @@ import { CAUTION_WORDS, CLS_TAG, CLS_WORDS } from '../engine/types.ts'
 import { dtg } from '../engine/dtg.ts'
 import type { Check } from '../state/useCheck.ts'
 import { cap } from '../lib/text.ts'
-import { FictionStamp } from './common.tsx'
 
 const MARKS: Mark[] = ['first', 'second', 'anon', 'none', 'not-claim']
 
@@ -31,7 +30,7 @@ function Tag({ r }: { r: Effective }) {
 }
 
 /** The selected report, verbatim, with each sentence carrying its mark. */
-export function Reading({ check, reportId, sentence, onSentence, focus, verification }: { check: Check; reportId?: string; sentence?: number; onSentence: (n?: number) => void; focus?: Story; verification?: Verification }) {
+export function Reading({ check, reportId, sentence, onSentence, verification }: { check: Check; reportId?: string; sentence?: number; onSentence: (n?: number) => void; focus?: Story; verification?: Verification }) {
   const story = check.current.story
   const a = story.reports.find((x) => x.report.id === reportId) ?? story.reports[0]
   if (!a) return <p className="typed p-4">The register is empty, so file a report or load one of the examples to begin.</p>
@@ -40,52 +39,59 @@ export function Reading({ check, reportId, sentence, onSentence, focus, verifica
   const cautions = story.cautions.filter((c) => c.reportId === a.report.id)
 
   return (
-    <div className="flex min-h-full flex-col">
-      <header className="border-b border-ink px-4 py-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="heading">
-            <span className={`font-typed font-bold ${a.excluded ? 'struck' : ''}`}>{a.report.id}</span> <span className="font-typed">{a.report.source}</span>
-            {a.report.example && <FictionStamp />}
-          </h2>
-          {a.excluded ? (
-            <button type="button" className="btn btn-small" onClick={() => check.act({ kind: 'restore', reportId: a.report.id })}>
-              Restore to the check
-            </button>
-          ) : (
-            <button type="button" className="btn btn-small" onClick={() => check.act({ kind: 'exclude', reportId: a.report.id })}>
-              Exclude from the check
-            </button>
-          )}
-        </div>
-        <div className="label break-all">Address: {a.report.url || '[address not given]'}</div>
-        <WebCheck key={a.report.id} check={check} focus={focus} reportId={a.report.id} done={!!verification} />
-        {a.excluded && exclusion && (
-          <p className="pencil">
-            Excluded by {exclusion.initials} {dtg(exclusion.at)}. It stays on file, but we leave it out of every count across reports until it's restored.
-          </p>
-        )}
-        <p className="label mt-1">
-          Each claim carries a tag and a line under it. <span className="tag">NAMED</span>means the report names a first-hand source and gets a solid ink line, <span className="tag">RELAYED</span>means it passes on another outlet, <span className="tag tag-machine">ANON</span>means the source isn't named and gets a dashed violet line, and{' '}
-          <span className="tag tag-machine">NONE</span>means no source is given at all, shown with a dashed violet box. Tags in <span className="tag tag-analyst">PENCIL</span>are the analyst's own re-marks, and clicking any sentence opens the reason behind its mark.
+    <div className="reading">
+      <p className="meta">
+        <span className={a.excluded ? 'struck' : ''}>{a.report.id}</span>
+        {!a.report.source.startsWith('[') && <>, {a.report.source}</>}
+        {a.report.url && <>, <span className="break-all">{a.report.url}</span></>}
+        {' '}
+        <button type="button" className="link no-print" onClick={() => check.act({ kind: a.excluded ? 'restore' : 'exclude', reportId: a.report.id })}>
+          {a.excluded ? 'Restore to the check' : 'Exclude from the check'}
+        </button>
+      </p>
+      {a.excluded && exclusion && (
+        <p className="pencil">
+          Excluded by {exclusion.initials} {dtg(exclusion.at)}. It stays on file, but we leave it out of every count across reports until it's restored.
         </p>
-      </header>
-      {a.report.extracted && <ModelDescription x={a.report.extracted} hasText={a.sentences.length > 0} />}
-      <div className="flex-1 px-4 py-3">
+      )}
+      <div className="record-wrap">
         {a.sentences.length === 0 ? (
-          <p className="typed">{a.report.extracted ? 'There was no text in this item for our rules to read. [no text to read]' : '[no text to read]'}</p>
+          <p className="typed">{a.report.extracted?.mime === 'application/pdf' ? 'This PDF has no text layer, which usually means it is a scan, so there was nothing for our rules to read. Paste its text under Add instead. [no text to read]' : a.report.extracted ? 'There was no text in this item for our rules to read. [no text to read]' : '[no text to read]'}</p>
         ) : (
           <Record a={a} selected={sentence} onSentence={onSentence} />
         )}
       </div>
-      {selected && <Slip key={`${a.report.id}.${selected.sentence.index}`} verification={verification} check={check} a={a} r={selected} cautions={cautions} onClose={() => onSentence(undefined)} />}
+      {selected ? (
+        <Slip key={`${a.report.id}.${selected.sentence.index}`} verification={verification} check={check} a={a} r={selected} cautions={cautions} onClose={() => onSentence(undefined)} />
+      ) : (
+        a.sentences.length > 0 && <p className="note no-print">Click a sentence to see why it got its mark, or to change it.</p>
+      )}
     </div>
   )
 }
 
-/** What the model said about a link, image or clip. A machine mark: violet and dashed, never read by the rules. */
-function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['report']['extracted']>; hasText: boolean }) {
+/** What the tags and lines on the report mean. Lives inside "Show the evidence". */
+export function Legend() {
   return (
-    <section className="machine-box mx-4 mt-3 flex gap-3 px-3 py-2">
+    <p>
+      <span className="tag">NAMED</span>the report names a first-hand source (solid ink line). <span className="tag">RELAYED</span>it passes on another outlet. <span className="tag tag-machine">ANON</span>the source isn't named (dashed violet line).{' '}
+      <span className="tag tag-machine">NONE</span>no source at all (dashed violet box). <span className="tag tag-analyst">PENCIL</span>tags are the analyst's own re-marks.
+    </p>
+  )
+}
+
+/** What the model said about a link, image or clip. A machine mark: violet and dashed, never read by the rules. */
+export function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['report']['extracted']>; hasText: boolean }) {
+  if (x.mime === 'application/pdf') {
+    return (
+      <div>
+        <p>{x.description}</p>
+        {x.notes.length > 0 && <p className="note">Notes from reading the file: {x.notes.join(' ')}</p>}
+      </div>
+    )
+  }
+  return (
+    <section className="machine flex gap-3">
       {x.thumb && <img src={x.thumb} alt="Thumbnail of the uploaded image" className="h-20 w-auto border border-dashed border-machine" />}
       <div>
         <div className="label">{x.model?.startsWith('none') ? 'Description from the page, read directly by our server, which our rules don\'t use' : `Description by the model${x.model ? ` (${x.model})` : ''}, which our rules don't use`}</div>
@@ -93,14 +99,14 @@ function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['repor
         {x.caption && <p className="label">Caption given by the analyst: {x.caption}</p>}
         {(x.title || x.date) && <p className="label">{[x.title && `Title: ${x.title}`, x.date && `Date: ${x.date}`].filter(Boolean).join('. ')}</p>}
         {x.notes.length > 0 && <p className="label">Model notes: {x.notes.join(' ')}</p>}
-        {hasText && <p className="label">The text below is what the model read from this item, and the marks on it come from our rules.</p>}
+        {hasText && <p className="label">The report text is what the model read from this item, and the marks on it come from our rules.</p>}
       </div>
     </section>
   )
 }
 
 /** Runs the model's web check on the selected report. Logged as an analyst action, so it can be undone. */
-function WebCheck({ check, focus, reportId, done }: { check: Check; focus?: Story; reportId: string; done: boolean }) {
+export function WebCheck({ check, focus, reportId, done }: { check: Check; focus?: Story; reportId: string; done: boolean }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const payload = focus ? verifyPayload(focus) : undefined
@@ -118,12 +124,12 @@ function WebCheck({ check, focus, reportId, done }: { check: Check; focus?: Stor
     check.act({ kind: 'verify', reportId, claim: payload.claim, model: reply.model, result })
   }
   return (
-    <div className="no-print mt-1 flex flex-wrap items-center gap-2">
-      <button type="button" className="btn btn-small" disabled={busy || !payload} onClick={run}>
+    <div className="no-print web-check">
+      <button type="button" className="btn" disabled={busy || !payload} onClick={run}>
         {done ? 'Check named sources on the web again' : 'Check named sources on the web'}
       </button>
-      <span className="label machine">This sends the main claim and the named sources to Google's Gemini model, which searches the web.</span>
-      {busy && <span className="typed">Searching the web for the named sources.</span>}
+      <span className="note machine">Our server looks up the main claim and the named sources in Google News headlines and Wikipedia titles, and Google's Gemini model judges what was found.</span>
+      {busy && <span className="typed">Looking up the named sources in news headlines and Wikipedia.</span>}
       {message && (
         <span role="alert" className="label">
           {message}
@@ -186,10 +192,10 @@ function Slip({ check, a, r, cautions, onClose, verification }: { check: Check; 
     })
 
   return (
-    <section className="slip px-3 pb-3 pt-2" aria-label={`Reason slip for ${ref}`}>
+    <section className="slip" aria-label={`Reason slip for ${ref}`}>
       <div className="flex items-baseline justify-between gap-2">
-        <div className="label">Reason slip, {ref}</div>
-        <button type="button" className="btn btn-small" onClick={onClose}>
+        <h3 className="heading">Why sentence {r.sentence.index + 1} got this mark</h3>
+        <button type="button" className="link" onClick={onClose}>
           Close
         </button>
       </div>
@@ -246,8 +252,8 @@ function Slip({ check, a, r, cautions, onClose, verification }: { check: Check; 
           {r.remark.speaker ? ` (${r.remark.speaker})` : ''} by {r.remark.initials} {dtg(r.remark.at)}.
         </p>
       )}
-      <div className="no-print mt-2 border-t border-ink pt-2">
-        <div className="label">Re-mark this sentence</div>
+      <div className="no-print mt-3">
+        <div className="heading">Change the mark</div>
         <label className="field mt-1">
           <span>Source name, for a named mark (optional)</span>
           <input value={speaker} onChange={(e) => setSpeaker(e.target.value)} placeholder="[as read by the machine]" />

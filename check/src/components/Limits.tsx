@@ -59,17 +59,17 @@ export function Limits() {
     <div className="mx-auto flex max-w-[80ch] flex-col gap-3 p-3">
       <Box label="What it reads">
         <p>
-          ECHO Check's rules read the words of a report and work out which claims name a source and what kind of source it is, and they don't decide whether anything is true. Alongside the rules, we use Google's Gemini model through our own server in two places: it reads a link, an image or a clip
-          and gives us its text and a description, and when the analyst asks, it searches the web for the named sources and the main claim. The rules then read that text exactly as they read pasted text.
+          ECHO Check's rules read the words of a report and work out which claims name a source and what kind of source it is, and they don't decide whether anything is true. Alongside the rules, we use Google's Gemini model through our own server in two places: it reads an image or a clip
+          and gives us its text and a description, and when the analyst asks, it judges the results of a search for the named sources and the main claim. That search is run by our server in Google News headlines and Wikipedia titles, which is narrower than a full web search. A link or a PDF is read by our server directly, with no model, so its text is the page's or the file's own. The rules then read that text exactly as they read pasted text.
         </p>
       </Box>
       <Box label="The model">
         <p>
-          The model can be wrong or miss things, both when it reads a page, image or clip and when it searches the web, so everything it produces is shown in violet, dashed and labelled as a suggestion, and none of it changes the rule-based marks or the standing. The web check can lower the handling to hold
+          The model can be wrong or miss things, both when it reads an image or clip and when it judges search results, so everything it produces is shown in violet, dashed and labelled as a suggestion, and none of it changes the rule-based marks or the standing. The web check can lower the handling to hold
           and can turn the decision to rebut when the claim comes back disputed, but we'd always read the linked pages before acting on it.
         </p>
         <p className="mt-1">
-          When you use a link, an image, a clip or the web check, the report or the file is sent to Google to be processed, but text pasted into the box and read by the rules alone stays in this browser. We don't detect edited or generated images or clips, and the model is asked to describe what is visibly
+          When you use an image, a clip or the web check, the file or the claim and source names are sent to Google to be processed, and a link or a PDF is sent only to our own server, but text pasted into the box and read by the rules alone stays in this browser. We don't detect edited or generated images or clips, and the model is asked to describe what is visibly
           shown without naming anyone from their face. Text inside a report or an image could try to instruct the model, which is another reason its output is only ever shown as a suggestion beside the rules' reading.
         </p>
       </Box>

@@ -1,11 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { callModel, fileProblem, type ExtractResult } from './model.ts'
-import { reportFromExtract } from './intake.ts'
+import { PDF_DESCRIPTION, reportFromExtract, reportFromPdf } from './intake.ts'
 import { analyseStory } from '../engine/analyse.ts'
 
 const json = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 describe('model endpoint', () => {
+  it('PDF intake sends the file and files its own text as a report', async () => {
+    let sent: { task?: string; media?: { mime_type: string; data: string } } = {}
+    const fetchMock = async (_url: string, init?: RequestInit) => {
+      sent = JSON.parse(String(init?.body))
+      return new Response(JSON.stringify({ ok: true, model: 'none (pdf text layer)', result: { title: 'Car park notice', text: 'The car park will close on Monday.\n\nThe estates office said resurfacing takes a week, according to Sam Hale, head of estates.', description: '', notes: ['2 pages.'] } }), { status: 200 })
+    }
+    const reply = await callModel<ExtractResult>({ task: 'extract', media: { mime_type: 'application/pdf', data: 'JVBERi0=' } }, fetchMock)
+    expect(sent.task).toBe('extract')
+    expect(sent.media?.mime_type).toBe('application/pdf')
+    expect(sent.media?.data.startsWith('data:')).toBe(false)
+    if (!reply.ok) throw new Error('expected ok')
+    const r = reportFromPdf(reply.result, reply.model, 'notice.pdf')
+    expect(r.source).toBe('Car park notice')
+    expect(r.origin).toBe('media')
+    expect(r.extracted?.description).toBe(PDF_DESCRIPTION)
+    expect(r.extracted?.thumb).toBeUndefined()
+    expect(r.extracted?.notes).toEqual(['2 pages.'])
+    expect(r.text.startsWith('The car park will close')).toBe(true)
+    expect(reportFromPdf({ ...reply.result, title: '' }, reply.model, 'notice.pdf').source).toBe('notice.pdf')
+    const story = analyseStory([{ ...r, id: 'R-001' }], new Set(), {})
+    expect(story.counts.claims).toBeGreaterThan(0)
+  })
   it('link intake files a report from extract', async () => {
     const reply = await callModel<ExtractResult>({ task: 'extract', url: 'https://news.example/a' }, json({ ok: true, task: 'extract', model: 'gemini-test', result: { text: 'The ferry will stop on Sunday, Dana Reeve said.', description: 'A news article.', title: 'Ferry stops', publisher: 'Harbour Courier', date: '2026-12-12', notes: [] } }))
     expect(reply.ok).toBe(true)
@@ -48,7 +70,9 @@ describe('model endpoint', () => {
   })
   it('refuses files that are too big or of the wrong type', () => {
     expect(fileProblem('image/png', 4 * 1024 * 1024)).toContain('3 MB')
-    expect(fileProblem('application/pdf', 10)).toContain('only read')
+    expect(fileProblem('application/pdf', 10)).toBeUndefined()
+    expect(fileProblem('application/pdf', 4 * 1024 * 1024)).toContain('3 MB')
+    expect(fileProblem('application/zip', 10)).toContain('only read')
     expect(fileProblem('audio/mpeg', 1000)).toBeUndefined()
   })
 })
