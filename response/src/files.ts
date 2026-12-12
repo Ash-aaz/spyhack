@@ -1,5 +1,5 @@
-import { serial, type Report } from './records'
-import { assess, compare, matching, priorities, signals, type Mark, type Priority } from './rules'
+import { serial, type Report, type Submission } from './records'
+import { assess, batchMatcher, priorities, type Mark, type Priority } from './rules'
 
 export interface CaseFile {
   id: string
@@ -29,26 +29,24 @@ export function rank(files: CaseFile[], byVolume = false) {
 
 // A bridge between two otherwise different files must never silently join them.
 // The newcomer must match every member in exactly one eligible file.
-export function placement(files: CaseFile[], report: Report) {
-  const keys = signals(report)
+export function placement(files: CaseFile[], report: Submission, match = batchMatcher()) {
   const matches = files.filter(file =>
-    file.reports.every(member => compare(keys, signals(member)).length >= 2))
-  const target = matches.length === 1 ? matches[0] : undefined
-  const held = target && (target.grouping || target.approved || target.override || target.draft)
-  if (held) return { target: undefined, reason: `${target!.id} has an analyst decision. Review separately.` }
-  if (!target) return {
-    target: undefined, reason: matches.length
-      ? 'More than one file matches. Review separately.'
-      : 'No file shares two marks with this report throughout.',
+    file.reports.every(member => match(report, member).length >= 2))
+  if (!matches.length) return { target: undefined, reason: 'No file shares two marks with this report throughout.' }
+  if (matches.length > 1) return { target: undefined, reason: 'More than one file matches. Review separately.' }
+  const [target] = matches
+  if (target.grouping || target.approved || target.override || target.draft) {
+    return { target: undefined, reason: `${target.id} has an analyst decision. Review separately.` }
   }
   return { target, reason: `Two or more marks match each report in ${target.id}.` }
 }
 
 export function group(reports: Report[]): CaseFile[] {
   const files: CaseFile[] = []
+  const match = batchMatcher()
   // A complete register has stable evidence IDs. Replay it in that order.
   for (const report of [...reports].sort((a, b) => a.id.localeCompare(b.id))) {
-    const { target } = placement(files, report)
+    const { target } = placement(files, report, match)
     if (target) target.reports.push(report)
     else files.push({ id: serial('C', files.length + 1), reports: [report] })
   }
@@ -64,28 +62,21 @@ export interface Link {
 
 // A link is an invitation to inspect two individual reports. It does not
 // establish that a whole file belongs with another one.
-export function connection(selected: CaseFile, file: CaseFile): Link {
+function connection(selected: CaseFile, file: CaseFile, match: ReturnType<typeof batchMatcher>): Link {
   let best: Link | undefined
   for (const from of selected.reports) {
     for (const to of file.reports) {
-      const marks = matching(from, to)
+      const marks = match(from, to)
       if (!best || marks.length > best.marks.length) best = { file, from, to, marks }
     }
   }
-  return best!
+  if (!best) throw new Error('A file needs at least one report.')
+  return best
 }
 
 export function alternatives(selected: CaseFile, files: CaseFile[]): Link[] {
+  const match = batchMatcher()
   return files.filter(file => file.id !== selected.id)
-    .map(file => connection(selected, file))
+    .map(file => connection(selected, file, match))
     .sort((a, b) => b.marks.length - a.marks.length || a.file.id.localeCompare(b.file.id))
-}
-
-export function commonMarks(file: CaseFile): Mark[] {
-  const [first, ...rest] = file.reports
-  if (!rest.length) return []
-  const base = signals(first)
-  const all = rest.map(signals)
-  const shared = compare(base, base)
-  return shared.filter(mark => all.every(keys => compare(base, keys).includes(mark)))
 }

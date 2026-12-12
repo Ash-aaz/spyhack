@@ -1,4 +1,4 @@
-import { impacts, type Report } from './records'
+import { impacts, type Report, type Submission } from './records'
 
 export const priorities = ['Immediate', 'Priority', 'Routine'] as const
 export type Priority = typeof priorities[number]
@@ -31,13 +31,13 @@ export function destination(value: string): string {
   return host(authority)
 }
 
-function words(report: Report): Set<string> {
-  const phrase = report.subject || report.text
+function words(report: Submission): Set<string> {
+  const phrase = report.subject.trim() || report.text
   return new Set((phrase.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
     .filter(w => w.length >= 3).slice(0, 40))
 }
 
-export function signals(report: Report) {
+export function signals(report: Submission) {
   return { sender: mailbox(report.sender), destination: destination(report.destination), words: words(report) }
 }
 
@@ -54,8 +54,17 @@ export function compare(a: Signals, b: Signals): Mark[] {
   return shared
 }
 
-export function matching(a: Report, b: Report) {
-  return compare(signals(a), signals(b))
+// Reuse parsed fields within one batch. A later edit or reset starts afresh.
+export function batchMatcher() {
+  const cache = new Map<Submission, Signals>()
+  function read(input: Submission) {
+    const cached = cache.get(input)
+    if (cached) return cached
+    const parsed = signals(input)
+    cache.set(input, parsed)
+    return parsed
+  }
+  return (a: Submission, b: Submission) => compare(read(a), read(b))
 }
 
 export interface Reason {

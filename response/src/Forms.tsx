@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { checkNote, reasonLimit, type Action } from './desk'
 import { levelOf, placement, titleOf, type CaseFile, type Link } from './files'
-import { blank, capacity, channels, impacts, limits, makeReport, validate, type Submission } from './records'
+import { blank, capacity, channels, impacts, limits, validate, type Submission } from './records'
 import { assess, destination, labels, mailbox, priorities, type Priority } from './rules'
 import { checkWording, template, warningLimit } from './warning'
 
@@ -43,9 +43,9 @@ export function Intake({ files, commit, full }: { files: CaseFile[], commit: Com
     value: input[key],
     onChange: (e: { target: { value: string } }) => setInput({ ...input, [key]: e.target.value }),
   })
-  const error = validate(input)
-  const suggestion = error ? undefined : placement(files, makeReport(input, 0, new Date(0)))
   if (full) return <p>The register holds {capacity} reports. Undo an addition or reset the exercise.</p>
+  const error = validate(input)
+  const suggestion = error ? undefined : placement(files, input)
   return (
     <form autoComplete="off" spellCheck={false} onSubmit={e => {
       e.preventDefault()

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { apply, start, total, type Action, type Desk } from '../src/desk'
 import { group, levelOf, placement } from '../src/files'
 import { blank, capacity, dtg, makeReport, validate, type Submission } from '../src/records'
-import { destination, mailbox, matching, reason } from '../src/rules'
+import { batchMatcher, destination, mailbox, reason } from '../src/rules'
 import { checkWording, indicatorCopy, template, warningCopy } from '../src/warning'
 
 const clock = new Date('2026-12-12T09:05:12Z')
@@ -40,11 +40,22 @@ it('does not accept an ambiguous mailbox or host as an indicator', () => {
 })
 
 it('never treats two missing fields as shared marks or counts wording alone', () => {
+  const matching = batchMatcher()
   const fields = { sender: '', destination: '' }
   const a = record(1, fields), b = record(2, fields)
   expect(matching(a, b)).toEqual(['wording'])
   expect(group([a, b])).toHaveLength(2)
   expect(matching(record(3, { ...fields, subject: 'hello' }), record(4, { ...fields, subject: 'hello' }))).toEqual([])
+})
+
+it('previews the same placement as filing and reads changes between previews', () => {
+  const input = { ...sample, subject: '  ', sender: '  ', text: '  Winter opening day  ' }
+  const preview = placement(initial.files, input)
+  expect(preview.target?.id).toBe(initial.selected)
+  expect(preview).toEqual(placement(initial.files, makeReport(input, 2, clock)))
+  input.text = 'Different words this time.'
+  expect(placement(initial.files, input).target).toBeUndefined()
+  expect(placement(initial.files, input)).toEqual(placement(initial.files, makeReport(input, 2, clock)))
 })
 
 it('holds a bridge report apart when it matches more than one file', () => {
