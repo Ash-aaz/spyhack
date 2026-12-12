@@ -1,5 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import type { Effective, ReportAnalysis } from '../engine/analyse.ts'
+import type { Effective, ReportAnalysis, Story } from '../engine/analyse.ts'
+import { resultFor, verifyPayload, type Verification } from '../engine/decision.ts'
+import { callModel, FALLBACK, type VerifyResult } from '../lib/model.ts'
+import { WebResult } from './WebResult.tsx'
 import type { Caution, Mark } from '../engine/types.ts'
 import { CAUTION_WORDS, CLS_TAG, CLS_WORDS } from '../engine/types.ts'
 import { dtg } from '../engine/dtg.ts'
@@ -28,7 +31,7 @@ function Tag({ r }: { r: Effective }) {
 }
 
 /** The selected report, verbatim, with each sentence carrying its mark. */
-export function Reading({ check, reportId, sentence, onSentence }: { check: Check; reportId?: string; sentence?: number; onSentence: (n?: number) => void }) {
+export function Reading({ check, reportId, sentence, onSentence, focus, verification }: { check: Check; reportId?: string; sentence?: number; onSentence: (n?: number) => void; focus?: Story; verification?: Verification }) {
   const story = check.current.story
   const a = story.reports.find((x) => x.report.id === reportId) ?? story.reports[0]
   if (!a) return <p className="typed p-4">The register is empty, so file a report or load one of the examples to begin.</p>
@@ -55,6 +58,7 @@ export function Reading({ check, reportId, sentence, onSentence }: { check: Chec
           )}
         </div>
         <div className="label break-all">Address: {a.report.url || '[address not given]'}</div>
+        <WebCheck key={a.report.id} check={check} focus={focus} reportId={a.report.id} done={!!verification} />
         {a.excluded && exclusion && (
           <p className="pencil">
             Excluded by {exclusion.initials} {dtg(exclusion.at)}. It stays on file, but we leave it out of every count across reports until it's restored.
@@ -73,7 +77,7 @@ export function Reading({ check, reportId, sentence, onSentence }: { check: Chec
           <Record a={a} selected={sentence} onSentence={onSentence} />
         )}
       </div>
-      {selected && <Slip key={`${a.report.id}.${selected.sentence.index}`} check={check} a={a} r={selected} cautions={cautions} onClose={() => onSentence(undefined)} />}
+      {selected && <Slip key={`${a.report.id}.${selected.sentence.index}`} verification={verification} check={check} a={a} r={selected} cautions={cautions} onClose={() => onSentence(undefined)} />}
     </div>
   )
 }
@@ -92,6 +96,40 @@ function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['repor
         {hasText && <p className="label">The text below is what the model read from this item, and the marks on it come from our rules.</p>}
       </div>
     </section>
+  )
+}
+
+/** Runs the model's web check on the selected report. Logged as an analyst action, so it can be undone. */
+function WebCheck({ check, focus, reportId, done }: { check: Check; focus?: Story; reportId: string; done: boolean }) {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const payload = focus ? verifyPayload(focus) : undefined
+  const run = async () => {
+    if (!payload) return
+    setBusy(true)
+    setMessage('')
+    const reply = await callModel<VerifyResult>(payload)
+    setBusy(false)
+    if (!reply.ok) {
+      setMessage(`${FALLBACK} ${reply.reason}`)
+      return
+    }
+    const result: VerifyResult = { sources: Array.isArray(reply.result.sources) ? reply.result.sources : [], claim: reply.result.claim ?? { status: 'not_found', evidence: '', links: [] } }
+    check.act({ kind: 'verify', reportId, claim: payload.claim, model: reply.model, result })
+  }
+  return (
+    <div className="no-print mt-1 flex flex-wrap items-center gap-2">
+      <button type="button" className="btn btn-small" disabled={busy || !payload} onClick={run}>
+        {done ? 'Check named sources on the web again' : 'Check named sources on the web'}
+      </button>
+      <span className="label machine">This sends the main claim and the named sources to Google's Gemini model, which searches the web.</span>
+      {busy && <span className="typed">Searching the web for the named sources.</span>}
+      {message && (
+        <span role="alert" className="label">
+          {message}
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -130,7 +168,7 @@ function Record({ a, selected, onSentence }: { a: ReportAnalysis; selected?: num
 }
 
 /** The reason slip: the class, the exact matched words, why, and the re-mark buttons. */
-function Slip({ check, a, r, cautions, onClose }: { check: Check; a: ReportAnalysis; r: Effective; cautions: Caution[]; onClose: () => void }) {
+function Slip({ check, a, r, cautions, onClose, verification }: { check: Check; a: ReportAnalysis; r: Effective; cautions: Caution[]; onClose: () => void; verification?: Verification }) {
   const m = r.machine
   const [speaker, setSpeaker] = useState(r.hit?.speaker && !r.hit.speaker.startsWith('[') ? r.hit.speaker : '')
   const here = cautions.flatMap((c) => c.hits.filter((h) => h.sentence === r.sentence.index).map((h) => ({ kind: c.kind, quote: h.quote })))
@@ -201,6 +239,7 @@ function Slip({ check, a, r, cautions, onClose }: { check: Check; a: ReportAnaly
           ))}
         </p>
       )}
+      {resultFor(verification, r.hit?.speaker) && <WebResult r={resultFor(verification, r.hit?.speaker)!} />}
       {r.remark && (
         <p className="pencil mt-1">
           Re-marked as {CLS_WORDS[r.remark.mark]}
