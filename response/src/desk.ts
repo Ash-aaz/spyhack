@@ -37,6 +37,7 @@ export type Action =
   | (Decision & { note: string })
   | { kind: 'add', input: Submission }
   | { kind: 'edit', text: string }
+  | { kind: 'adopt', text: string, reportId: string, quote: string }
   | { kind: 'approve' }
   | { kind: 'keep-apart', fileId: string }
   | { kind: 'undo' }
@@ -141,6 +142,17 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
       const verb = action.level ? 'Set' : 'Returned'
       return save(`${verb} ${selected} to ${levelOf(next)}. ${note}`, replace(next), selected)
     }
+    case 'adopt': {
+      const { text, reportId, quote } = action
+      const report = file.reports.find(r => r.id === reportId)
+      if (!report || quote.trim().length < 3 || quote.length > 320 || !report.text.includes(quote)) {
+        throw new Error('Check the quotation against a report in this file.')
+      }
+      const error = checkWording(file, text)
+      if (error) throw new Error(error)
+      const next = { ...file, draft: text, modelSource: { reportId, quote }, approved: undefined }
+      return save(`Used a Gemini draft for ${selected} citing ${reportId}. Awaiting approval.`, replace(next), selected)
+    }
     case 'edit': {
       const error = checkWording(file, action.text)
       if (error) throw new Error(error)
@@ -148,7 +160,7 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
       const draft = value === template(file) ? undefined : value
       if (draft === file.draft) return desk
       const verb = draft ? 'Edited the warning' : 'Restored the template'
-      return save(`${verb} for ${selected}.`, replace({ ...file, draft, approved: undefined }), selected)
+      return save(`${verb} for ${selected}.`, replace({ ...file, draft, modelSource: undefined, approved: undefined }), selected)
     }
     case 'approve': {
       if (file.approved) return desk
