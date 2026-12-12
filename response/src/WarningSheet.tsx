@@ -35,6 +35,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
   const wording = warningText(file)
   const error = checkWording(file, wording)
   const status = file.approved ? 'Approved locally / AJ / ' + file.approved : 'Draft for review'
+  const source = file.modelSource ? 'Gemini draft' : file.draft ? 'Analyst wording' : 'Machine draft'
   return (
     <article className="content warning">
       <div className="row">
@@ -46,10 +47,11 @@ export function Warning({ file, inspect, edit, approve }: Props) {
         <button className="link" onClick={edit}>Edit wording</button>
       </div>
       <p className={file.approved ? 'pencil' : 'label'}>{status}</p>
-      <div className={file.draft ? 'pencil grouping' : 'machine grouping'}>
-        <span className="label">{file.draft ? 'Analyst wording' : file.approved ? 'Machine draft, approved' : 'Machine draft'}</span>
+      <div className={file.draft && !file.modelSource ? 'pencil grouping' : 'machine grouping'}>
+        <span className="label">{source}{file.approved && (!file.draft || file.modelSource) ? ', approved' : ''}</span>
         <p className="original">{wording}</p>
       </div>
+      {file.modelSource && <p className="typed">{file.modelSource.reportId} / “{file.modelSource.quote}”</p>}
       <ReportRefs label="Reports on file" ids={file.reports.map(r => r.id)} inspect={inspect} />
       <p className="label warning-help">Open a report number to check the wording. Approval lets you copy the warning and sends nothing.</p>
       {error && <p role="alert">{error}</p>}

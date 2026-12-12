@@ -2,11 +2,11 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Use static, same-origin assets. The production desk has no data connections.
+// Only the same-origin review endpoint receives an optional model request.
 const policy = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'",
   "img-src data:",
-  "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "object-src 'none'",
+  "connect-src 'self'", "form-action 'none'", "base-uri 'none'", "object-src 'none'",
 ].join('; ')
 
 export default defineConfig({

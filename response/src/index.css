@@ -114,6 +114,12 @@ main {
 .side-guide li + li { margin-top: 8px; }
 .side-guide li::marker { font-weight: 600; }
 .side-guide .link { text-align: left; }
+.side-guide .safety-link { margin-top: 10px; }
+.ai-review > p, .ai-review .cluster { margin-block: 12px; }
+.ai-review section { border-top: var(--line); padding-block: 6px; }
+.ai-review .quote { margin-block: 8px; overflow-wrap: anywhere; }
+.ai-review summary { cursor: pointer; }
+.ai-review .quote .original { border-left: var(--line); padding-left: 12px; }
 .queue { background: var(--folder); border: var(--line); }
 .queue-head { padding: 12px; border-bottom: var(--line); }
 .queue-head .row + .row { margin-top: 8px; }
@@ -303,6 +309,10 @@ textarea { max-height: 40vh; }
   .marks button .number { font-size: 24px; }
   .marks button .number span { font-size: 14px; }
   .report-row { align-items: baseline; }
+}
+@media (max-width: 440px) {
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .tabs button { margin: 0; }
 }
 @media print {
   @page { margin: 15mm; }

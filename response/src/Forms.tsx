@@ -51,7 +51,7 @@ export function Intake({ files, commit, full }: { files: CaseFile[], commit: Com
       e.preventDefault()
       if (!error) commit({ kind: 'add', input })
     }}>
-      <p>Use fictional details only. Text stays in this tab. No links are opened.</p>
+      <p>Use fictional details only. The desk never visits reported links. Ask Gemini shares report text with Google.</p>
       <div className="fields">
         <label className="field">Channel
           <select {...field('channel')}>{channels.map(c => <option key={c}>{c}</option>)}</select>

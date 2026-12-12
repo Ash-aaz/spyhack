@@ -81,6 +81,61 @@ async function instructions(page) {
   await onScreen(button('Read R-026', guide))
 }
 
+async function modelReview(page) {
+  const { click, button, panel, dialog, queue, right, reset } = controls(page)
+  const calls = []
+  await page.route('**/api/model/', async route => {
+    const body = route.request().postDataJSON()
+    calls.push(body)
+    if (calls.length === 2) return route.fulfill({ status: 200, json: { ok: false } })
+    const selected = body.records.find(r => r.id === 'R-026')
+    const outside = body.records.find(r => r.id === 'R-037')
+    const quote = selected.text.slice(0, 28)
+    await route.fulfill({ json: { ok: true, task: 'response', result: {
+      urgency: { id: selected.id, quote, level: 'Priority', reason: 'Review this separately.' },
+      warning: { id: selected.id, quote, text: 'Contact the service desk using the staff directory.' },
+      links: [{ from: selected.id, to: outside.id, quote_from: quote, quote_to: outside.text.slice(0, 25) }],
+    } } })
+  })
+  await page.context().setOffline(false)
+  await click('Threats and defences')
+  assert.match(await dialog.innerText(), /Instructions hidden in a report/)
+  await page.keyboard.press('Escape')
+  await click('AI review')
+  assert.match(await panel.innerText(), /Google/)
+  assert.equal(calls.length, 0)
+  await click('Ask Gemini')
+  await button('Reject urgency').waitFor()
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].task, 'response')
+  assert.deepEqual(calls[0].focusIds, ['R-002', 'R-026'])
+  assert(calls[0].records.every(r => Object.keys(r).sort().join() === 'id,text'))
+  assert.equal(await button('Undo last', right).count(), 0)
+  await click('Reject urgency')
+  assert.equal(await button('Set Priority').count(), 0)
+  await queue.locator('li button').nth(1).click()
+  await queue.locator('li button').first().click()
+  await click('AI review')
+  assert.equal(await button('Set Priority').count(), 0)
+  assert.equal(calls.length, 1)
+  await click('Review merge with C-009')
+  assert(await button('Merge files', dialog).isDisabled())
+  await click('Cancel', dialog)
+  await click('Reject link to C-009')
+  assert.equal(await queue.locator('li button').count(), 9)
+  await click('Use this draft')
+  assert.match(await panel.innerText(), /Gemini draft/)
+  assert(await button('Approve locally').isEnabled())
+  await click('Approve locally')
+  assert.match(await panel.innerText(), /Gemini draft, approved/)
+  await click('AI review')
+  await click('Ask Gemini again')
+  await panel.getByText(/could not complete/).waitFor()
+  await click('Use local rules')
+  assert(await button('Review warning').isVisible())
+  await reset()
+}
+
 async function decisions(page) {
   const { button, click, panel, queue, right, dialog, reset } = controls(page)
   const entries = queue.locator('li button')
@@ -306,6 +361,7 @@ try {
       await decisions(page)
       await intake(page)
       await photo(page)
+      await modelReview(page)
       assert.deepEqual(errors, [])
       console.log('PASS', width + '×' + height, 'offline decisions, input handling, approvals, undo and reset')
     } finally {
