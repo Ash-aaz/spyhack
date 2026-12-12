@@ -18,7 +18,7 @@ const titles = {
 }
 
 const desks = [
-  ['ECHO', '../'], ['Registry', '../registry/'], ['Check', '../check/'], ['Response', '../response/'],
+  ['ECHO', '../'], ['Response', '../response/'], ['Registry', '../registry/'], ['Check', '../check/'],
 ] as const
 
 function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
