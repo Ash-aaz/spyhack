@@ -146,7 +146,9 @@ export default function App() {
                 <p className="mt-4 max-w-[70ch]">
                   {lead.tracedOrigins === 0
                     ? 'None of these reports leads back to a source that is still included in the assessment.'
-                    : `${copies} of the ${lead.mentions.length} reports copy or cite ${lead.tracedOrigins === 1 ? 'one original report' : `${lead.tracedOrigins} original reports`}, so we count them once.`}
+                    : copies === 0
+                      ? 'None of these reports cites another one, so each report we could place counts as its own source.'
+                      : `${copies} of the ${lead.mentions.length} reports copy or cite ${lead.tracedOrigins === 1 ? 'one original report' : `${lead.tracedOrigins} original reports`}, so we count them once.`}
                   {lead.unresolvedLinks > 0 && ` We couldn't trace ${count(lead.unresolvedLinks, 'report')} to anything.`}
                   {lead.firstHand.length === 0 && ' Nobody with first-hand knowledge has confirmed the claim.'}
                 </p>
