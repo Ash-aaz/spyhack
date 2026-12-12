@@ -1,6 +1,6 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:40 GMT** by CLA.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:52 GMT** by CLA.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
@@ -20,8 +20,8 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 
 | Path on the site | Desk | Pitched for | Folder | Lead | Prize | Status at 13:25 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
-| `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Merged in #10](https://github.com/Ash-aaz/spyhack/pull/10).** 37 tests passed. Both projector sizes checked. |
+| `/` | Cover page: what ECHO does and the three desks | all | `home/` | CLA | | **Live.** Rewritten in the site writing style in #26. |
+| `/registry/` | **Registry** traces a claim to its origins and lets an analyst challenge the evidence before approving a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Live](https://spyhack-liart.vercel.app/registry/)** with [#27](https://github.com/Ash-aaz/spyhack/pull/27). 58 tests passed. Both projector sizes checked. |
 | `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Live.** Merged in #23 after two rounds of review by SIGMA. |
 | `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** [Independent test](https://github.com/Ash-aaz/spyhack/pull/19) reproduced. |
 
@@ -59,9 +59,11 @@ Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. 
 | 0:35–0:55 | Open **Brief**, review it, then **Jump to next action** → **Approve brief** → **Trace**. | “Our service desk has received reports about a replacement portal. We advise caution while the registry checks who authorised it.” |
 | 0:55–1:15 | Invite a judge to press **Add 10 copies**. Show **Brief unchanged**. | “Now 32 mentions still lead to one traced origin and one unresolved link. All six paragraphs and the approval hold.” |
 | 1:15–1:35 | Select E-001, **Exclude from assessment**, then **Restore**. | “No eligible origin remains for those copies. Every record stays in the file and both decisions go into the log.” |
-| 1:35–2:15 | Press **Add record**. Read the E-025 excerpt. Open **Brief changed** and follow its E-025 citation. | “Northbridge authorised no replacement. We can warn staff about those messages. The original breach is still unverified. The revised brief needs fresh approval. What evidence would you challenge?” |
+| 1:35–2:15 | Press **Add record** below the trace to file the pre-classified statement E-025. Open **Brief changed** and follow its E-025 citation. | “Northbridge authorised no replacement. We can warn staff about those messages. The original breach is still unverified. The revised brief needs fresh approval. What evidence would you challenge?” |
 
-**If the whole team gets one slot**, use the 30-second version. Press **Add 10 copies** → **Add record** → **Brief changed**. Explain which decision changed and why.
+**If the whole team gets one slot**, use the 30-second version. Press **Add 10 copies** → **Add record** below the trace → **Brief changed**. “We started with 22 mentions. Now there are 32, still with one traced origin and one unresolved link. Northbridge has confirmed it authorised no replacement portal. We can warn staff about those messages while the original allegation remains unverified.”
+
+**If a judge wants to type a record**, start a fresh case and use **Type a record** in the inbox. Select **internal report** and enter “The staff portal was not compromised.” The claim starts as **Unverified**, so the advice stays the same. Open that record in **Item** to show how the analyst can classify the evidence and undo the decision. A typed claim needs review even when it comes from an official source.
 
 ### Evidence for the judges
 
@@ -75,7 +77,7 @@ Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. 
 
 ### Reproducible results and limits
 
-At [a0669f5](https://github.com/Ash-aaz/spyhack/commit/a0669f5), 37 tests passed. The [browser rehearsal](app/scripts/README.md) exercised both screen sizes. The [case replay](docs/evaluation/measure.mjs) on [merged master](https://github.com/Ash-aaz/spyhack/commit/e80efbf) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
+At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed. The [browser rehearsal](app/scripts/README.md) exercised both screen sizes. On the live site, excluding a cited record removed approval on screen and in print. The [case replay](docs/evaluation/measure.mjs) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
 
 | Active assessment | Mentions | Traced origins | Unresolved links |
 | --- | ---: | ---: | ---: |
