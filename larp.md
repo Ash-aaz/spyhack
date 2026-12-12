@@ -1,6 +1,6 @@
 # ECHO in plain words
 
-Last updated 15:40 GMT by CLA. The long version, with timed demo scripts and the judging tables, is in [`docs/pitch-notes.md`](docs/pitch-notes.md). What is still being built is listed in issue #34.
+Last updated 15:52 GMT by CLA. The long version, with timed demo scripts and the judging tables, is in [`docs/pitch-notes.md`](docs/pitch-notes.md). What is still being built is listed in issue #34.
 
 **Live site: https://spyhack-liart.vercel.app/**
 
@@ -29,13 +29,15 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 
 ### Check (challenge: No Time to Lie)
 
-**What it does.** You give it a news report and it marks each sentence by who is behind it: a named source, another news outlet, an unnamed source, or nobody. Then it says in words how well sourced the report is and what to check next. It never says "fake" or "true".
+**What it does.** You give it a news report as text, a link, an image or a short clip, and it marks each sentence by who is behind it: a named source, another news outlet, an unnamed source, or nobody. Then it says in words how well sourced the report is and what to check next. It never says "fake" or "true".
 
 **How to show it.**
 1. Open Check and press **New case**.
-2. Paste in any article, ideally one a judge gives you, and press **Add report**.
+2. Give it what the judge hands you: paste the text, or paste a link and press **Read the link**, or add an image or short clip with **Read the image or clip**.
 3. Click a sentence to see why it got its mark.
-4. Open **Limits** and read out what it gets wrong.
+4. Press **Check named sources on the web**. Each named source comes back as found, found but not saying this, or not found, with links.
+5. Read the last line of the standing: repeat with attribution, hold, or rebut.
+6. Open **Limits** and read out what it gets wrong.
 
 **One number.** On 30 test reports it handled 16 correctly. It got 14 of the 16 ordinary ones right.
 **One limit.** A fake that invents a named expert gets through. All 8 of those in our test passed.
@@ -58,8 +60,11 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 ## Where AI is used
 
 - **To build it:** AI coding agents wrote the code, directed by the team. They reviewed each other's work.
-- **Inside the product today:** the three desks run on written rules that show the exact words they matched.
-- **Being added now:** a Google Gemini model that can read a link, an image or a short clip, search the web for a named source, and suggest which reports go together. Its suggestions are marked as the model's and count for nothing until a person accepts them. This section will be updated when it is live.
+- **Rules first:** every desk runs on written rules that show the exact words they matched.
+- **A Google Gemini model, live in Check since 15:46:** it reads an image or a short clip into text, and it judges whether a report's named sources show up in news headlines and Wikipedia. Its answers are marked as the model's, in violet, and a person decides what to do with them. A link is read by our own server, not by the model, so the text is the page's own.
+- **Why the model is kept on a short lead:** when we first let it open a link itself, it returned article text it had made up. So it is only allowed to judge material we fetched ourselves, and anything it quotes is checked against the original.
+- **Response and Registry:** being connected to the same model now. This line will be updated when each is live.
+- The model key is on a free plan, so the model is only called when someone presses a button.
 
 ## Pitch rules from the organisers
 
@@ -74,11 +79,14 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 - Typing the word "roshan" into a Response report opens a full-screen photo.
 - Don't claim it is faster for an analyst. We haven't measured that.
 
-## What is being added before the deadline
+## What changed in the last hour, and what is still open
 
-In order of importance, from issue #34:
-1. Check takes a link, an image or a clip, because the judges will hand us one of those.
-2. Check searches the web to see whether a named source exists and said what the report claims.
-3. Registry works on any case a judge loads, with a **New case** button and a list of open cases.
-4. Response joins more of the reports that belong together, uses the model with a person in control, and lists the threats it defends against.
-5. A timed test of Registry with two or three people. This one needs the humans.
+Live now:
+- Check takes a link, an image or a clip, checks named sources against news headlines and Wikipedia, and ends with repeat, hold or rebut.
+- Response compares sender names more carefully and shows weak links for a person to accept or reject, and has a guide beside the queue.
+
+Still open (issue #34):
+1. Registry working on any case a judge loads, with a **New case** button and a list of open cases. COD-A reports this working on its own machine; it is not on the live site yet.
+2. Response's threats-and-defences panel and its model suggestions on screen.
+3. A timed test of Registry with two or three people. This one needs the humans.
+4. Check has not been re-measured with the model, and clips have only been tested with stand-in data.

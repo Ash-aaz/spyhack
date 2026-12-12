@@ -18,7 +18,7 @@ const DESKS = [
     path: 'check',
     name: 'Check',
     stage: 'Verification of outside reporting',
-    does: "Check reads a report which is pasted in and marks each sentence by the kind of source it gives, which can be a named source, another outlet, an unnamed source or no source. It doesn't decide whether the report is true.",
+    does: "Check reads a report from pasted text, a link, an image or a short clip, and marks each sentence by the kind of source it gives, which can be a named source, another outlet, an unnamed source or no source. It can also look up the named sources in news headlines and Wikipedia. It doesn't decide whether the report is true.",
   },
 ]
 
@@ -105,8 +105,9 @@ export default function Home() {
               other outlets as if that newspaper were an independent source.
             </p>
             <p className="label mt-2">
-              All of the records in this exercise are invented. We don't use a language model in any of the desks, since every suggestion
-              comes from a written rule which shows the words it matched.
+              All of the records in the built-in examples are invented. Most suggestions come from written rules which show the words they
+              matched. Alongside this, Check can ask a Google Gemini model to read an image or a clip and to judge whether a named source
+              appears in news headlines and Wikipedia, and its answers are marked as the model's and are left for the analyst to accept.
             </p>
           </div>
         </section>
