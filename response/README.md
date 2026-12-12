@@ -1,6 +1,6 @@
 # ECHO Response
 
-**Fictional exercise.** Northbridge’s security desk has 40 reports. The biggest pile concerns an annual training notice. An employee in a much smaller group says they already shared bank details. Who needs help first?
+**Fictional exercise.** Response helps the duty analyst decide which staff need help first. Northbridge has 40 reports. Twelve concern an annual training notice, but one of the two payroll reports says a member of staff has already shared bank details.
 
 Response is one desk on the ECHO site. Start on `/response/` for the Manchester challenge. The [NCSC AI3 question](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) motivates a transparent baseline for prioritising reports under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. The prototype uses local rules. It cannot establish that a message is genuine or that the sender controls the reported mailbox.
 
@@ -21,6 +21,8 @@ npm run preview
 Use the loopback address printed by Vite. The standalone page omits links to other desks. A local production build serves its own scripts, styles and fonts. It needs no external service or key. A first installation requires the packages or a populated npm cache. Reloading a hosted page still requires access to its static files.
 
 ## Rehearse the decision
+
+The **How to use Response** guide sits below the report queue. Its links follow the selected file and open the report, evidence or staff warning without changing the exercise. Choose **Hide** for more queue space and **Show** to bring the steps back. **How it works** explains the rules and how to correct a decision.
 
 1. Compare **Review first** (C-002, two payroll reports) with **Most reported** (C-001, twelve training notices). Select **Volume** and **Urgency** to see the two orderings. Volume does not change the rule suggestion.
 2. Open **R-026** from the right column. The reported staff action is separate from the words of the message. Return to **Evidence** to inspect the sender, host and wording comparison.

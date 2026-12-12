@@ -34,6 +34,49 @@ async function onScreen(locator) {
   assert(fraction >= 0.99, 'Important evidence needs scrolling or is clipped')
 }
 
+async function instructions(page) {
+  const { button, click, panel, queue, right, reset } = controls(page)
+  const guide = page.getByRole('region', { name: 'How to use Response' })
+  const steps = guide.getByRole('list')
+  const queueHeight = () => queue.getByRole('list').evaluate(node => node.clientHeight)
+  const follow = async (step, tab) => {
+    await button(step, guide).press('Enter')
+    assert.equal(await button(tab, panel).getAttribute('aria-pressed'), 'true')
+    assert(await button(tab, panel).evaluate(node => node.matches(':focus')))
+  }
+
+  await onScreen(guide)
+  const height = await queueHeight()
+  assert.equal(await button('Hide instructions').getAttribute('aria-expanded'), 'true')
+  await click('Hide instructions')
+  assert(await steps.isHidden())
+  assert.equal(await button('Show instructions').getAttribute('aria-expanded'), 'false')
+  assert(await queueHeight() > height)
+  await button('Show instructions').press('Enter')
+  await follow('Read R-026', 'Report')
+  assert.match(await panel.innerText(), /I entered my bank details/)
+  await follow('Compare evidence', 'Evidence')
+  await follow('Review the warning', 'Staff warning')
+  await click('R-002', panel.locator('.warning > .refs'))
+  await follow('Read R-002', 'Report')
+  await click(/^C-009 /, queue)
+  await follow('Read R-037', 'Report')
+  await follow('Check evidence', 'Evidence')
+  assert.equal(await button('Undo last', right).count(), 0)
+  await follow('Review the warning', 'Staff warning')
+  await click('Approve locally')
+  assert.match(await guide.innerText(), /copy the text you approved/)
+  await click('Undo last')
+  assert.match(await guide.innerText(), /before approval/)
+  await page.emulateMedia({ media: 'print' })
+  assert(await guide.isHidden())
+  assert(await panel.getByRole('heading', { name: 'Staff warning' }).isVisible())
+  await page.emulateMedia({ media: 'screen' })
+  await click('Hide instructions')
+  await reset()
+  await onScreen(button('Read R-026', guide))
+}
+
 async function decisions(page) {
   const { button, click, panel, queue, right, dialog, reset } = controls(page)
   const entries = queue.locator('li button')
@@ -222,6 +265,7 @@ try {
       await page.getByRole('heading', { name: 'Report queue' }).waitFor()
       await page.evaluate(() => document.fonts.ready)
       await context.setOffline(true)
+      await instructions(page)
       await decisions(page)
       await intake(page)
       await photo(page)
