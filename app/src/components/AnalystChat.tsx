@@ -197,13 +197,7 @@ export function AnalystChat({ echo, claimId, selected, onSelect }: Props) {
           <p className="label" id="analyst-sharing">{offline ? 'Offline. Answers use this case’s local findings.'
             : 'Ask Gemini shares eligible records, sources, findings, recent log and chat with Google. Use fictional or public data only.'}</p>
           <textarea ref={input} rows={2} value={text} maxLength={1200} aria-label="Ask about this case" aria-describedby="analyst-sharing"
-            placeholder="Ask a question or enter a field note" onChange={e => setText(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                void send()
-              }
-            }} />
+            placeholder="Ask a question or enter a field note" onChange={e => setText(e.target.value)} />
           <div className="chat-actions">
             {full ? <span className="label">Case full (60 records)</span> :
               <button type="button" className="link" disabled={!text.trim() || !!waiting}
