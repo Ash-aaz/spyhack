@@ -1,6 +1,6 @@
 # ECHO
 
-FICTIONAL EXERCISE. SpyHack 2026. One site, three desks: **Triage**, **Registry**, **Check**. Start with [`brief.md`](brief.md).
+FICTIONAL EXERCISE. SpyHack 2026. One site, three desks: **Response**, **Registry**, **Check**. Start with [`brief.md`](brief.md).
 
 ```sh
 npm run build     # builds every desk folder and assembles dist/
@@ -13,6 +13,6 @@ npm test          # runs each desk's tests
 | `/` | `home/` | Cover page |
 | `/registry/` | `app/` | ECHO Registry |
 | `/check/` | `check/` | ECHO Check |
-| `/triage/` | `triage/` | ECHO Triage |
+| `/response/` | `response/` (or `triage/` until moved) | ECHO Response |
 
 Each folder is a self-contained Vite app with its own dependencies. Nothing is imported across folders. Vercel: one project, Root Directory = repository root.

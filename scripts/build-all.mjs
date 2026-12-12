@@ -10,10 +10,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
+// The staff-report desk is called Response. Its folder may be `response/` or, until it is moved, `triage/`.
 const DESKS = [
   { dir: 'app', path: 'registry' },
   { dir: 'check', path: 'check' },
-  { dir: 'triage', path: 'triage' },
+  { dir: ['response', 'triage'].find((d) => existsSync(join(root, d, 'package.json'))) ?? 'response', path: 'response' },
 ]
 const testOnly = process.argv.includes('--test-only')
 const has = (dir) => existsSync(join(root, dir, 'package.json'))
