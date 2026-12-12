@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Ref } from '../engine/types.ts'
 import { refText } from '../engine/analyse.ts'
+import { builtDesks, DESKS } from '../lib/desks.ts'
 
 export type OnRef = (ref: Ref) => void
 
@@ -13,7 +14,12 @@ export function RefLink({ r, onRef }: { r: Ref; onRef: OnRef }) {
   )
 }
 
-export function Refs({ refs, onRef }: { refs: Ref[]; onRef: OnRef }) {
+/** The stamp carried by every built-in fictional record, wherever it is cited. */
+export function FictionStamp() {
+  return <span className="stamp ml-1 whitespace-nowrap border border-current px-1 text-label">Fictional exercise</span>
+}
+
+export function Refs({ refs, onRef, fictional }: { refs: Ref[]; onRef: OnRef; fictional?: Set<string> }) {
   const seen = new Set<string>()
   const list = refs.filter((r) => {
     const k = refText(r)
@@ -29,6 +35,7 @@ export function Refs({ refs, onRef }: { refs: Ref[]; onRef: OnRef }) {
         <span key={refText(r)}>
           {n > 0 && ' '}
           <RefLink r={r} onRef={onRef} />
+          {fictional?.has(r.reportId) && <FictionStamp />}
         </span>
       ))}
       {')'}
@@ -37,13 +44,19 @@ export function Refs({ refs, onRef }: { refs: Ref[]; onRef: OnRef }) {
 }
 
 /** Text with every report or sentence reference (R-001, R-001.4) turned into a link. */
-export function Cited({ text, onRef }: { text: string; onRef: OnRef }) {
+export function Cited({ text, onRef, fictional }: { text: string; onRef: OnRef; fictional?: Set<string> }) {
   const parts = text.split(/(R-\d{3}(?:\.\d+)?)/g)
   return (
     <>
       {parts.map((p, n) => {
         const m = /^(R-\d{3})(?:\.(\d+))?$/.exec(p)
-        return m ? <RefLink key={n} r={{ reportId: m[1], sentence: m[2] ? Number(m[2]) - 1 : undefined }} onRef={onRef} /> : <span key={n}>{p}</span>
+        if (!m) return <span key={n}>{p}</span>
+        return (
+          <span key={n}>
+            <RefLink r={{ reportId: m[1], sentence: m[2] ? Number(m[2]) - 1 : undefined }} onRef={onRef} />
+            {fictional?.has(m[1]) && <FictionStamp />}
+          </span>
+        )
       })}
     </>
   )
@@ -53,7 +66,7 @@ export function Banner({ fictional }: { fictional: boolean }) {
   return (
     <div className="stamp flex gap-6 bg-desk px-4 py-1 text-body text-sheet">
       <span>Sourcing check. Not a verdict.</span>
-      {fictional && <span>Fictional exercise</span>}
+      {fictional && <span>Contains fictional exercise records</span>}
     </div>
   )
 }
@@ -82,14 +95,9 @@ export function Count({ label, now, before }: { label: string; now: number; befo
   )
 }
 
-const DESKS: [string, string][] = [
-  ['Response', '../response/'],
-  ['Registry', '../registry/'],
-  ['Check', '../check/'],
-]
-
-/** Links between the desks of the assembled site. They resolve only there, not under the dev server. */
+/** Links between the desks of the assembled site. A desk that was not built is shown, but not as a link. */
 export function DeskSwitcher() {
+  const built = builtDesks(import.meta.env.VITE_DESKS as string | undefined)
   return (
     <nav aria-label="Desks" className="no-print flex items-center gap-1">
       <a className="btn btn-small" href="../">
@@ -100,10 +108,14 @@ export function DeskSwitcher() {
           <span key={name} className="btn btn-small btn-primary" aria-current="page">
             {name}
           </span>
-        ) : (
+        ) : built.has(href.replace(/[./]/g, '')) ? (
           <a key={name} className="btn btn-small" href={href}>
             {name}
           </a>
+        ) : (
+          <span key={name} className="btn btn-small" aria-disabled="true" title="[not yet filed]">
+            {name}
+          </span>
         ),
       )}
     </nav>

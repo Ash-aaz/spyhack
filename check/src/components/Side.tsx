@@ -1,6 +1,6 @@
 import type { Level } from '../engine/types.ts'
 import { CAUTION_WORDS } from '../engine/types.ts'
-import { CAVEAT } from '../engine/analyse.ts'
+import { CAVEAT, type Story } from '../engine/analyse.ts'
 import { dtg } from '../engine/dtg.ts'
 import type { Check } from '../state/useCheck.ts'
 import { Box, Cited, Count, Refs, type OnRef } from './common.tsx'
@@ -8,36 +8,55 @@ import { cap } from '../lib/text.ts'
 
 const LEVELS: Level[] = ['low', 'moderate', 'high']
 
-export function StandingBox({ check, onRef }: { check: Check; onRef: OnRef }) {
-  const s = check.current.story
-  const b = check.previous?.story
+export function StandingBox({ check, story, before, onRef }: { check: Check; story?: Story; before?: Story; onRef: OnRef }) {
   const conf = check.current.derived.confidence
   const confBefore = check.previous?.derived.confidence
-  const standingChanged = b && b.standing !== s.standing
   const confChanged = check.previous && confBefore?.level !== conf?.level
+  const all = check.current.story.trace.counts
+  const allBefore = check.previous?.story.trace.counts
+  const s = story
+  const b = before
+  const a = s?.reports[0]
+  const standingChanged = s && b && b.standing !== s.standing
 
   return (
-    <Box label="Standing">
-      <p className="heading">
-        {standingChanged && <span className="struck mr-2 font-normal">{b.standing}</span>}
-        {s.standing}
-      </p>
-      <p className="mt-1 font-medium">{s.handling}</p>
-      <p className="label mt-1">{CAVEAT}</p>
-      <div className="mt-2 flex border-y border-ink py-1">
-        <Count label="Claims" now={s.counts.claims} before={b?.counts.claims} />
-        <Count label="Named first-hand" now={s.counts.named} before={b?.counts.named} />
-        <Count label="Anonymous or none" now={s.counts.anonOrNone} before={b?.counts.anonOrNone} />
+    <Box label={a ? `Standing of ${a.report.id}, this report alone` : 'Standing'}>
+      {!s || !a ? (
+        <p className="typed">[no report selected]</p>
+      ) : (
+        <>
+          {a.excluded && <p className="pencil">Excluded from the check. Read here for reference only.</p>}
+          <p className="heading">
+            {standingChanged && <span className="struck mr-2 font-normal">{b.standing}</span>}
+            {s.standing}
+          </p>
+          <p className="mt-1 font-medium">{s.handling}</p>
+          <p className="label mt-1">{CAVEAT}</p>
+          <div className="mt-2 flex border-y border-ink py-1">
+            <Count label="Claims" now={s.counts.claims} before={b?.counts.claims} />
+            <Count label="Named first-hand" now={s.counts.named} before={b?.counts.named} />
+            <Count label="Anonymous or none" now={s.counts.anonOrNone} before={b?.counts.anonOrNone} />
+          </div>
+          <div className="label mt-2">Reasons</div>
+          <ul className="label list-disc pl-4">
+            {s.reasons.map((r, n) => (
+              <li key={n}>
+                <Cited text={r.text} onRef={onRef} />
+                <Refs refs={r.refs} onRef={onRef} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="mt-2 border-t-2 border-double border-ink pt-1">
+        <div className="label">Across all {all.reports} included report{all.reports === 1 ? '' : 's'}</div>
+        <p className="typed">
+          {allBefore && allBefore.reports !== all.reports && <span className="struck mr-1">{allBefore.reports}</span>}
+          {all.reports} reports, {allBefore && allBefore.tracedOrigins !== all.tracedOrigins && <span className="struck mr-1">{allBefore.tracedOrigins}</span>}
+          {all.tracedOrigins} traced origins, {allBefore && allBefore.unresolvedLinks !== all.unresolvedLinks && <span className="struck mr-1">{allBefore.unresolvedLinks}</span>}
+          {all.unresolvedLinks} unresolved links. See the Trace tab.
+        </p>
       </div>
-      <div className="label mt-2">Reasons</div>
-      <ul className="label list-disc pl-4">
-        {s.reasons.map((r, n) => (
-          <li key={n}>
-            <Cited text={r.text} onRef={onRef} />
-            <Refs refs={r.refs} onRef={onRef} />
-          </li>
-        ))}
-      </ul>
       <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-ink pt-2">
         <span className="label flex-1">Analyst confidence</span>
         {LEVELS.map((l) => (
@@ -60,10 +79,11 @@ export function StandingBox({ check, onRef }: { check: Check; onRef: OnRef }) {
   )
 }
 
-export function SourcesBox({ check, onRef }: { check: Check; onRef: OnRef }) {
-  const { first, second, groups } = check.current.story
+export function SourcesBox({ story, onRef }: { story?: Story; onRef: OnRef }) {
+  if (!story) return null
+  const { first, second, groups } = story
   return (
-    <Box label="Named sources">
+    <Box label={`Named sources in ${story.reports[0]?.report.id}`}>
       <div className="label">First-hand, in {groups.length} independent group{groups.length === 1 ? '' : 's'}</div>
       {first.length === 0 && <p className="typed">[no named first-hand source]</p>}
       <ul className="flex flex-col gap-1">
@@ -95,10 +115,11 @@ export function SourcesBox({ check, onRef }: { check: Check; onRef: OnRef }) {
   )
 }
 
-export function CautionsBox({ check, onRef }: { check: Check; onRef: OnRef }) {
-  const { cautions } = check.current.story
+export function CautionsBox({ story, onRef }: { story?: Story; onRef: OnRef }) {
+  if (!story) return null
+  const { cautions } = story
   return (
-    <Box label="Cautions">
+    <Box label={`Cautions on ${story.reports[0]?.report.id}`}>
       {cautions.length === 0 && <p className="typed">[no caution found]</p>}
       <ul className="flex flex-col gap-1">
         {cautions.map((c, n) => (
@@ -120,10 +141,11 @@ export function CautionsBox({ check, onRef }: { check: Check; onRef: OnRef }) {
   )
 }
 
-export function NextBox({ check, onRef }: { check: Check; onRef: OnRef }) {
-  const { next } = check.current.story
+export function NextBox({ story, onRef }: { story?: Story; onRef: OnRef }) {
+  if (!story) return null
+  const { next } = story
   return (
-    <Box label="What to check next">
+    <Box label={`What to check next on ${story.reports[0]?.report.id}`}>
       {next.length === 0 && <p className="typed">[nothing to check: no report included]</p>}
       <ol className="list-decimal pl-5">
         {next.map((x, n) => (

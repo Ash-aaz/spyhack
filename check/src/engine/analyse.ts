@@ -231,3 +231,16 @@ function nextChecks(live: ReportAnalysis[], groups: NamedSource[][], second: Nam
   if (live.length && !trace.origins.length) out.push({ text: '[earliest version not established]', refs: [] })
   return out
 }
+
+/**
+ * The reading of one report on its own: standing, counts, sources, reasons and next checks for that
+ * report only, so a pasted article is never pooled with an example filed earlier. Cautions keep the
+ * cross-report ones (circular references) found in the full story. The full story's trace is kept.
+ */
+export function focusStory(full: Story, reportId: string | undefined, remarks: Record<string, Remark>): Story | undefined {
+  const a = full.reports.find((x) => x.report.id === reportId)
+  if (!a) return undefined
+  const one = analyseStory([a.report], new Set(), remarks)
+  const cross = a.excluded ? [] : full.cautions.filter((c) => c.reportId === a.report.id && c.kind === 'circular')
+  return { ...one, reports: [{ ...one.reports[0], excluded: a.excluded }], cautions: [...one.cautions, ...cross], trace: full.trace }
+}

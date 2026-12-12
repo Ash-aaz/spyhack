@@ -3,6 +3,7 @@ import { NO_SOURCE } from '../engine/types.ts'
 import { EXAMPLES } from '../examples.ts'
 import type { Check } from '../state/useCheck.ts'
 import { firstWords } from '../lib/text.ts'
+import { FictionStamp } from './common.tsx'
 
 /** The register: one ruled line per filed report, the form and the examples. */
 export function Register({ check, selected, onSelect }: { check: Check; selected?: string; onSelect: (id: string) => void }) {
@@ -36,6 +37,7 @@ export function Register({ check, selected, onSelect }: { check: Check; selected
                 </span>
                 <span className="label flex justify-between gap-2">
                   <span className="truncate">{firstWords(r.text)}</span>
+                  {r.example && <FictionStamp />}
                   {out && <span className={current ? 'italic' : 'pencil bg-sheet px-1'}>excluded</span>}
                 </span>
               </button>

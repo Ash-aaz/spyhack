@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { splitSentences } from './sentences.ts'
-import { readText, analyseStory } from './analyse.ts'
+import { readText, analyseStory, focusStory } from './analyse.ts'
+import { fictionalIds, fictionNotice } from '../lib/fiction.ts'
+import { builtDesks } from '../lib/desks.ts'
 import type { Report } from './types.ts'
 import { EXAMPLES } from '../examples.ts'
 import { derive, view, type Entry } from '../state/log.ts'
@@ -171,5 +173,52 @@ describe('analyst log', () => {
     const ex: Entry = { id: 2, at: '2026-12-12T11:01:00Z', initials: 'AJ', act: { kind: 'exclude', reportId: 'R-001' } }
     expect(view([file, ex]).story.counts.claims).toBe(0)
     expect(view([file, ex, { id: 3, at: ex.at, initials: 'AJ', act: { kind: 'restore', reportId: 'R-001' } }]).story.counts.claims).toBe(1)
+  })
+})
+
+describe('standing per report', () => {
+  const ex = (k: string, start: number) => EXAMPLES.find((e) => e.key === k)!.reports.map((r, i) => ({ ...r, id: `R-00${start + i}`, example: true }))
+  it('a pasted article is not pooled with an example filed before it', () => {
+    const reports = [...ex('sourced', 1), rep('R-002', 'The ferry service will stop next month, sources say. A person familiar with the plans said fares would rise.')]
+    const full = analyseStory(reports, new Set(), {})
+    expect(focusStory(full, 'R-002', {})!.standing).toBe('Anonymous only')
+    expect(focusStory(full, 'R-001', {})!.standing).toBe('Corroborated in the text')
+    expect(full.trace.counts.reports).toBe(2)
+  })
+  it('the circle example: origin anonymous, repeats relayed, counted once across reports', () => {
+    const full = analyseStory(ex('circle', 1), new Set(), {})
+    expect(focusStory(full, 'R-001', {})!.standing).toBe('Anonymous only')
+    expect(focusStory(full, 'R-002', {})!.standing).toBe('Relayed only')
+    expect(full.trace.counts).toMatchObject({ reports: 5, tracedOrigins: 1 })
+    expect(full.trace.links.some((l) => l.circular)).toBe(true)
+    expect(focusStory(full, 'R-004', {})!.cautions.some((c) => c.kind === 'circular')).toBe(true)
+  })
+  it('re-marks apply to the focused report', () => {
+    const reports = [rep('R-001', 'The ferry service will stop next month, sources say.')]
+    const remarks = { 'R-001#0': { mark: 'first' as const, speaker: 'Ferry Board', at: '2026-12-12T11:00:00Z', initials: 'AJ' } }
+    const full = analyseStory(reports, new Set(), remarks)
+    expect(focusStory(full, 'R-001', remarks)!.standing).toBe('Single named source')
+  })
+})
+
+describe('fiction labels per record', () => {
+  it('a mixed session names only the built-in records', () => {
+    const reports = [{ ...rep('R-001', 'x'), example: true }, rep('R-002', 'y'), { ...rep('R-003', 'z'), example: true }]
+    expect([...fictionalIds(reports)]).toEqual(['R-001', 'R-003'])
+    expect(fictionNotice(reports)).toBe('Contains fictional exercise records: R-001, R-003.')
+  })
+  it('a session of pasted reports only carries no fiction notice', () => {
+    expect(fictionNotice([rep('R-001', 'x'), rep('R-002', 'y')])).toBeUndefined()
+  })
+  it('built-in examples avoid sensitive themes', () => {
+    const all = EXAMPLES.flatMap((e) => e.reports.map((r) => r.text)).join(' ').toLowerCase()
+    expect(all).not.toMatch(/virus|fever|vaccine|disease|weapon|election|bomb|murder/)
+  })
+})
+
+describe('desk switcher', () => {
+  it('reads VITE_DESKS, all desks when unset', () => {
+    expect([...builtDesks(undefined)].sort()).toEqual(['check', 'registry', 'response'])
+    expect([...builtDesks('registry, check')].sort()).toEqual(['check', 'registry'])
   })
 })

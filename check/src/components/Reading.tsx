@@ -5,6 +5,7 @@ import { CAUTION_WORDS, CLS_TAG, CLS_WORDS } from '../engine/types.ts'
 import { dtg } from '../engine/dtg.ts'
 import type { Check } from '../state/useCheck.ts'
 import { cap } from '../lib/text.ts'
+import { FictionStamp } from './common.tsx'
 
 const MARKS: Mark[] = ['first', 'second', 'anon', 'none', 'not-claim']
 
@@ -41,6 +42,7 @@ export function Reading({ check, reportId, sentence, onSentence }: { check: Chec
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="heading">
             <span className={`font-typed font-bold ${a.excluded ? 'struck' : ''}`}>{a.report.id}</span> <span className="font-typed">{a.report.source}</span>
+            {a.report.example && <FictionStamp />}
           </h2>
           {a.excluded ? (
             <button type="button" className="btn btn-small" onClick={() => check.act({ kind: 'restore', reportId: a.report.id })}>
