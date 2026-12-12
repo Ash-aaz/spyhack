@@ -21,9 +21,13 @@ async function run() {
   const { records, files } = await loadSources('records', 'files')
   const { capacity, makeReport } = records
   const { group, orderFiles } = files
-  if (!Array.isArray(input) || input.length > capacity) throw new Error(`Supply up to ${capacity} records.`)
+  if (!Array.isArray(input)) throw new Error('Supply a JSON array of reports.')
   const reports = [], rejected = [], ids = new Set()
   for (const [index, row] of input.entries()) {
+    if (reports.length === capacity) {
+      rejected.push({ index, count: input.length - index, error: `Only ${capacity} reports fit. Run the remaining rows as another batch.` })
+      break
+    }
     const id = row?.id
     if (!Number.isInteger(id) || id < 1 || id > 999 || ids.has(id)) {
       rejected.push({ index, error: 'Use a unique integer id from 1 to 999.' })

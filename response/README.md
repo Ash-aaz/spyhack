@@ -28,14 +28,16 @@ If autoplay is blocked, press Play. **Hide video** removes the player and **Clos
 
 ## Rehearse the decision
 
-The **How to use Response** guide sits below the report queue. Its links follow the selected file and open the report, evidence or staff warning without changing the exercise. Choose **Hide** for more queue space and **Show** to bring the steps back. **How it works** explains the rules and how to correct a decision.
+Choose **Try the example** on **Add**, then read the recommended first action. **Show the evidence** opens the queue. Choose **Show instructions** beside it to follow the selected report, evidence and staff warning. **More** opens the case list, log, review and reference material.
+
+For your own fictional case, paste paragraphs or choose a text or JSON file up to 4 MiB. A PDF up to 3 MiB goes to the site's server for text extraction without a model. Scans without text need a transcription. Check the paragraph breaks. Choose **Review reports** to see the grouping, errors and any overflow before saving. Fix rejected rows or explicitly accept the valid ones. Download any rows beyond the first 200 valid reports separately. See the [four sample files](../test/README.md#response-testresponse).
 
 1. Compare **Review first** (C-002, two payroll reports) with **Most reported** (C-001, twelve training notices). Select **Volume** and **Urgency** to see the two orderings. Volume does not change the rule suggestion.
-2. Open **R-026** from the right column. The reported staff action is separate from the words of the message. Return to **Evidence** to inspect the sender, host and wording comparison.
+2. Open **R-026** in the evidence. The reported staff action is separate from the words of the message. Return to **Evidence** to inspect the sender, host and wording comparison.
 3. Select **C-003**, then **Wording**. Open **R-028**, the library reservation on a shared booking service. Split it and record the reason. The new file leaves the original reports intact. **Undo last** restores the old grouping and retains the correction in the log.
 4. In **C-008**, follow the possible link to **C-009**. Read R-037 and confirm the common works order before merging. The shared wording alone did not justify an automatic merge.
 5. On **C-002**, use **Change urgency** to record a judgement or follow **Review warning** to inspect the citations. Editing withdraws approval. Approval is local. The desk never sends a warning or blocks an address.
-6. **Add report** accepts fictional plain text. Try an unfamiliar subject, omit the sender, and record what the person did. **Reset** clears the session. Leaving the desk or reloading also clears the in-memory register.
+6. **Add report** accepts fictional plain text. Try an unfamiliar subject, omit the sender, and record what the person did. **Reset** restarts the exercise. Named cases survive a reload. Switch or close them in **More** under **Open cases**.
 
 ## What the rules do
 
@@ -65,6 +67,10 @@ We ran the same 40 published reports again after allowing capitalisation differe
 
 Run `node scripts/review-links.mjs` from this directory to count the suggestions before a person acts. The desk suggested 16 distinct pairs of files. Eleven connected related reports and covered the 35 missed report pairs. Five suggestions connected unrelated files. Accepting everything would therefore introduce mistakes. Suggested links are excluded from the automatic results.
 
+### Second blind evaluation
+
+On [40 fresh fictional reports](../docs/evaluation/response-2/), the rules put the disclosure first, joined 35 correct pairs, joined no unrelated pairs and missed 36 of the 71 related pairs. Five shuffles with IDs preserved produced byte-identical output. Review suggested links before relying on the grouping.
+
 ## Repeat the checks
 
 ```sh
@@ -76,7 +82,7 @@ npm run test:browser
 
 The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files on loopback, exercises the desk offline, simulates an unavailable clipboard and intercepts YouTube and model requests with test responses. It checks both 1280×720 and 1440×900.
 
-The evaluator accepts a JSON array of at most 200 records (4 MiB). Use unique integer IDs from 1 to 999 and blank strings for missing optional fields. The fields `channel` and `impact` use the choices in [records.ts](src/records.ts). The result gives rejected rows and ranked groups with their member IDs, decisive report and reason. The evaluator does not load the exercise or its answer key.
+The evaluator reads a JSON array up to 4 MiB and groups the first 200 valid reports. It returns the starting index and count of any unprocessed rows. Use unique integer IDs from 1 to 999 and blank strings for missing optional fields. The fields `channel` and `impact` use the choices in [records.ts](src/records.ts). The result gives rejected rows and ranked groups with their member IDs, decisive report and reason. The evaluator does not load the exercise or its answer key.
 
 ```json
 [{"id":1,"channel":"Email","impact":"unknown","subject":"Winter room booking","sender":"office@centre.example","destination":"rooms.centre.example","text":"A booking reminder was reported."}]

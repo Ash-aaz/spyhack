@@ -69,9 +69,8 @@ interface FindingsProps extends QueueProps {
 
 export function Findings({ selected, orders, choose, desk, inspect, adjust, undo }: FindingsProps) {
   const { file, reason: decision } = selected
-  const undone = new Set(desk.log.map(e => e.undoOf))
   return (
-    <aside className="findings scroll" aria-label="Decisions">
+    <aside className="findings" aria-label="Decisions">
       <section className="paper comparison">
         <div className="row ruled"><h2>Queue comparison</h2><span className="label">Reports</span></div>
         <First entry={orders.urgency[0]} choose={choose} label="Review first" />
@@ -86,7 +85,7 @@ export function Findings({ selected, orders, choose, desk, inspect, adjust, undo
           {file.override && <div className="pencil override">Analyst set {file.override.level}. {file.override.note}</div>}
           <div className="machine">
             <div className="cluster">
-              <strong className="stamp decision-level">{decision.level}</strong>
+              <strong className="decision-level">{decision.level}</strong>
               <span className="label">Rule suggestion</span>
             </div>
             <p><button className="link typed" onClick={() => inspect(decision.report.id)}>{decision.report.id}</button>
@@ -95,20 +94,26 @@ export function Findings({ selected, orders, choose, desk, inspect, adjust, undo
           <p className="label">More reports do not raise urgency. The desk cannot verify the sender or the message.</p>
         </div>
       </section>
-      <section className="paper log">
-        <div className="row ruled">
-          <h2>Analyst log</h2>
-          {desk.history.length > 0 && <button className="link" onClick={undo}>Undo last</button>}
-        </div>
-        {desk.log.length === 0
-          ? <p className="pencil">AJ. Exercise opened for review.</p>
-          : <ol>{[...desk.log].reverse().map(entry => (
-            <li key={entry.n} className="pencil">
-              <span className="label">AJ / {entry.when} / {entry.n}</span>
-              <span className={undone.has(entry.n) ? 'struck' : ''}>{entry.text}</span>
-            </li>
-          ))}</ol>}
-      </section>
+      {desk.history.length > 0 && <button className="link" onClick={undo}>Undo last</button>}
     </aside>
+  )
+}
+
+export function AnalystLog({ desk, undo }: Pick<FindingsProps, 'desk' | 'undo'>) {
+  const undone = new Set(desk.log.map(e => e.undoOf))
+  return (
+    <section className="log">
+      <div className="row ruled">
+        {desk.history.length > 0 && <button className="link" onClick={undo}>Undo last</button>}
+      </div>
+      {desk.log.length === 0
+        ? <p className="pencil">AJ. Exercise opened for review.</p>
+        : <ol>{[...desk.log].reverse().map(entry => (
+          <li key={entry.n} className="pencil">
+            <span className="label">AJ / {entry.when} / {entry.n}</span>
+            <span className={undone.has(entry.n) ? 'struck' : ''}>{entry.text}</span>
+          </li>
+        ))}</ol>}
+    </section>
   )
 }

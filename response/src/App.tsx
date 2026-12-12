@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { changeTutorial, inTutorial } from '../../tutorial/navigation'
 import { ResponseDemo } from './ResponseDemo'
 import '../../tutorial/guide.css'
@@ -13,19 +13,19 @@ import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
 import { Guide, SideGuide, Threats } from './Guide'
 import { ModelReview } from './ModelReview'
 import type { Suggestions } from './model'
-import { Findings, Queue } from './panels'
+import { AnalystLog, Findings, Queue } from './panels'
 import { capacity } from './records'
 import { Warning } from './WarningSheet'
 import { CaseLoader } from './CaseLoader'
 
 const views = ['Evidence', 'Report', 'Staff warning', 'AI review'] as const
-type View = typeof views[number]
-type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' | 'load' | 'cases' | 'threats' }
+type View = typeof views[number] | 'Add' | 'Read'
+type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' | 'log' | 'cases' | 'threats' }
   | { kind: 'leave', href: string }
 const titles = {
   add: 'Add a staff report', split: 'Split a report', merge: 'Merge files', edit: 'Edit warning',
   help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency', leave: 'Leave Response?',
-  load: 'New case', cases: 'Open cases',
+  log: 'Analyst log', cases: 'Open cases',
   threats: 'Threats and defences',
 }
 
@@ -46,10 +46,10 @@ function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
   return (
     <nav aria-label="Desks" className="desk-nav">
       {desks.map(([name, href]) => name === 'Response'
-        ? <span key={name} className="btn primary" aria-current="page">{name}</span>
+        ? <span key={name} aria-current="page">{name}</span>
         : name !== 'ECHO' && present && !present.includes(name.toLowerCase())
-          ? <span key={name} className="btn" aria-disabled="true" title="Not included in this build">{name}</span>
-          : <a key={name} className="btn" href={href} onClick={e => follow(e, href)}>{name}</a>)}
+          ? <span key={name} aria-disabled="true" title="Not included in this build">{name}</span>
+          : <a key={name} href={href} onClick={e => follow(e, href)}>{name}</a>)}
     </nav>
   )
 }
@@ -64,32 +64,40 @@ export default function App() {
   const book = useCaseBook()
   const { desk, current } = book
   const unsaved = book.practice.log.length || book.cases.some(item => !item.saved)
-  const [view, setView] = useState<View>('Evidence')
+  const [view, setView] = useState<View>(current ? 'Read' : 'Add')
+  const [started, setStarted] = useState(!!current)
   const [record, setRecord] = useState('')
   const [modal, setModal] = useState<Modal>()
   const [encore, setEncore] = useState(false)
   const closeEncore = useCallback(() => setEncore(false), [])
   const [notice, setNotice] = useState('')
+  const more = useRef<HTMLDetailsElement>(null)
+  const main = useRef<HTMLElement>(null)
   const tabs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({})
-  const panel = useRef<HTMLDivElement>(null)
+  const [focus, setFocus] = useState(0)
   const reviews = useRef(new Map<string, Suggestions>())
   const reviewKey = desk.selected + '/' + desk.files.map(f => f.reports.map(r => r.id).join(',')).join('|')
   const orders = useMemo(() => orderFiles(desk.files), [desk.files])
   const selected = orders.urgency.find(row => row.file.id === desk.selected)!
   const { file, reason } = selected
   const report = file.reports.find(r => r.id === record) ?? reason.report
-  const links = useMemo(() => alternatives(file, desk.files), [file, desk.files])
+  const expanded = view === 'Evidence' || view === 'Report' || view === 'AI review'
+  const step = view === 'Add' ? 'Add' : view === 'Staff warning' ? 'Decide' : 'Read'
+  const links = useMemo(() => expanded ? alternatives(file, desk.files) : [], [expanded, file, desk.files])
+
+  useLayoutEffect(() => {
+    if (!focus || demo || encore) return
+    const active = expanded ? tabs.current[view] : main.current
+    active?.focus({ preventScroll: true })
+    if (expanded) active?.scrollIntoView({ block: 'nearest' })
+    else window.scrollTo(0, 0)
+  }, [focus, view, demo, expanded, encore])
 
   function show(next: View, id = '') {
+    if (next !== 'Add') setStarted(true)
     setView(next)
     setRecord(id)
-    if (panel.current) panel.current.scrollTop = 0
-  }
-  function followStep(next: View) {
-    show(next, report.id)
-    const tab = tabs.current[next]
-    tab?.focus({ preventScroll: true })
-    tab?.scrollIntoView({ block: 'start' })
+    setFocus(n => n + 1)
   }
   function choose(id: string) {
     book.dispatch({ kind: 'select', id })
@@ -102,7 +110,7 @@ export default function App() {
     if (!current && action.kind === 'add' && requestsEncore(action.input)) setEncore(true)
     setNotice(next.log.at(-1)?.text || '')
     if (action.kind === 'add' || action.kind === 'merge' || action.kind === 'split') show('Evidence')
-    if (action.kind === 'undo') show(view === 'Staff warning' ? view : 'Evidence')
+    if (action.kind === 'undo') show(expanded ? 'Evidence' : view)
     if (action.kind === 'approve' || action.kind === 'edit' || action.kind === 'adopt') show('Staff warning')
     if (action.kind === 'rank' && view === 'AI review') show('Evidence')
   }
@@ -111,11 +119,27 @@ export default function App() {
     setResetCount(count => count + 1)
     setEncore(false)
     setModal(undefined)
-    show('Evidence')
-    setNotice('Case opened. Review the report queue.')
+    show('Read')
+    setNotice('Case opened. Review the first report.')
   }
   const inspect = (id: string) => show('Report', id)
   const split = (reportId: string) => setModal({ kind: 'split', reportId })
+  const adjust = () => setModal({ kind: 'rank', level: file.override?.level })
+  const undo = () => commit({ kind: 'undo' })
+  const warn = () => show('Staff warning')
+  function closeMenu() {
+    if (more.current?.open) {
+      more.current.open = false
+      more.current.querySelector('summary')?.focus()
+    }
+  }
+  const recommended = orders.urgency[0].file === file
+  const subject = reason.report.subject
+  const why = reason.report.impact === 'shared' ? 'A member of staff reported sharing sensitive details'
+    : reason.report.impact === 'paid' ? 'A member of staff reported sending money'
+    : reason.report.impact === 'opened' ? 'A member of staff reported opening a link or file'
+    : reason.level === 'Priority' ? 'The report mentions a sensitive request'
+    : 'No clear sign of urgency was found'
 
   return (
     <>
@@ -126,66 +150,101 @@ export default function App() {
           <span>Guided demo / Fictional data</span>
           <button type="button" onClick={() => tutorial(false)}>Exit demo</button>
         </header>
-        <ResponseDemo onExit={() => tutorial(false)} />
+        <ResponseDemo onExit={() => { tutorial(false); show('Evidence') }} />
       </main>
     )}
     <div hidden={demo} className="shell">
       <header>
-      <div className="banner stamp case-banner">Fictional exercise / {current
-        ? <>Custom case / <bdi>{current.source.name}</bdi> / {current.saved ? 'Saved on this device' : 'Changes only in this tab'}</>
-        : 'Example case'}</div>
-      <div className="masthead">
-        <DeskNav confirmLeave={unsaved ? href => setModal({ kind: 'leave', href }) : undefined} />
-        <h1>Review staff reports by urgency</h1>
-        <div className="cluster">
-          <button type="button" className="guide-entry" onClick={() => tutorial(true)}>Tutorial</button>
-          <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
-          <button className="link" onClick={() => setModal({ kind: 'cases' })}>Open cases ({book.cases.length + 1})</button>
-          <button className="btn" onClick={() => setModal({ kind: 'load' })}>New case</button>
-          {!current && <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>}
-          <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
-        </div>
+        <div className="banner">Fictional exercise</div>
+        <div className="masthead">
+          <DeskNav confirmLeave={unsaved ? href => setModal({ kind: 'leave', href }) : undefined} />
+          <details className="more" ref={more} onKeyDown={e => { if (e.key === 'Escape') closeMenu() }}
+            onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
+            <summary>More</summary>
+            <div className="menu-items" onClick={closeMenu}>
+              <button onClick={() => show('Add')}>New case</button>
+              <button onClick={() => setModal({ kind: 'cases' })}>Open cases ({book.cases.length + 1})</button>
+              <button onClick={() => setModal({ kind: 'add' })}>Add report</button>
+              <button onClick={() => show('Evidence')}>Report queue</button>
+              <button onClick={() => show('AI review')}>AI review</button>
+              <button onClick={adjust}>Change urgency</button>
+              <button onClick={() => setModal({ kind: 'log' })}>Analyst log</button>
+              {!expanded && desk.history.length > 0 && <button onClick={undo}>Undo last</button>}
+              <button onClick={() => setModal({ kind: 'help' })}>How it works</button>
+              <button onClick={() => setModal({ kind: 'threats' })}>Threats and defences</button>
+              <button className="guide-entry" onClick={() => tutorial(true)}>Tutorial</button>
+              {!current && <button onClick={() => setModal({ kind: 'reset' })}>Reset</button>}
+            </div>
+          </details>
         </div>
       </header>
-      <main>
-        <div className="queue-column" key={resetCount}>
-          <Queue orders={orders} desk={desk} choose={choose} />
-          <SideGuide file={file} reportId={report.id} read={() => followStep('Report')}
-            threats={() => setModal({ kind: 'threats' })}
-            compare={() => followStep('Evidence')} review={() => followStep('Staff warning')} />
+      <main ref={main} tabIndex={-1} className={expanded ? 'desk expanded' : 'desk'}>
+        <nav aria-label="Review steps" className="steps">
+          {(['Add', 'Read', 'Decide'] as const).map((name, index) =>
+            <button key={name} aria-current={step === name ? 'step' : undefined}
+              disabled={name !== 'Add' && !started}
+              onClick={() => show(name === 'Decide' ? 'Staff warning' : name)}>
+              <span aria-hidden="true">{index + 1}</span>{name}
+            </button>)}
+        </nav>
+        {book.warning && <p role="alert">{book.warning}</p>}
+        <div hidden={view !== 'Add'}>
+          <CaseLoader key={resetCount} book={book} started={started} resume={() => show('Read')} done={changeCase} />
         </div>
-        <section className="folder" aria-label="Selected file">
-          <nav className="tabs" aria-label="File views">
-            {views.map(tab => <button key={tab} ref={node => { tabs.current[tab] = node }}
-              aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
-          </nav>
-          <div className="paper panel scroll" key={resetCount + '/' + file.id} ref={panel}>
-            {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
-              keptApart={desk.keptApart} separate={fileId => commit({ kind: 'keep-apart', fileId })}
-              merge={fileId => setModal({ kind: 'merge', fileId })} review={() => show('Staff warning')} />}
-            {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
-            {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
-              edit={() => setModal({ kind: 'edit' })} approve={() => commit({ kind: 'approve' })} />}
-            <div hidden={view !== 'AI review'}>
-              <ModelReview key={resetCount + '/' + reviewKey} cached={() => reviews.current.get(reviewKey)}
-                remember={value => { reviews.current.set(reviewKey, value) }}
-                file={file} desk={desk} commit={commit} rules={() => show('Evidence')}
-                merge={fileId => setModal({ kind: 'merge', fileId })} />
+        {view !== 'Add' && <section className="folder" aria-label="Selected file">
+          {current && <p className="case-banner label"><bdi>{current.source.name}</bdi> · {current.saved ? 'Saved on this device' : 'Changes only in this tab'}</p>}
+          {step === 'Read' && <div className="answer">
+            <h1>{recommended ? 'Deal with this first' : 'Selected report'}</h1>
+            {file.override
+              ? <p className="pencil grouping">You chose {file.override.level.toLowerCase()} urgency. {file.override.note}</p>
+              : <p className="machine grouping">{why}{subject ? <> in <bdi>“{subject}”</bdi></> : <> in {reason.report.id}</>}.</p>}
+            <div className="cluster">
+              {!expanded && <button className="btn primary" onClick={warn}>Review warning</button>}
+              <button className="link" aria-expanded={expanded} aria-controls="evidence"
+                onClick={() => show(expanded ? 'Read' : 'Evidence')}>{expanded ? 'Hide the evidence' : 'Show the evidence'}</button>
+            </div>
+          </div>}
+          {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
+            edit={() => setModal({ kind: 'edit' })} approve={() => commit({ kind: 'approve' })} />}
+          <div className="evidence-layout" id="evidence" hidden={!expanded}>
+            <div>
+              <nav className="tabs" aria-label="File views">
+                {views.map(tab => <button key={tab} ref={node => { tabs.current[tab] = node }}
+                  aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
+              </nav>
+              <div className="paper panel" key={resetCount + '/' + file.id}>
+                {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
+                  keptApart={desk.keptApart} separate={fileId => commit({ kind: 'keep-apart', fileId })}
+                  merge={fileId => setModal({ kind: 'merge', fileId })} review={warn} />}
+                {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
+                <div hidden={view !== 'AI review'}>
+                  <ModelReview key={resetCount + '/' + reviewKey} cached={() => reviews.current.get(reviewKey)}
+                    remember={value => { reviews.current.set(reviewKey, value) }}
+                    file={file} desk={desk} commit={commit} rules={() => show('Evidence')}
+                    merge={fileId => setModal({ kind: 'merge', fileId })} />
+                </div>
+              </div>
+            </div>
+            <div className="queue-column" key={resetCount}>
+              <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
+                adjust={adjust} undo={undo} />
+              <Queue orders={orders} desk={desk} choose={choose} />
+              <SideGuide file={file} reportId={report.id} read={() => inspect(report.id)}
+                threats={() => setModal({ kind: 'threats' })}
+                compare={() => show('Evidence', report.id)} review={warn} />
             </div>
           </div>
-        </section>
-        <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
-          adjust={() => setModal({ kind: 'rank', level: file.override?.level })} undo={() => commit({ kind: 'undo' })} />
+        </section>}
       </main>
-      <footer className="banner stamp">Fictional exercise</footer>
+      <footer className="banner">Fictional exercise</footer>
       <div className="sr-only" role="status">{notice}</div>
       {!current && encore && <EncoreDialog close={closeEncore} />}
       {modal && <Dialog title={titles[modal.kind]} close={() => setModal(undefined)}>
         {modal.kind === 'add' && <Intake files={desk.files} full={total(desk.files) >= capacity} commit={commit} />}
         {modal.kind === 'edit' && <EditForm file={file} commit={commit} />}
         {modal.kind === 'help' && <Guide />}
-        {modal.kind === 'load' && <CaseLoader book={book} done={changeCase} />}
-        {modal.kind === 'cases' && <OpenCases book={book} done={changeCase} create={() => setModal({ kind: 'load' })} />}
+        {modal.kind === 'log' && <AnalystLog desk={desk} undo={undo} />}
+        {modal.kind === 'cases' && <OpenCases book={book} done={changeCase} create={() => { setModal(undefined); show('Add') }} />}
         {modal.kind === 'threats' && <Threats />}
         {modal.kind === 'leave' && <>
           <p>This tab has local changes. Leaving will clear practice changes and any custom changes marked as only in this tab.</p>
