@@ -65,7 +65,7 @@ export function Cited({ text, onRef, fictional }: { text: string; onRef: OnRef; 
 export function Banner({ fictional }: { fictional: boolean }) {
   return (
     <div className="stamp flex gap-6 bg-desk px-4 py-1 text-body text-sheet">
-      <span>Sourcing check. Not a verdict.</span>
+      <span>ECHO Check reads how a report is sourced. It doesn't decide whether the report is true.</span>
       {fictional && <span>Contains fictional exercise records</span>}
     </div>
   )

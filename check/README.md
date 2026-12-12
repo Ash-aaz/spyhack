@@ -1,6 +1,6 @@
 # ECHO Check
 
-SOURCING CHECK. NOT A VERDICT. Paste a report and ECHO Check reads how it is sourced: who stands behind each claim, in words, with the quoted words each mark rests on. It never says "fake" or "true". Repetition is not corroboration.
+ECHO Check reads how a pasted report is sourced, which means it shows who the report names for each of its claims and what kind of source each one is, along with the words each mark rests on. It never says "fake" or "true", since a report that is repeated many times still only counts once if every copy leads back to the same origin.
 
 **The user.** A duty press officer who has minutes to decide whether to repeat, rebut or hold a story.
 
@@ -10,7 +10,7 @@ SOURCING CHECK. NOT A VERDICT. Paste a report and ECHO Check reads how it is sou
 2. Classify each claim's attribution with closed, visible rules: first-hand named, second-hand named (relays an outlet, URL, "RT @"), anonymous, or none; continuing quotes and "she said" inherit the previous named speaker.
 3. Flag cautions: hedging, urgency, self-confirmation, circular references between filed reports, no date, no byline.
 4. Across filed reports, trace explicit references (address, named source, repost); shared wording of 6+ words is only a possible link and never merges two reports.
-5. Standing over all included reports: Corroborated in the text (2+ independent named first-hand sources; people from one organisation count as one voice), Single named source, Relayed only, Anonymous only, Unsourced, each with a handling line.
+5. Standing for each report on its own (independence counts are shown across all included reports): Corroborated in the text (2+ independent named first-hand sources, where people from one organisation count as one), Single named source, Relayed only, Anonymous only, Unsourced, each with a handling line.
 
 Everything is deterministic TypeScript in `src/engine/`, runs in the browser, makes no network request and uses no model. The analyst can re-mark any sentence, exclude a report and set confidence; every action is a dated, initialled line in the analyst log with Undo, kept in `localStorage` under `echo-check-v1`.
 

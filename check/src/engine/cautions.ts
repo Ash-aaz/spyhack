@@ -42,7 +42,7 @@ export function reportCautions(report: Report, readings: Reading[], links: Link[
     const words = [...r.sentence.text.matchAll(HEDGE)].map((m) => m[0])
     if (words.length) hedges.push({ sentence: r.sentence.index, quote: [...new Set(words)].join(', ') })
   }
-  if (hedges.length) out.push({ kind: 'hedging', reportId: report.id, note: `${hedges.length} claim${hedges.length === 1 ? '' : 's'} hedged.`, hits: hedges })
+  if (hedges.length) out.push({ kind: 'hedging', reportId: report.id, note: `${hedges.length} claim${hedges.length === 1 ? ' is' : 's are'} hedged with words like "may" or "could", which lets the report suggest something without stating it.`, hits: hedges })
 
   const urgent: CautionHit[] = []
   for (const re of URGENCY) for (const m of report.text.matchAll(re)) urgent.push({ sentence: at(m.index), quote: m[0] })
@@ -50,7 +50,7 @@ export function reportCautions(report: Report, readings: Reading[], links: Link[
   for (const m of report.text.matchAll(/[!?]{2,}/g)) if (m[0].includes('!')) urgent.push({ sentence: at(m.index), quote: m[0] })
   const bangs = (report.text.match(/!/g) ?? []).length
   if (bangs >= 3 && !urgent.some((u) => u.quote.includes('!'))) urgent.push({ quote: `[${bangs} exclamation marks]` })
-  if (urgent.length) out.push({ kind: 'urgency', reportId: report.id, note: 'Wording that presses the reader to act or share.', hits: dedupe(urgent).slice(0, 8) })
+  if (urgent.length) out.push({ kind: 'urgency', reportId: report.id, note: "The text uses wording that pushes the reader to act or share quickly, which is common in planted stories.", hits: dedupe(urgent).slice(0, 8) })
 
   const self: CautionHit[] = []
   for (const m of report.text.matchAll(SELF)) self.push({ sentence: at(m.index), quote: m[0] })
@@ -65,21 +65,21 @@ export function reportCautions(report: Report, readings: Reading[], links: Link[
     const i = report.text.toLowerCase().indexOf(dom)
     if (i >= 0) self.push({ sentence: at(i), quote: report.text.slice(i, i + dom.length) })
   }
-  if (self.length) out.push({ kind: 'self', reportId: report.id, note: 'The report cites itself.', hits: dedupe(self) })
+  if (self.length) out.push({ kind: 'self', reportId: report.id, note: "The report cites itself, which can make it look as if someone else has confirmed it.", hits: dedupe(self) })
 
   const circ = links.filter((l) => l.kind === 'explicit' && l.circular && l.from === report.id)
   if (circ.length) {
     out.push({
       kind: 'circular',
       reportId: report.id,
-      note: `${report.id} cites ${circ.map((l) => l.to).join(', ')}, which lead${circ.length === 1 ? 's' : ''} back to ${report.id}.`,
+      note: `${report.id} cites ${circ.map((l) => l.to).join(', ')}, which lead${circ.length === 1 ? 's' : ''} back to ${report.id}, so neither one adds a separate source.`,
       hits: circ.map((l) => ({ quote: l.quote })),
     })
   }
 
   const words = wordCount(report.text)
-  if (words >= 40 && !DATE.test(report.text)) out.push({ kind: 'no-date', reportId: report.id, note: 'No date found in the text.', hits: [{ quote: '[date not given]' }] })
-  if (words >= 80 && !BYLINE.test(report.text)) out.push({ kind: 'no-author', reportId: report.id, note: 'No byline found in the text.', hits: [{ quote: '[author not given]' }] })
+  if (words >= 40 && !DATE.test(report.text)) out.push({ kind: 'no-date', reportId: report.id, note: "We couldn't find a date in the text, so it isn't clear when this was first published.", hits: [{ quote: '[date not given]' }] })
+  if (words >= 80 && !BYLINE.test(report.text)) out.push({ kind: 'no-author', reportId: report.id, note: "We couldn't find a byline in the text, so it isn't clear who wrote it.", hits: [{ quote: '[author not given]' }] })
   return out
 }
 

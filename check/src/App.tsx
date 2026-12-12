@@ -57,7 +57,7 @@ export default function App() {
       <header className="no-print flex items-center gap-4 border-y border-ink bg-sheet px-4 py-2">
         <DeskSwitcher />
         <span className="stamp border border-ink px-2 text-heading">ECHO Check</span>
-        <h1 className="flex-1 font-form text-question font-semibold">Who stands behind this report?</h1>
+        <h1 className="flex-1 font-form text-question font-semibold">ECHO Check shows which sources a report gives for each of its claims.</h1>
         {confirmReset ? (
           <span className="flex items-center gap-2">
             <span className="label">Clear every filed report and the analyst log, and start a new case?</span>

@@ -12,7 +12,7 @@ export function Trace({ check, onRef }: { check: Check; onRef: OnRef }) {
   const excluded = derived.reports.filter((r) => derived.excluded.has(r.id))
   const possible = t.links.filter((l) => l.kind === 'possible')
 
-  if (!derived.reports.length) return <p className="typed p-4">Register empty. File a report or load an example to begin.</p>
+  if (!derived.reports.length) return <p className="typed p-4">The register is empty, so file a report or load one of the examples to begin.</p>
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -24,9 +24,9 @@ export function Trace({ check, onRef }: { check: Check; onRef: OnRef }) {
           <Count label="Unresolved links" now={t.counts.unresolvedLinks} before={before?.unresolvedLinks} />
         </div>
         <p className="label mt-1">
-          A solid line is a reference stated in the text: an address, a named source, a repost mark. A dashed violet line is shared wording only; it never merges two reports. Repetition is reach, not corroboration.
+          A solid ink line means one report refers to another in its own text, for example by giving its address, naming its source or marking itself as a repost. A dashed violet box means two reports only share a run of wording, which doesn't show that one came from the other, so we never merge them on that basis and count it as an unresolved link instead.
         </p>
-        {t.counts.reports < 2 && <p className="typed mt-1">One report included. File another report on the same story to trace references between them.</p>}
+        {t.counts.reports < 2 && <p className="typed mt-1">Only one report is included, so there's nothing to trace yet, but filing another report on the same story will show whether either refers to the other.</p>}
       </section>
 
       {t.origins.map((g) => (

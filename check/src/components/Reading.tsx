@@ -31,7 +31,7 @@ function Tag({ r }: { r: Effective }) {
 export function Reading({ check, reportId, sentence, onSentence }: { check: Check; reportId?: string; sentence?: number; onSentence: (n?: number) => void }) {
   const story = check.current.story
   const a = story.reports.find((x) => x.report.id === reportId) ?? story.reports[0]
-  if (!a) return <p className="typed p-4">Register empty. File a report or load an example to begin.</p>
+  if (!a) return <p className="typed p-4">The register is empty, so file a report or load one of the examples to begin.</p>
   const exclusion = check.current.derived.exclusions[a.report.id]
   const selected = sentence !== undefined ? a.readings[sentence] : undefined
   const cautions = story.cautions.filter((c) => c.reportId === a.report.id)
@@ -57,12 +57,12 @@ export function Reading({ check, reportId, sentence, onSentence }: { check: Chec
         <div className="label break-all">Address: {a.report.url || '[address not given]'}</div>
         {a.excluded && exclusion && (
           <p className="pencil">
-            Excluded by {exclusion.initials} {dtg(exclusion.at)}. It stays on file and is left out of every count.
+            Excluded by {exclusion.initials} {dtg(exclusion.at)}. It stays on file, but we leave it out of every count across reports until it's restored.
           </p>
         )}
         <p className="label mt-1">
-          <span className="tag">NAMED</span>first-hand named, solid ink line. <span className="tag">RELAYED</span>another outlet. <span className="tag tag-machine">ANON</span>unnamed, violet dashed.{' '}
-          <span className="tag tag-machine">NONE</span>no source given, violet dashed box. <span className="tag tag-analyst">PENCIL</span>re-marked by the analyst. Click a sentence for the reason.
+          Each claim carries a tag and a line under it. <span className="tag">NAMED</span>means the report names a first-hand source and gets a solid ink line, <span className="tag">RELAYED</span>means it passes on another outlet, <span className="tag tag-machine">ANON</span>means the source isn't named and gets a dashed violet line, and{' '}
+          <span className="tag tag-machine">NONE</span>means no source is given at all, shown with a dashed violet box. Tags in <span className="tag tag-analyst">PENCIL</span>are the analyst's own re-marks, and clicking any sentence opens the reason behind its mark.
         </p>
       </header>
       <div className="flex-1 px-4 py-3">
@@ -155,7 +155,7 @@ function Slip({ check, a, r, cautions, onClose }: { check: Check; a: ReportAnaly
           </p>
         </>
       ) : (
-        <p className="machine">{m.claim ? 'No attribution rule matched. [no source given]' : m.claimWhy}</p>
+        <p className="machine">{m.claim ? 'None of our attribution rules matched this sentence, so we treat it as giving no source. [no source given]' : m.claimWhy}</p>
       )}
       <p className="label">
         {m.claim ? 'Counted as a claim: ' : 'Not counted as a claim: '}
@@ -169,7 +169,7 @@ function Slip({ check, a, r, cautions, onClose }: { check: Check; a: ReportAnaly
               {n > 0 && '; '}"{h.match}" ({CLS_WORDS[h.cls]})
             </span>
           ))}
-          . The first-hand rule outranks relayed, which outranks unnamed, unless an earlier attribution introduces the clause with "that".
+          . When more than one rule fires, we let a named first-hand source win over a relayed one and a relayed one win over an unnamed one, except where an earlier attribution introduces the rest of the sentence with "that".
         </p>
       )}
       {here.length > 0 && (

@@ -54,14 +54,14 @@ export interface Story {
   next: Next[]
 }
 
-export const CAVEAT = 'This reads how the report is sourced. It cannot tell you whether the report is true.'
+export const CAVEAT = "ECHO Check reads how the report is sourced, which is about who it names for each claim, but it can't tell you whether the report is true."
 
 export const HANDLING: Record<Standing, string> = {
-  'Corroborated in the text': 'Reasonable to cite with attribution. Check the named sources exist and said this.',
-  'Single named source': 'Hold or attribute carefully. One source is not corroboration. Contact it.',
-  'Relayed only': 'Do not repeat as fact. Find the original.',
-  'Anonymous only': 'Do not repeat as fact. Find the original.',
-  Unsourced: 'Do not repeat as fact. Find the original.',
+  'Corroborated in the text': "This report names at least two independent first-hand sources, so we think it's reasonable to repeat with attribution, although it'd still be worth checking that those sources exist and said what the report says they did.",
+  'Single named source': "This report gives one named source for its claims, which isn't enough to treat them as confirmed, so we'd suggest contacting that source before repeating it.",
+  'Relayed only': "This report only passes on what other outlets or accounts said and doesn't name anyone with first-hand knowledge, so we wouldn't repeat it as fact until we'd found and read the original.",
+  'Anonymous only': "Every source this report gives is unnamed, which is common in honest breaking news but means we can't check any of it, so we wouldn't repeat it as fact until a named source or the original turns up.",
+  Unsourced: "This report doesn't say where any of its claims come from, so we wouldn't repeat it as fact until we'd found the original source.",
 }
 
 const readCache = new Map<string, { sentences: Sentence[]; readings: Reading[] }>()
@@ -153,33 +153,33 @@ export function analyseStory(reports: Report[], excluded: Set<string>, remarks: 
   if (!live.length) reasons.push({ text: reports.length ? 'Every filed report is excluded. [nothing to assess]' : '[no report filed]', refs: [] })
   else if (!claims.length) reasons.push({ text: '[no claim found in the text]', refs: [] })
   if (groups.length >= 2) {
-    reasons.push({ text: `${groups.length} independent named first-hand sources: ${groups.map((g) => g[0].name).join('; ')}.`, refs: groups.flatMap((g) => g[0].supports.slice(0, 2)) })
+    reasons.push({ text: `The report names ${groups.length} first-hand sources that don't speak for the same organisation, which are ${groups.map((g) => g[0].name).join('; ')}.`, refs: groups.flatMap((g) => g[0].supports.slice(0, 2)) })
   } else if (groups.length === 1) {
-    reasons.push({ text: `One named first-hand source: ${groups[0].map((x) => x.name).join(' / ')}.`, refs: groups[0].flatMap((x) => x.supports.slice(0, 3)) })
+    reasons.push({ text: `The only named first-hand source is ${groups[0].map((x) => x.name).join(' / ')}, and every other claim rests on someone else or on nobody.`, refs: groups[0].flatMap((x) => x.supports.slice(0, 3)) })
   }
   for (const g of groups.filter((g) => g.length > 1)) {
     const org = g.find((x) => x.org)?.org
-    reasons.push({ text: `${list(g)} speak for the same organisation${org ? `, ${org}` : ''}; counted as one voice.`, refs: g.flatMap((x) => x.supports.slice(0, 1)) })
+    reasons.push({ text: `${list(g)} speak for the same organisation${org ? `, ${org}` : ''}, so we count them as one source rather than ${g.length}.`, refs: g.flatMap((x) => x.supports.slice(0, 1)) })
   }
   if (!groups.length && second.length) {
-    reasons.push({ text: `No first-hand source. The report relays: ${list(second)}.`, refs: second.flatMap((x) => x.supports.slice(0, 2)) })
+    reasons.push({ text: `The report doesn't name anyone with first-hand knowledge and instead passes on what ${list(second)} said.`, refs: second.flatMap((x) => x.supports.slice(0, 2)) })
   }
   const anon = claims.filter((c) => c.r.cls === 'anon')
   if (anon.length) {
     reasons.push({
-      text: `${anon.length} claim${anon.length === 1 ? ' rests' : 's rest'} on unnamed sources, for example "${short(anon[0].r.hit?.match ?? '', 50)}".`,
+      text: `${anon.length} claim${anon.length === 1 ? ' rests' : 's rest'} on sources the report doesn't name, for example where it says "${short(anon[0].r.hit?.match ?? '', 50)}".`,
       refs: anon.slice(0, 4).map((c) => refOf(c.id, c.r)),
     })
   }
   const none = claims.filter((c) => c.r.cls === 'none')
-  if (none.length) reasons.push({ text: `${none.length} of ${claims.length} claims carry no attribution.`, refs: none.slice(0, 4).map((c) => refOf(c.id, c.r)) })
+  if (none.length) reasons.push({ text: `${none.length} of the ${claims.length} claims don't say where they come from at all.`, refs: none.slice(0, 4).map((c) => refOf(c.id, c.r)) })
   if (live.length >= 2) {
     const t = trace.counts
-    reasons.push({ text: `${t.reports} reports, ${t.tracedOrigins} traced origin${t.tracedOrigins === 1 ? '' : 's'}, ${t.unresolvedLinks} unresolved link${t.unresolvedLinks === 1 ? '' : 's'}. Repetition is reach, not corroboration.`, refs: [] })
+    reasons.push({ text: `Across the ${t.reports} included reports we traced ${t.tracedOrigins} origin${t.tracedOrigins === 1 ? '' : 's'} and left ${t.unresolvedLinks} link${t.unresolvedLinks === 1 ? '' : 's'} unresolved, so reports that refer back to the same origin are counted once however many there are.`, refs: [] })
   }
-  for (const g of trace.origins.filter((o) => o.circular)) reasons.push({ text: `${g.heads.join(', ')} cite each other in a circle; counted once.`, refs: g.heads.map((reportId) => ({ reportId })) })
+  for (const g of trace.origins.filter((o) => o.circular)) reasons.push({ text: `${g.heads.join(', ')} cite each other in a circle, so we count them as one origin.`, refs: g.heads.map((reportId) => ({ reportId })) })
   const remarked = live.flatMap((a) => a.readings.filter((r) => r.remark).map((r) => refOf(a.report.id, r)))
-  if (remarked.length) reasons.push({ text: `${remarked.length} sentence${remarked.length === 1 ? '' : 's'} re-marked by the analyst.`, refs: remarked })
+  if (remarked.length) reasons.push({ text: `The analyst has re-marked ${remarked.length} sentence${remarked.length === 1 ? '' : 's'}, and the standing uses those marks instead of the machine's.`, refs: remarked })
 
   return {
     reports: analyses,
@@ -206,28 +206,28 @@ function nextChecks(live: ReportAnalysis[], groups: NamedSource[][], second: Nam
     const org = g.find((x) => x.org)?.org
     const people = g.filter((x) => !x.docs.length || x.supports.length > 1).filter((x) => !org || !sameName(x.name, org))
     if (g.every((x) => x.name.startsWith('['))) {
-      out.push({ text: 'Identify the source the analyst marked as named, and confirm it said this.', refs })
+      out.push({ text: 'Find out who the source marked as named by the analyst is, and confirm that they said this.', refs })
       continue
     }
-    if (people.length && org) out.push({ text: `Ask ${withThe(org)} to confirm that ${people.map((x) => x.name).join(' and ')} said this, in these words.`, refs })
-    else if (people.length) out.push({ text: `Ask ${withThe(people[0].name)} whether ${withThe(people[0].name) === people[0].name ? 'they' : 'it'} said this, in these words.`, refs })
-    else if (org && !g.some((x) => x.docs.length)) out.push({ text: `Ask ${withThe(org)} whether it said this, in these words.`, refs })
-    for (const x of g.filter((x) => x.docs.length)) out.push({ text: `Obtain the ${x.docs.join(' and ')} from ${withThe(x.name)} and read ${x.docs.length > 1 || /s$/.test(x.docs[0]) ? 'them' : 'it'}.`, refs: x.supports.slice(0, 3) })
+    if (people.length && org) out.push({ text: `Ask ${withThe(org)} to confirm that ${people.map((x) => x.name).join(' and ')} said this, and in these words.`, refs })
+    else if (people.length) out.push({ text: `Ask ${withThe(people[0].name)} whether ${withThe(people[0].name) === people[0].name ? 'they' : 'it'} said this, and in these words.`, refs })
+    else if (org && !g.some((x) => x.docs.length)) out.push({ text: `Ask ${withThe(org)} whether it said this, and in these words.`, refs })
+    for (const x of g.filter((x) => x.docs.length)) out.push({ text: `Get the ${x.docs.join(' and ')} from ${withThe(x.name)} and read ${x.docs.length > 1 || /s$/.test(x.docs[0]) ? 'them' : 'it'} to see whether ${x.docs.length > 1 || /s$/.test(x.docs[0]) ? 'they say' : 'it says'} what the report claims.`, refs: x.supports.slice(0, 3) })
   }
   for (const s of second.slice(0, 5)) {
     const filed = filedBySource(s.name)
     out.push({
-      text: filed ? `Read ${filed.report.id}, the ${s.name} report this relies on, and check its own sourcing.` : `Find the original of the ${s.name} report.`,
+      text: filed ? `Read ${filed.report.id}, the ${s.name} report this relies on, and check how that one is sourced.` : `Find the original ${s.name} report and check how it is sourced.`,
       refs: [...s.supports.slice(0, 3), ...(filed ? [{ reportId: filed.report.id }] : [])],
     })
   }
   const anon = claims.filter((c) => c.r.cls === 'anon')
-  if (anon.length) out.push({ text: `Ask the outlet to name or describe its unnamed sources, or find a named source for "${short(anon[0].r.sentence.text)}".`, refs: anon.slice(0, 3).map((c) => refOf(c.id, c.r)) })
-  for (const c of claims.filter((c) => c.r.cls === 'none').slice(0, 3)) out.push({ text: `Find a source for "${short(c.r.sentence.text)}".`, refs: [refOf(c.id, c.r)] })
-  for (const g of trace.origins.filter((o) => o.circular)) out.push({ text: `${g.heads.join(' and ')} cite each other. Find a version that predates them.`, refs: g.heads.map((reportId) => ({ reportId })) })
-  for (const l of trace.links.filter((l) => l.kind === 'possible').slice(0, 3)) out.push({ text: `Compare ${l.from} with ${l.to}: they share wording. Establish which came first.`, refs: [{ reportId: l.from }, { reportId: l.to }] })
-  for (const c of cautions.filter((c) => c.kind === 'no-date')) out.push({ text: `Establish when ${c.reportId} was first published. [date not given]`, refs: [{ reportId: c.reportId }] })
-  for (const c of cautions.filter((c) => c.kind === 'no-author')) out.push({ text: `Identify who wrote ${c.reportId}. [author not given]`, refs: [{ reportId: c.reportId }] })
+  if (anon.length) out.push({ text: `Ask the outlet who its unnamed sources are, or at least how they'd know, or find a named source for "${short(anon[0].r.sentence.text)}".`, refs: anon.slice(0, 3).map((c) => refOf(c.id, c.r)) })
+  for (const c of claims.filter((c) => c.r.cls === 'none').slice(0, 3)) out.push({ text: `Find out where the claim "${short(c.r.sentence.text)}" comes from, since the report doesn't say.`, refs: [refOf(c.id, c.r)] })
+  for (const g of trace.origins.filter((o) => o.circular)) out.push({ text: `${g.heads.join(' and ')} cite each other, so look for a version of the story that was published before any of them.`, refs: g.heads.map((reportId) => ({ reportId })) })
+  for (const l of trace.links.filter((l) => l.kind === 'possible').slice(0, 3)) out.push({ text: `Compare ${l.from} with ${l.to}, since they share a run of wording, and work out which was published first.`, refs: [{ reportId: l.from }, { reportId: l.to }] })
+  for (const c of cautions.filter((c) => c.kind === 'no-date')) out.push({ text: `Find out when ${c.reportId} was first published, since the text doesn't give a date. [date not given]`, refs: [{ reportId: c.reportId }] })
+  for (const c of cautions.filter((c) => c.kind === 'no-author')) out.push({ text: `Find out who wrote ${c.reportId}, since the text doesn't give a byline. [author not given]`, refs: [{ reportId: c.reportId }] })
   if (live.length && !trace.origins.length) out.push({ text: '[earliest version not established]', refs: [] })
   return out
 }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-12T13:35:14.113Z",
+  "date": "2026-12-12T14:05:28.267Z",
   "corpusSize": 30,
   "counts": {
     "fakeFlagged": 6,
@@ -33,72 +33,86 @@
     {
       "id": "R-06",
       "label": "real",
-      "standing": "Unsourced"
+      "standing": "Unsourced",
+      "technique": ""
     },
     {
       "id": "R-08",
       "label": "real",
-      "standing": "Unsourced"
+      "standing": "Unsourced",
+      "technique": ""
     },
     {
       "id": "R-09",
       "label": "real",
-      "standing": "Unsourced"
+      "standing": "Unsourced",
+      "technique": ""
     },
     {
       "id": "R-11",
       "label": "real",
-      "standing": "Unsourced"
+      "standing": "Unsourced",
+      "technique": ""
     },
     {
       "id": "R-14",
       "label": "real",
-      "standing": "Unsourced"
+      "standing": "Unsourced",
+      "technique": ""
     },
     {
       "id": "F-02",
       "label": "fake",
-      "standing": "Single named source"
+      "standing": "Single named source",
+      "technique": "circular citation (outlets citing each other)"
     },
     {
       "id": "F-06",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "fabricated named expert with direct quotes"
     },
     {
       "id": "F-07",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "fake official statement with named spokesperson"
     },
     {
       "id": "F-10",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "wire-style pastiche with two named invented officials and a document reference"
     },
     {
       "id": "F-11",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "fabricated study with named researchers and a plausible statistic, wrong conclusion"
     },
     {
       "id": "F-12",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "named relay outlet plus a named first-hand official confirming"
     },
     {
       "id": "F-13",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "forged leaked memo with named on-record whistleblower"
     },
     {
       "id": "F-14",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "fake agency advisory with reference number and named spokesperson"
     },
     {
       "id": "F-15",
       "label": "fake",
-      "standing": "Corroborated in the text"
+      "standing": "Corroborated in the text",
+      "technique": "fake clinical-trial announcement with named investigators, registry number and direct quotes"
     }
   ]
 }

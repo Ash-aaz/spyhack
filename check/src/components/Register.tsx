@@ -19,7 +19,7 @@ export function Register({ check, selected, onSelect }: { check: Check; selected
         </span>
       </div>
       <ol className="min-h-0 flex-1 overflow-y-auto">
-        {reports.length === 0 && <li className="typed p-3">Register empty. File a report or load an example to begin.</li>}
+        {reports.length === 0 && <li className="typed p-3">The register is empty, so file a report or load one of the examples to begin.</li>}
         {reports.map((r) => {
           const current = r.id === selected
           const out = excluded.has(r.id)
@@ -104,7 +104,7 @@ function FileForm({ check, onFiled }: { check: Check; onFiled: (id: string) => v
       <button type="submit" className="btn btn-primary">
         Add report
       </button>
-      <p className="label">Nothing leaves this browser. The text is read here and kept in local storage.</p>
+      <p className="label">Nothing leaves this browser, since the text is read here and only kept in this browser's local storage.</p>
     </form>
   )
 }
@@ -133,7 +133,7 @@ function Examples({ check, onFiled }: { check: Check; onFiled: (id: string) => v
           </li>
         ))}
       </ul>
-      {check.current.derived.reports.length > 0 && <p className="label mt-1">Examples are filed beside the reports already in the register and read as one story. Reset to start clean.</p>}
+      {check.current.derived.reports.length > 0 && <p className="label mt-1">Examples are filed beside the reports already in the register, and each report still gets its own standing, but you can start a new case to clear the register first.</p>}
     </section>
   )
 }

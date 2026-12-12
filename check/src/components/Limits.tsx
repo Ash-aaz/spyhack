@@ -4,7 +4,7 @@ interface Evaluation {
   date: string
   corpusSize: number
   counts: { fakeFlagged: number; fakePassed: number; realFlagged: number; realPassed: number }
-  misses: { id: string; label: string; standing: string }[]
+  misses: { id: string; label: string; standing: string; technique?: string }[]
 }
 
 // The evaluation script writes this file. If it is absent, the page says so instead of failing.
@@ -16,11 +16,13 @@ function Measured() {
   const c = evaluation.counts
   const fakes = c.fakeFlagged + c.fakePassed
   const reals = c.realFlagged + c.realPassed
-  const right = c.fakeFlagged + c.realPassed
+  const named = evaluation.misses.filter((m) => m.label === 'fake' && m.standing === 'Corroborated in the text')
+  const realMisses = evaluation.misses.filter((m) => m.label === 'real')
   return (
     <>
       <p>
-        Run on {evaluation.corpusSize} labelled items ({fakes} fake, {reals} real) on {evaluation.date.slice(0, 10)}. Corroborated in the text and Single named source count as passes; the other three standings count as flagged.
+        We ran the engine on the {evaluation.corpusSize} labelled items in check/corpus/corpus.json ({fakes} fake and {reals} real) on {evaluation.date.slice(0, 10)}, and counted a report as passing if it came out as Corroborated in the text or Single named source and as flagged if it came out as
+        any of the other three standings.
       </p>
       <table className="typed mt-1 border border-ink">
         <tbody>
@@ -42,13 +44,11 @@ function Measured() {
         </tbody>
       </table>
       <p className="mt-1">
-        {right} of {fakes + reals} handled as labelled. Fakes flagged: {c.fakeFlagged} of {fakes}. Real reports flagged: {c.realFlagged} of {reals}. A small corpus; read these as an illustration, not a rate.
+        {c.fakeFlagged} of {fakes} fakes were flagged and {c.realFlagged} of {reals} real reports were flagged, so {c.fakeFlagged + c.realPassed} of {evaluation.corpusSize} items were handled the way their label says.
+        {named.length > 0 && ` However, all ${named.length} fakes that passed as Corroborated in the text (${named.map((m) => m.id).join(', ')}) name sources that were made up when the corpus was written, which is the case this tool can't detect.`}
+        {realMisses.length > 0 && ` Alongside this, the ${realMisses.length} real reports that were flagged (${realMisses.map((m) => m.id).join(', ')}) came out as ${[...new Set(realMisses.map((m) => m.standing))].join(' or ')}, which means our rules didn't recognise how they attribute their claims.`}
+        {` Finally, this is a small corpus of ${evaluation.corpusSize} items, so we'd read these numbers as an illustration of where the method works and where it doesn't rather than as a measured rate.`}
       </p>
-      {evaluation.misses.length > 0 && (
-        <p className="mt-1">
-          Misses: {evaluation.misses.map((m) => `${m.id} (${m.label}, got ${m.standing})`).join('; ')}.
-        </p>
-      )}
     </>
   )
 }
@@ -58,19 +58,33 @@ export function Limits() {
   return (
     <div className="mx-auto flex max-w-[80ch] flex-col gap-3 p-3">
       <Box label="What it reads">
-        <p>The words on the page: which claims name who stands behind them. It does not read truth, images, video or audio. For an image or clip, paste the caption and the claimed context; it checks the claim, not the pixels.</p>
+        <p>
+          ECHO Check reads the words on the page and works out which claims name a source and what kind of source it is, but it doesn't read images, video or audio and it doesn't check whether anything is true. For an image or a clip, we'd suggest pasting the caption and the claimed context, since the tool can
+          then check how that claim is sourced even though it can't look at the pixels.
+        </p>
       </Box>
       <Box label="False positives">
-        <p>Honest breaking news often rests on unnamed sources, and whistleblowing depends on them. An anonymous standing means "find the original", not "false".</p>
+        <p>
+          Honest breaking news often rests on unnamed sources in its first hours, and whistleblowing depends on them, so a report that comes out as Anonymous only isn't necessarily wrong. In terms of what to do, we'd read that standing as a reason to look for the original or a named source before repeating the
+          story, not as a sign that it's false.
+        </p>
       </Box>
       <Box label="False negatives and evasion">
-        <p>A state actor can invent a named source, forge a document reference, or launder a claim through a real outlet. Naming a source is not the same as the source existing. The tool flags what to verify; it does not verify.</p>
+        <p>
+          A state actor can invent a named source, forge a document reference or pass a claim through a real outlet, and our rules would read any of those as well sourced, since naming a source isn't the same as that source existing. That's why the tool lists what to verify next and doesn't verify anything
+          itself.
+        </p>
       </Box>
       <Box label="Bias">
-        <p>The rules follow English-language conventions of attribution ("said", "according to"). Wire-style writing scores better than community, oral or non-Western reporting styles. Text in other languages is read as unsourced.</p>
+        <p>
+          The rules follow English-language conventions of attribution such as "said" and "according to", which means wire-style writing scores better than community, oral or non-Western reporting styles that credit sources differently. Additionally, text in other languages is read as giving no source at all,
+          because none of our rules match it.
+        </p>
       </Box>
       <Box label="Free-speech risk">
-        <p>It must not be used to suppress or auto-label content. It produces a reading for a person to judge, not a filter. Every mark quotes its words and the analyst can overrule any of them.</p>
+        <p>
+          We don't think this should be used to remove or automatically label anyone's content, since it produces a reading for a person to judge rather than a filter. Every mark quotes the words it rests on and the analyst can overrule any of them, and the analyst log keeps a record of each change.
+        </p>
       </Box>
       <Box label="Measured accuracy">
         <Measured />

@@ -26,7 +26,7 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
   const fictional = fictionalIds(derived.reports)
   const notice = fictionNotice(derived.reports)
   // Every citation of a built-in record carries its own stamp, on screen and in print.
-  if (!story) return <p className="typed p-4">Register empty. File a report or load an example to begin.</p>
+  if (!story) return <p className="typed p-4">The register is empty, so file a report or load one of the examples to begin.</p>
   const full = check.current.story
   const at = check.entries.at(-1)?.at ?? '[no action yet]'
   const live = story.reports
@@ -40,7 +40,7 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
     <article className="cable box mx-auto my-3 max-w-[80ch] px-5 py-4" aria-label="Sourcing sheet">
       <header>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="stamp text-heading">Sourcing check. Not a verdict.</h2>
+          <h2 className="stamp text-heading">ECHO Check reads how a report is sourced. It doesn't decide whether the report is true.</h2>
           {me?.example && <span className="stamp">Fictional exercise</span>}
         </div>
         {notice && <p className="stamp mt-1 border border-ink px-2 py-1">{notice}</p>}
@@ -68,7 +68,7 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
         </p>
         <p>{CAVEAT}</p>
         <p>
-          {story.counts.claims} claims; {story.counts.named} with a named first-hand source; {story.counts.anonOrNone} with an unnamed source or none; {story.counts.relayed} relayed.
+          Of the {story.counts.claims} claims in this report, {story.counts.named} name a first-hand source, {story.counts.anonOrNone} give an unnamed source or none, and {story.counts.relayed} pass on another outlet.
         </p>
         {story.reasons.map((r, n) => (
           <p key={n}>
@@ -161,8 +161,8 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
 
       <Para n={7} heading="Limits" fiction={me?.example}>
         <p>
-          Reads the words on the page only: who is named as standing behind each claim. It does not check facts, images, audio or video, and it cannot tell whether a named source exists or said this. Honest breaking news often rests on unnamed sources. A
-          state actor can invent a named source. The tool flags what to verify; it verifies nothing.
+          ECHO Check only reads the words on the page and who they name for each claim, so it doesn't check facts, images, audio or video, and it can't tell whether a named source exists or really said this. Honest breaking news often rests on unnamed sources, and
+          a state actor could invent a named source, which is why we treat this sheet as a list of things to verify rather than a verification.
         </p>
         {remarked.length > 0 && (
           <p className="pencil">
@@ -178,7 +178,7 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
         )}
       </Para>
       <footer className="registry-section flex justify-between">
-        <span className="stamp">Sourcing check. Not a verdict.</span>
+        <span className="stamp">ECHO Check reads how a report is sourced. It doesn't decide whether the report is true.</span>
         {notice && <span className="stamp">{notice}</span>}
       </footer>
     </article>

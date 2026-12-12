@@ -57,12 +57,12 @@ export function explicitLinks(reports: Report[]): Link[] {
         const dom = domainOf(b.url)
         const at = nu.length >= 6 ? flat.indexOf(nu) : -1
         if (at >= 0) {
-          drafts.push({ relation: 'gives the address of', reason: `${a.id} gives the address of ${b.id} (${nu}).`, at, len: nu.length })
+          drafts.push({ relation: 'gives the address of', reason: `${a.id} gives the web address of ${b.id} (${nu}), so it points straight at that report.`, at, len: nu.length })
         } else if (dom.length >= 5 && dom.includes('.') && dom !== domainOf(a.url)) {
           const d = flat.search(new RegExp(`(^|[^\\p{L}\\p{N}\\-.])${escapeRe(dom)}`, 'u'))
           if (d >= 0) {
             const at2 = flat.indexOf(dom, d)
-            drafts.push({ relation: 'gives the domain of', reason: `${a.id} gives the domain of ${b.id}'s address (${dom}).`, at: at2, len: dom.length })
+            drafts.push({ relation: 'gives the domain of', reason: `${a.id} gives the domain of ${b.id}'s address (${dom}), which points at the site that published it.`, at: at2, len: dom.length })
           }
         }
       }
@@ -71,7 +71,7 @@ export function explicitLinks(reports: Report[]): Link[] {
         const m = new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(src.toLowerCase())}(?![\\p{L}\\p{N}])`, 'u').exec(lower)
         if (m) {
           const at = m.index + m[1].length
-          drafts.push({ relation: 'names the source of', reason: `${a.id} names ${src}, the source of ${b.id}.`, at, len: src.length })
+          drafts.push({ relation: 'names the source of', reason: `${a.id} names ${src}, which is the source of ${b.id}.`, at, len: src.length })
         }
       }
       const h = handleOf(b)
@@ -97,7 +97,7 @@ export function explicitLinks(reports: Report[]): Link[] {
   for (const l of links) {
     if (reaches(out, l.to, l.from)) {
       l.circular = true
-      l.reason += ` Circular: ${l.to} also leads back to ${l.from}, so the two do not add an origin.`
+      l.reason += ` However, ${l.to} also leads back to ${l.from}, so the two refer to each other and don't add a new origin.`
     }
   }
   return links
@@ -145,7 +145,7 @@ export function possibleLinks(reports: Report[], explicit: Link[]): Link[] {
         to: b.id,
         kind: 'possible',
         relation: 'shares wording with',
-        reason: `${a.id} and ${b.id} share a run of ${run.length} words. Similar wording alone does not establish a common origin, and the two are not merged.`,
+        reason: `${a.id} and ${b.id} share a run of ${run.length} words, but similar wording on its own doesn't show that one came from the other, so we keep them separate and count this as an unresolved link.`,
         quote: run.join(' '),
       })
     }
@@ -192,11 +192,11 @@ export function traceReports(reports: Report[], hasFirstHand: (id: string) => bo
     const circular = members.length > 1
     let reason: string
     if (circular) {
-      reason = `${members.join(', ')} cite each other in a circle. Counted once.${own.length ? ` ${own.join(', ')} carries its own named first-hand source.` : ' [earlier source not established]'}`
+      reason = `${members.join(', ')} cite each other in a circle, so we count them as one origin.${own.length ? ` ${own.join(', ')} also names its own first-hand source.` : ' [earlier source not established]'}`
     } else if (incoming) {
-      reason = `Others lead back to ${id}.${own.length ? ` It carries its own named first-hand source.` : ' It names no first-hand source of its own. [its source not established]'}`
+      reason = `The reports below all refer back to ${id}, so we count them as one origin.${own.length ? ` ${id} names its own first-hand source.` : ` However, ${id} doesn't name a first-hand source of its own. [its source not established]`}`
     } else if (own.length) {
-      reason = `${id} stands alone with its own named first-hand source.`
+      reason = `${id} doesn't refer to any other filed report and names its own first-hand source, so we count it as an origin.`
     } else {
       continue
     }
@@ -228,8 +228,8 @@ export function traceReports(reports: Report[], hasFirstHand: (id: string) => bo
     .map((id) => ({
       reportId: id,
       reason: (out.get(id) ?? []).length
-        ? `${id} refers to other reports but no origin was traced. [origin not established]`
-        : `${id} stands alone and names no first-hand source. [origin not established]`,
+        ? `${id} refers to other reports, but we couldn't trace those references back to an origin. [origin not established]`
+        : `${id} doesn't refer to any other filed report and doesn't name a first-hand source either, so we can't tell where it started. [origin not established]`,
       possible: possible.filter((l) => l.from === id || l.to === id),
     }))
 

@@ -290,7 +290,7 @@ function speakerBefore(s: string, toks: Tok[], v: number): PHit | undefined {
 
   // Pronoun: "she said". Resolved later against the previous named speaker.
   if (PRONOUNS.has(prev.lo) && ['he', 'she', 'they', 'we', 'i'].includes(prev.lo)) {
-    return { cls: 'anon', match: matchFrom(end - 1), why: 'The speaker is given only as a pronoun.', at: prev.start, backref: 'pronoun' }
+    return { cls: 'anon', match: matchFrom(end - 1), why: "The speaker is only given as a pronoun, and there's no named speaker just before it for the pronoun to refer to.", at: prev.start, backref: 'pronoun' }
   }
 
   if (prev.word && !isCap(prev)) {
@@ -309,28 +309,28 @@ function speakerBefore(s: string, toks: Tok[], v: number): PHit | undefined {
           speaker: owner.text,
           org: owner.text,
           why: outlet
-            ? `A named outlet's ${prev.t} is speaking, so the report relays that outlet.`
-            : `A ${prev.t} speaks for a named organisation, ${owner.text}.`,
+            ? `A named outlet's ${prev.t} is speaking, so the report is passing on what that outlet said.`
+            : `A ${prev.t} speaks for a named organisation, ${owner.text}, which we count as a first-hand source since the organisation can be asked to confirm it.`,
           at: toks[owner.from].start,
         }
       }
       // "a spokesperson for the Ministry said" is caught by the name rule below; a bare role refers back.
-      return { cls: 'anon', match: matchFrom(r), why: `The speaker is given only by role ("${slice(s, toks, r, end)}").`, at: toks[r].start, backref: 'noun' }
+      return { cls: 'anon', match: matchFrom(r), why: `The speaker is only described by their role ("${slice(s, toks, r, end)}"), and no one has been named earlier in the report for that role to refer to.`, at: toks[r].start, backref: 'noun' }
     }
     if (GENERIC.has(lo)) {
       let r = end - 1
       while (r > 0 && toks[r - 1].word && toks[r - 1].lo !== 'the' && /^[\p{L}-]+$/u.test(toks[r - 1].t) && end - r < 4 && !SPEECH.has(toks[r - 1].lo)) r--
-      return { cls: 'anon', match: matchFrom(r), why: `The speaker is an unnamed group ("${prev.t}").`, at: toks[r].start }
+      return { cls: 'anon', match: matchFrom(r), why: `The speaker is an unnamed group ("${prev.t}"), so there's nobody specific we could go back to and check with.`, at: toks[r].start }
     }
     // "the RMT union said", "the Acme company said": a named organisation with a common noun.
     const owner = BACKREF_NOUNS.has(lo) ? nameEndingAt(toks, end - 1) : undefined
     if (owner && !anonNounBefore(toks, owner.from)) {
       const full = `${owner.text} ${prev.t}`
       const outlet = isOutlet(owner.text)
-      return { cls: outlet ? 'second' : 'first', match: matchFrom(owner.from), speaker: full, org: full, why: outlet ? `${full} is a news outlet; the report relays it.` : `A named organisation, ${full}, is given as the source ("${verb.t}").`, at: toks[owner.from].start }
+      return { cls: outlet ? 'second' : 'first', match: matchFrom(owner.from), speaker: full, org: full, why: outlet ? `${full} is a news outlet, so the report is passing on what it published rather than speaking first-hand.` : `The report names ${full} as the source ("${verb.t}"), which is an organisation we could contact.`, at: toks[owner.from].start }
     }
     if (BACKREF_NOUNS.has(lo) && toks[end - 2]?.lo === 'the') {
-      return { cls: 'anon', match: matchFrom(end - 2), why: `The speaker is "the ${prev.t}", not named in this sentence.`, at: toks[end - 2].start, backref: 'noun' }
+      return { cls: 'anon', match: matchFrom(end - 2), why: `The speaker is "the ${prev.t}", which isn't named in this sentence and doesn't match anyone named earlier in the report.`, at: toks[end - 2].start, backref: 'noun' }
     }
     return undefined
   }
@@ -338,7 +338,7 @@ function speakerBefore(s: string, toks: Tok[], v: number): PHit | undefined {
   const name = nameEndingAt(toks, end)
   if (!name) {
     if (isCap(prev) && GENERIC.has(bareLo(prev))) {
-      return { cls: 'anon', match: matchFrom(end - 1), why: `The speaker is an unnamed group ("${prev.t}").`, at: prev.start }
+      return { cls: 'anon', match: matchFrom(end - 1), why: `The speaker is an unnamed group ("${prev.t}"), so there's nobody specific we could go back to and check with.`, at: prev.start }
     }
     return undefined
   }
@@ -348,14 +348,14 @@ function speakerBefore(s: string, toks: Tok[], v: number): PHit | undefined {
     return {
       cls: 'anon',
       match: matchFrom(Math.max(0, from - 1)),
-      why: `The organisation is named (${name.text}) but the person speaking is not ("${anon.t}").`,
+      why: `The organisation is named (${name.text}), but the person speaking for it isn't ("${anon.t}"), so we can't check who said it.`,
       org: name.text,
       at: toks[Math.max(0, from - 1)].start,
     }
   }
   const outlet = isOutlet(name.text)
   if (outlet) {
-    return { cls: 'second', match: matchFrom(name.from), speaker: name.text, why: `${name.text} is a news outlet or account; "${verb.t}" relays what it published.`, at: toks[name.from].start }
+    return { cls: 'second', match: matchFrom(name.from), speaker: name.text, why: `${name.text} is a news outlet or account, so "${verb.t}" here means the report is passing on what that outlet published.`, at: toks[name.from].start }
   }
   const split = splitOrg(name.text)
   let org = split.org
@@ -369,7 +369,7 @@ function speakerBefore(s: string, toks: Tok[], v: number): PHit | undefined {
     match: matchFrom(name.from),
     speaker: split.speaker,
     org,
-    why: `A named speaker, ${split.speaker}, is given as the source ("${verb.t}").`,
+    why: `The report names ${split.speaker} as the person who said this ("${verb.t}"), which is a first-hand source we could contact.`,
     at: toks[name.from].start,
   }
 }
@@ -385,7 +385,7 @@ function speakerAfter(s: string, toks: Tok[], v: number): PHit | undefined {
   if (!span.length) return undefined
   const first = span[0]
   if (['he', 'she', 'they', 'we', 'i'].includes(first.lo)) {
-    return { cls: 'anon', match: slice(s, toks, v, v + 2), why: 'The speaker is given only as a pronoun.', at: toks[v].start, backref: 'pronoun' }
+    return { cls: 'anon', match: slice(s, toks, v, v + 2), why: "The speaker is only given as a pronoun, and there's no named speaker just before it for the pronoun to refer to.", at: toks[v].start, backref: 'pronoun' }
   }
   const name = nameStartingFrom(toks, v + 1, stop - v - 1)
   const anonIdx = span.findIndex((k) => ANON_NOUNS.has(k.lo) && k.lo !== 'one')
@@ -394,14 +394,14 @@ function speakerAfter(s: string, toks: Tok[], v: number): PHit | undefined {
     return {
       cls: 'anon',
       match: slice(s, toks, v, v + 2 + anonIdx),
-      why: name ? `The organisation is named (${name.text}) but the person speaking is not.` : 'The speaker is not named.',
+      why: name ? `The organisation is named (${name.text}), but the person speaking for it isn't, so we can't check who said it.` : "The speaker isn't named, so there's nobody specific we could check with.",
       org: name?.text,
       at: toks[v].start,
     }
   }
   if (name) {
     const m = slice(s, toks, v, name.to)
-    if (isOutlet(name.text)) return { cls: 'second', match: m, speaker: name.text, why: `${name.text} is a news outlet or account; the report relays it.`, at: toks[v].start }
+    if (isOutlet(name.text)) return { cls: 'second', match: m, speaker: name.text, why: `${name.text} is a news outlet or account, so the report is passing on what it published rather than speaking first-hand.`, at: toks[v].start }
     // "said Dana Reeve, a spokesperson for the Ministry of Health"
     let org: string | undefined
     const rest = nameStartingFrom(toks, name.to, stop - name.to)
@@ -414,7 +414,7 @@ function speakerAfter(s: string, toks: Tok[], v: number): PHit | undefined {
       match: rest && org ? slice(s, toks, v, rest.to) : m,
       speaker: split.speaker,
       org: forOrg ? name.text : (org ?? split.org),
-      why: forOrg ? `A spokesperson speaks for a named organisation, ${name.text}.` : `A named speaker, ${split.speaker}, is given as the source.`,
+      why: forOrg ? `A spokesperson speaks for a named organisation, ${name.text}, which we count as a first-hand source since the organisation can be asked to confirm it.` : `The report names ${split.speaker} as the person who said this, which is a first-hand source we could contact.`,
       at: toks[v].start,
     }
   }
@@ -423,7 +423,7 @@ function speakerAfter(s: string, toks: Tok[], v: number): PHit | undefined {
     return {
       cls: 'anon',
       match: slice(s, toks, v, v + (first.lo === 'the' ? 3 : 2)),
-      why: generic ? 'The speaker is an unnamed group.' : 'The speaker is not named in this sentence.',
+      why: generic ? "The speaker is an unnamed group, so there's nobody specific we could check with." : "The speaker isn't named in this sentence and doesn't match anyone named earlier.",
       at: toks[v].start,
       backref: generic ? undefined : 'noun',
     }
@@ -446,12 +446,12 @@ function accordingTo(s: string, toks: Tok[], i: number): PHit | undefined {
   const name = nameStartingFrom(toks, startTok, stop - startTok)
   const nameRel = name ? name.from - startTok : 99
   if (anonLead >= 0 && toks.indexOf(lead[anonLead]) - startTok < nameRel && !(lead[0]?.lo === 'a' && /^spokes/.test(lead[1]?.lo ?? ''))) {
-    return { cls: 'anon', match: m(toks.indexOf(lead[anonLead]) + 1), why: name ? `The organisation is named (${name.text}) but the person is not.` : 'The source is not named.', org: name?.text, at }
+    return { cls: 'anon', match: m(toks.indexOf(lead[anonLead]) + 1), why: name ? `The organisation is named (${name.text}), but the person isn't, so we can't check who said it.` : "The source after \"according to\" isn't named, so we can't check it.", org: name?.text, at }
   }
   // Documents seen by an outlet: the document itself is not identified.
   const seen = span.findIndex((k, n) => /^(seen|obtained|leaked)$/.test(k.lo) && /^(by|to)$/.test(span[n + 1]?.lo ?? ''))
   if (seen >= 0 && seen < nameRel) {
-    return { cls: 'anon', match: m(startTok + seen + 2), why: 'The document is not identified; it is described only as seen or obtained by someone.', at }
+    return { cls: 'anon', match: m(startTok + seen + 2), why: "The document isn't identified, since the report only says someone has seen or obtained it, so we can't go and read it ourselves.", at }
   }
   if (name) {
     const outlet = isOutlet(name.text)
@@ -463,34 +463,34 @@ function accordingTo(s: string, toks: Tok[], i: number): PHit | undefined {
       org: splitOrg(name.text).org,
       doc: docWord?.lo,
       why: outlet
-        ? `"According to" names a news outlet or account, ${name.text}; the report relays it.`
+        ? `"According to" names a news outlet or account, ${name.text}, so the report is passing on what it published.`
         : docWord
-          ? `"According to" names ${docWord.t} from ${name.text}, a named document.`
-          : `"According to" names the source, ${name.text}.`,
+          ? `"According to" names ${docWord.t} from ${name.text}, which is a named document we could get hold of and read.`
+          : `"According to" names the source, ${name.text}, which we could contact.`,
       at,
     }
   }
-  return { cls: 'anon', match: m(startTok + Math.min(3, span.length)), why: '"According to" is followed by a source that is not named.', at }
+  return { cls: 'anon', match: m(startTok + Math.min(3, span.length)), why: "The words after \"according to\" don't name a source, so we can't check where the claim comes from.", at }
 }
 
 /** Fixed phrases for unnamed sources. Simple alternations only, so long input cannot stall them. */
 const ANON_PATTERNS: [RegExp, string][] = [
-  [/\b(?:a|one|two|three|several|multiple|some|unnamed|anonymous|senior|well-placed|reliable|trusted|government|western|intelligence|security|military|diplomatic|industry|police|official)\s+(?:[a-z-]+\s+)?sources?\b/gi, 'An unnamed source.'],
-  [/\bsources?\s+(?:say|said|says|told|claim|claimed|suggest|suggested|indicate|indicated|close to|familiar|within|inside|with knowledge)\b/gi, 'An unnamed source.'],
-  [/\bciting\s+(?:unnamed\s+|anonymous\s+|senior\s+)?(?:sources|officials|people|insiders)\b/gi, 'The report cites people it does not name.'],
-  [/\b(?:a\s+|one\s+|another\s+)?(?:person|people|individuals?|officials?|someone)\s+(?:familiar|with knowledge|close to|briefed|aware)\b/gi, 'A person who is described but not named.'],
-  [/\bnot to be (?:named|identified)\b|\bcondition of anonymity\b|\banonymously\b|\bunnamed\b/gi, 'The text says the source is not named.'],
-  [/\b[Ii]nsiders\b|\binsider\b/g, 'An unnamed insider.'],
-  [/\bit\s+is\s+(?:understood|believed|thought|claimed|alleged|rumou?red|reported|suggested)\b|\bit\s+(?:has\s+been|was)\s+(?:claimed|reported|alleged|suggested|rumou?red)\b/gi, 'An impersonal phrase with no one standing behind it.'],
-  [/\breportedly\b|\ballegedly\b|\brumou?r(?:s|ed)?\b/gi, 'A hedge that passes on a claim without naming who made it.'],
-  [/\b(?:is|are|was|were)\s+(?:said|believed|thought|understood|rumou?red|reported)\s+to\b/gi, 'A passive phrase with no one standing behind it.'],
-  [/\bsome\s+(?:people\s+)?(?:say|said|claim|claimed|believe|argue)\b|\b(?:many|lots of|a lot of)\s+(?:people\s+)?(?:are saying|say|believe|claim)\b|\bpeople\s+are\s+saying\b|\beveryone\s+(?:is saying|knows)\b/gi, 'An appeal to unnamed people.'],
-  [/\bexperts?\s+(?:say|said|warn|warned|believe|claim|agree|fear)\b/gi, 'Experts who are not named.'],
-  [/\bunconfirmed\s+(?:reports?|claims?|accounts?)\b|\b(?:reports|claims|rumou?rs)\s+(?:suggest|say|claim|indicate|emerged|are circulating|circulating)\b|\bthere\s+(?:are|have been)\s+(?:reports|claims|rumou?rs)\b/gi, 'Reports that are not identified.'],
-  [/\b(?:we|i)\s+(?:have been|was|were|['’]ve been)\s+told\b|\bwe\s+understand\b|\bword\s+is\b|\ba\s+friend\s+of\s+a\s+friend\b|\bmy\s+(?:cousin|friend|uncle|aunt|brother|sister|neighbou?r|colleague)\b/gi, 'A source known only to the writer.'],
-  [/\bwhistle-?blowers?\b/gi, 'An unnamed whistleblower.'],
-  [/\b(?:leaked|internal)\s+(?:documents?|memos?|emails?|papers?|files?)\b|\bdocuments?\s+(?:seen|obtained)\s+by\b/gi, 'A document that is not identified.'],
-  [/\b(?:an?|one|two|three|several)\s+(?:(?:senior|former|unnamed|western|government|intelligence|security|defence|defense|military|police|health|local|administration|ministry)\s+)*(?:official|diplomat|aide|employee|staffer)s?\s+(?:who|said|says|told|claimed|close|familiar|at|in|with|from)\b/gi, 'An official who is not named.'],
+  [/\b(?:a|one|two|three|several|multiple|some|unnamed|anonymous|senior|well-placed|reliable|trusted|government|western|intelligence|security|military|diplomatic|industry|police|official)\s+(?:[a-z-]+\s+)?sources?\b/gi, "The report attributes this to a source it doesn't name, so we can't check it."],
+  [/\bsources?\s+(?:say|said|says|told|claim|claimed|suggest|suggested|indicate|indicated|close to|familiar|within|inside|with knowledge)\b/gi, "The report attributes this to a source it doesn't name, so we can't check it."],
+  [/\bciting\s+(?:unnamed\s+|anonymous\s+|senior\s+)?(?:sources|officials|people|insiders)\b/gi, "The report cites people it doesn't name, so we can't check them."],
+  [/\b(?:a\s+|one\s+|another\s+)?(?:person|people|individuals?|officials?|someone)\s+(?:familiar|with knowledge|close to|briefed|aware)\b/gi, "The report describes the person who told it this but doesn't name them, so we can't check it."],
+  [/\bnot to be (?:named|identified)\b|\bcondition of anonymity\b|\banonymously\b|\bunnamed\b/gi, "The text itself says the source isn't being named."],
+  [/\b[Ii]nsiders\b|\binsider\b/g, "The report attributes this to an insider it doesn't name, so we can't check it."],
+  [/\bit\s+is\s+(?:understood|believed|thought|claimed|alleged|rumou?red|reported|suggested)\b|\bit\s+(?:has\s+been|was)\s+(?:claimed|reported|alleged|suggested|rumou?red)\b/gi, "This is an impersonal phrase like \"it is understood\", which passes the claim on without saying who made it."],
+  [/\breportedly\b|\ballegedly\b|\brumou?r(?:s|ed)?\b/gi, "Words like \"reportedly\" or \"allegedly\" pass a claim on without saying who made it."],
+  [/\b(?:is|are|was|were)\s+(?:said|believed|thought|understood|rumou?red|reported)\s+to\b/gi, "This is a passive phrase like \"is said to\", which doesn't say who said it."],
+  [/\bsome\s+(?:people\s+)?(?:say|said|claim|claimed|believe|argue)\b|\b(?:many|lots of|a lot of)\s+(?:people\s+)?(?:are saying|say|believe|claim)\b|\bpeople\s+are\s+saying\b|\beveryone\s+(?:is saying|knows)\b/gi, "This appeals to what unnamed people are saying, which isn't a source we could check."],
+  [/\bexperts?\s+(?:say|said|warn|warned|believe|claim|agree|fear)\b/gi, "The report cites experts but doesn't name them, so we can't check what they said."],
+  [/\bunconfirmed\s+(?:reports?|claims?|accounts?)\b|\b(?:reports|claims|rumou?rs)\s+(?:suggest|say|claim|indicate|emerged|are circulating|circulating)\b|\bthere\s+(?:are|have been)\s+(?:reports|claims|rumou?rs)\b/gi, "The report refers to other reports without saying which ones, so we can't find them."],
+  [/\b(?:we|i)\s+(?:have been|was|were|['’]ve been)\s+told\b|\bwe\s+understand\b|\bword\s+is\b|\ba\s+friend\s+of\s+a\s+friend\b|\bmy\s+(?:cousin|friend|uncle|aunt|brother|sister|neighbou?r|colleague)\b/gi, "The source is someone only the writer knows, so nobody else can check it."],
+  [/\bwhistle-?blowers?\b/gi, "The report attributes this to a whistleblower it doesn't name, which can be honest but means we can't check it."],
+  [/\b(?:leaked|internal)\s+(?:documents?|memos?|emails?|papers?|files?)\b|\bdocuments?\s+(?:seen|obtained)\s+by\b/gi, "The report mentions a document without identifying it, so we can't go and read it."],
+  [/\b(?:an?|one|two|three|several)\s+(?:(?:senior|former|unnamed|western|government|intelligence|security|defence|defense|military|police|health|local|administration|ministry)\s+)*(?:official|diplomat|aide|employee|staffer)s?\s+(?:who|said|says|told|claimed|close|familiar|at|in|with|from)\b/gi, "The report attributes this to an official it doesn't name, so we can't check it."],
 ]
 
 const URL_RE = /\bhttps?:\/\/[^\s<>"”]+|\bwww\.[^\s<>"”]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|co\.uk|uk|example|info|io|ru|news|gov|edu)\/[^\s<>"”]*/gi
@@ -519,11 +519,11 @@ export function findHits(s: string): PHit[] {
       const off = k.lo === 'cited' ? 2 : 1
       const nextTok = toks[v + off]
       if (nextTok && /^@|^https?:|^www\./.test(nextTok.t)) {
-        hits.push({ cls: 'second', match: slice(s, toks, v, v + off + 1), speaker: nextTok.t, why: `"${k.t}" points to another account or address.`, at: k.start })
+        hits.push({ cls: 'second', match: slice(s, toks, v, v + off + 1), speaker: nextTok.t, why: `"${k.t}" points to another account or address, so the report is passing on someone else's material.`, at: k.start })
       } else {
         const name = nameStartingFrom(toks, v + off, 8)
         const anonFirst = toks.slice(v + off, name ? name.from : v + off + 3).some((t) => ANON_NOUNS.has(t.lo) || GENERIC.has(t.lo))
-        if (name && !anonFirst && (k.lo !== 'via' || isOutlet(name.text))) hits.push({ cls: 'second', match: slice(s, toks, v, name.to), speaker: name.text, why: `"${k.t}" relays another source, ${name.text}, rather than speaking for it.`, at: k.start })
+        if (name && !anonFirst && (k.lo !== 'via' || isOutlet(name.text))) hits.push({ cls: 'second', match: slice(s, toks, v, name.to), speaker: name.text, why: `"${k.t}" passes on what ${name.text} said, rather than the report speaking to a source itself.`, at: k.start })
       }
     }
     // "as reported by X", "first reported by X", "a report in X"
@@ -531,7 +531,7 @@ export function findHits(s: string): PHit[] {
       const name = nameStartingFrom(toks, v + 2, 6)
       if (name && (isOutlet(name.text) || (k.lo === 'reported' && toks[v + 1].lo === 'by'))) {
         const from = toks[v - 1]?.lo === 'as' || toks[v - 1]?.lo === 'first' ? v - 1 : v
-        hits.push({ cls: 'second', match: slice(s, toks, from, name.to), speaker: name.text, why: `The claim is relayed from ${name.text}.`, at: toks[from].start })
+        hits.push({ cls: 'second', match: slice(s, toks, from, name.to), speaker: name.text, why: `The claim is passed on from ${name.text} rather than coming from someone the report spoke to.`, at: toks[from].start })
       }
     }
     // "as the Pennine Dispatch reported" is caught by speakerBefore with an outlet name.
@@ -548,7 +548,7 @@ export function findHits(s: string): PHit[] {
             speaker: name.text,
             org: name.text,
             doc: DOC_NOUNS.has(nxt.lo) ? nxt.lo : undefined,
-            why: outlet ? `It points to material published by an outlet, ${name.text}.` : `It points to ${name.text}'s own ${nxt.t}, a named source.`,
+            why: outlet ? `It points to material published by an outlet, ${name.text}, so the report is passing it on.` : `It points to ${name.text}'s own ${nxt.t}, which is a named source we could ask or read.`,
             at: toks[name.from].start,
           })
         }
@@ -563,7 +563,7 @@ export function findHits(s: string): PHit[] {
         if (name && name.from <= j + 2) {
           const verb = toks[v + 1].lo
           if (/^(seen|obtained|leaked)$/.test(verb)) {
-            hits.push({ cls: 'anon', match: slice(s, toks, v, name.to), why: `The ${k.t} is not identified; it is only said to have been ${verb} by ${name.text}.`, at: k.start })
+            hits.push({ cls: 'anon', match: slice(s, toks, v, name.to), why: `The ${k.t} isn't identified, since the report only says it was ${verb} by ${name.text}, so we can't read it ourselves.`, at: k.start })
           } else {
             const outlet = isOutlet(name.text)
             hits.push({
@@ -572,7 +572,7 @@ export function findHits(s: string): PHit[] {
               speaker: name.text,
               org: name.text,
               doc: k.lo,
-              why: outlet ? `The ${k.t} comes from a news outlet, ${name.text}; the report relays it.` : `A named document: a ${k.t} from ${name.text}.`,
+              why: outlet ? `The ${k.t} comes from a news outlet, ${name.text}, so the report is passing it on.` : `The report cites a ${k.t} from ${name.text}, which is a named document we could get hold of and read.`,
               at: k.start,
             })
           }
@@ -582,16 +582,16 @@ export function findHits(s: string): PHit[] {
     // "Dana Reeve: "We will not close.""
     if (k.t === ':' && /^["“]/.test(toks[v + 1]?.t ?? '')) {
       const name = nameEndingAt(toks, v)
-      if (name && !isOutlet(name.text)) hits.push({ cls: 'first', match: slice(s, toks, name.from, v + 1), speaker: name.text, why: `A direct quotation introduced by a named speaker, ${name.text}.`, at: toks[name.from].start })
+      if (name && !isOutlet(name.text)) hits.push({ cls: 'first', match: slice(s, toks, name.from, v + 1), speaker: name.text, why: `The report quotes ${name.text} directly and names them, which is a first-hand source.`, at: toks[name.from].start })
     }
     // "RT @handle", "h/t @handle"
     if (k.t === 'RT' && toks[v + 1]?.t.startsWith('@')) {
-      hits.push({ cls: 'second', match: slice(s, toks, v, v + 2), speaker: toks[v + 1].t, why: 'Marked as a repost of another account.', at: k.start })
+      hits.push({ cls: 'second', match: slice(s, toks, v, v + 2), speaker: toks[v + 1].t, why: "The post is marked as a repost of another account, so it passes that account's words on.", at: k.start })
     }
   }
 
   for (const m of s.matchAll(URL_RE)) {
-    hits.push({ cls: 'second', match: m[0], speaker: m[0], why: 'The text gives an address for its material, so it relays another source.', at: m.index })
+    hits.push({ cls: 'second', match: m[0], speaker: m[0], why: "The text gives a web address for its material, so it's passing on another source rather than speaking first-hand.", at: m.index })
   }
 
   for (const [re, why] of ANON_PATTERNS) {
@@ -638,12 +638,12 @@ export function governing(s: string, hits: PHit[]): PHit | undefined {
 export function claimStatus(s: string): { claim: boolean; why: string } {
   const t = s.trim()
   const words = wordCount(t)
-  if (/\?\s*["”’')\]]*$/.test(t)) return { claim: false, why: 'A question, not a statement.' }
-  if (words < 5) return { claim: false, why: `Fewer than 5 words (${words}).` }
-  if (/^by\s+\p{Lu}/iu.test(t) && words <= 8) return { claim: false, why: 'A byline.' }
-  if (/^(published|updated|posted|filed|photo|image|caption|share|read more|related|follow|subscribe|advertisement)\b/i.test(t) && words <= 10) return { claim: false, why: 'Page furniture, not a statement.' }
-  if (/^(https?:\/\/|www\.)\S+$/i.test(t)) return { claim: false, why: 'An address on its own.' }
-  return { claim: true, why: `A statement of ${words} words.` }
+  if (/\?\s*["”’')\]]*$/.test(t)) return { claim: false, why: "It's a question rather than a statement, so we don't count it as a claim." }
+  if (words < 5) return { claim: false, why: `It has ${words} word${words === 1 ? '' : 's'}, and we only count sentences of 5 or more words as claims.` }
+  if (/^by\s+\p{Lu}/iu.test(t) && words <= 8) return { claim: false, why: "It's a byline, which names the writer but isn't a claim." }
+  if (/^(published|updated|posted|filed|photo|image|caption|share|read more|related|follow|subscribe|advertisement)\b/i.test(t) && words <= 10) return { claim: false, why: "It's page furniture, such as a share button or caption label, rather than a statement." }
+  if (/^(https?:\/\/|www\.)\S+$/i.test(t)) return { claim: false, why: "It's a web address on its own, which isn't a claim." }
+  return { claim: true, why: `It's a statement of ${words} words, so we count it as a claim.` }
 }
 
 /** Track quotation marks across sentences: is the sentence opened inside a quote that started earlier? */
@@ -695,7 +695,7 @@ export function readSentences(sentences: Sentence[]): Reading[] {
             match: gov.match,
             speaker: prior.hit!.speaker,
             org: prior.hit!.org,
-            why: `"${gov.match}" refers back to ${prior.hit!.speaker}, named in sentence ${prior.sentence.index + 1}.`,
+            why: `"${gov.match}" refers back to ${prior.hit!.speaker}, who is named in sentence ${prior.sentence.index + 1}, so we carry that source forward.`,
           },
         }
       }
@@ -714,7 +714,7 @@ export function readSentences(sentences: Sentence[]): Reading[] {
           match: sn.text.slice(0, Math.min(sn.text.length, 40)),
           speaker: prev.hit.speaker,
           org: prev.hit.org,
-          why: `Continues a quotation from ${prev.hit.speaker} in the previous sentence.`,
+          why: `This sentence continues a quotation from ${prev.hit.speaker} in the previous sentence, so we carry that source forward.`,
         },
       }
     }

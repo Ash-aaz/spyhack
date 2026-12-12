@@ -50,6 +50,6 @@ for (const m of misses) console.log(`  ${m.id}  ${m.label}  got "${m.standing}"$
 
 writeFileSync(
   join(root, 'src', 'evaluation.json'),
-  JSON.stringify({ date: new Date().toISOString(), corpusSize: corpus.length, counts, byStanding, misses: misses.map(({ id, label, standing }) => ({ id, label, standing })) }, null, 2) + '\n',
+  JSON.stringify({ date: new Date().toISOString(), corpusSize: corpus.length, counts, byStanding, misses: misses.map(({ id, label, standing, technique }) => ({ id, label, standing, technique })) }, null, 2) + '\n',
 )
 console.log('\nWrote src/evaluation.json')

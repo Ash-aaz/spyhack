@@ -25,7 +25,7 @@ export function StandingBox({ check, story, before, onRef }: { check: Check; sto
         <p className="typed">[no report selected]</p>
       ) : (
         <>
-          {a.excluded && <p className="pencil">Excluded from the check. Read here for reference only.</p>}
+          {a.excluded && <p className="pencil">This report is excluded from the check, so it's left out of the counts across reports, but we still show its own reading here for reference.</p>}
           <p className="heading">
             {standingChanged && <span className="struck mr-2 font-normal">{b.standing}</span>}
             {s.standing}
@@ -52,9 +52,9 @@ export function StandingBox({ check, story, before, onRef }: { check: Check; sto
         <div className="label">Across all {all.reports} included report{all.reports === 1 ? '' : 's'}</div>
         <p className="typed">
           {allBefore && allBefore.reports !== all.reports && <span className="struck mr-1">{allBefore.reports}</span>}
-          {all.reports} reports, {allBefore && allBefore.tracedOrigins !== all.tracedOrigins && <span className="struck mr-1">{allBefore.tracedOrigins}</span>}
-          {all.tracedOrigins} traced origins, {allBefore && allBefore.unresolvedLinks !== all.unresolvedLinks && <span className="struck mr-1">{allBefore.unresolvedLinks}</span>}
-          {all.unresolvedLinks} unresolved links. See the Trace tab.
+          {all.reports} report{all.reports === 1 ? '' : 's'}, {allBefore && allBefore.tracedOrigins !== all.tracedOrigins && <span className="struck mr-1">{allBefore.tracedOrigins}</span>}
+          {all.tracedOrigins} traced origin{all.tracedOrigins === 1 ? '' : 's'} and {allBefore && allBefore.unresolvedLinks !== all.unresolvedLinks && <span className="struck mr-1">{allBefore.unresolvedLinks}</span>}
+          {all.unresolvedLinks} unresolved link{all.unresolvedLinks === 1 ? '' : 's'}, and the Trace tab shows how they connect.
         </p>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-ink pt-2">
