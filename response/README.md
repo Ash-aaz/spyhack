@@ -18,7 +18,13 @@ npm run build
 npm run preview
 ```
 
-Use the loopback address printed by Vite. The standalone page omits links to other desks. A local production build serves its own scripts, styles and fonts. It needs no external service or key. A first installation requires the packages or a populated npm cache. Reloading a hosted page still requires access to its static files.
+Use the loopback address printed by Vite. The standalone page omits links to other desks. A local production build serves its own scripts, styles and fonts. The exercise needs no external service or key. A first installation requires the packages or a populated npm cache. Reloading a hosted page still requires access to its static files.
+
+### Optional video
+
+Filing a fictional report containing ROSHAN in the built-in example opens the photo. Named cases do not trigger it. When the browser is online, the same window loads Rick Astley’s official YouTube player. YouTube receives the site origin and normal browser request data. The player uses a fixed video address and receives no report fields. On a local preview, use `localhost` since YouTube may refuse a numeric loopback address.
+
+If autoplay is blocked, press Play. **Hide video** removes the player and **Close both** returns to the filed report. **Watch on YouTube** opens the official video in a new tab. When the browser reports it is offline, only the photo opens.
 
 ## Rehearse the decision
 
@@ -68,7 +74,7 @@ npm run --silent evaluate < /path/to/fictional-reports.json
 npm run test:browser
 ```
 
-The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files on loopback, exercises the desk offline, simulates an unavailable clipboard and intercepts model requests with test responses. It checks both 1280×720 and 1440×900.
+The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files on loopback, exercises the desk offline, simulates an unavailable clipboard and intercepts YouTube and model requests with test responses. It checks both 1280×720 and 1440×900.
 
 The evaluator accepts a JSON array of at most 200 records (4 MiB). Use unique integer IDs from 1 to 999 and blank strings for missing optional fields. The fields `channel` and `impact` use the choices in [records.ts](src/records.ts). The result gives rejected rows and ranked groups with their member IDs, decisive report and reason. The evaluator does not load the exercise or its answer key.
 
@@ -80,13 +86,14 @@ The evaluator accepts a JSON array of at most 200 records (4 MiB). Use unique in
 
 Select a file and open **AI review** to see the scope before clicking **Ask Gemini**. Only this button sends data to `/api/model/` for Google Gemini. The request contains IDs and full report text for up to 80 reports, selected file first, and the IDs of the reports under review. Details entered in free text are shared. Only use fictional examples.
 
-Expand each quotation to inspect the original report. The server and client check citations. An exact quote can still support a mistaken conclusion. Review both sides before merging. A proposed urgency or draft requires a separate decision. Approval is always local. Rejections are remembered for that report grouping until another review or reset.
+Expand each quotation to inspect the original report. The server and client check citations. An exact quote can still support a mistaken conclusion. Review both sides before merging. A proposed urgency or draft requires a separate decision. Approval is always local. Rejections are remembered for that report grouping until another review, case change or reset.
 
 The standalone preview has no model endpoint. Cancelling, a missing service or a 25-second client timeout leaves local rules available. **Threats and defences** explains the limits of the checks.
 
 ## Operating boundaries
 
 - Use fictional information only. The exercise is held in memory. Named cases store reports and analyst actions in this browser under `echo.response.v1.*`. Anyone using that browser profile can read them. Close a case to remove it. Exports and duplicates copy the reports only. Inspect copies and printouts before sharing.
+- The production content policy permits same-origin connections and the fixed YouTube frame described above. It prohibits inline scripts, form submissions and embedded objects.
 - Unknown addresses remain inspectable text. Indicator exports omit paths and query strings and break up addresses. The editable draft is human-authored once changed. The visible checks for addresses and invalid references do not guarantee an edit is correct or safe to distribute.
 - Reports are limited to 4,000 UTF-16 code units and the register to 200 reports. Pairwise comparisons can grow quadratically. On one arm64 Mac running Node 22.14, grouping, ranking and computing the first file’s alternatives took a median 0.56 ms for 40 exercise records and 6.96 ms for 200 (five copies with fresh IDs). The 95th percentiles were 1.27 ms and 7.25 ms. These are 31 local runs after three warm-ups. The measurements exclude the UI, startup and I/O.
 - There are no per-report service charges. An operational trial would need authorised intake, access restrictions, retention controls and representative multilingual data. Measure missed escalations and analyst decision time against the existing process before considering wider use.
