@@ -26,6 +26,9 @@ export function NewCase({ check, onOpen, onFiled, onCancel, adding }: { check: C
   const [error, setError] = useState('')
   const [reading, setReading] = useState(false)
   const examples = sample.reports.map(report => ({ ...report, example: true }))
+  const useExample = () => onOpen({
+    name: sample.title, entries: fileReports([], examples, 'fictional example').entries,
+  })
   const download = JSON.stringify({ name: sample.title, records: examples }, null, 2)
   const file: Check['file'] = adding ? check.file : (reports, label) => {
     const result = fileReports([], reports, label)
@@ -65,7 +68,10 @@ export function NewCase({ check, onOpen, onFiled, onCancel, adding }: { check: C
 
   return (
     <section className="step add-step" aria-labelledby="add-title">
-      <h2 id="add-title" className="step-title">{adding ? 'Add another report to this case.' : 'Add a report to see who each sentence relies on.'}</h2>
+      <div>
+        <h2 id="add-title" className="step-title">{adding ? 'Add another report' : 'Check the sources in a story'}</h2>
+        <p className="check-intro">{adding ? 'Compare its sources with the other reports in this case.' : 'Add a story or try the example to see what to verify before sharing it.'}</p>
+      </div>
       <div className="add-card">
         {HAS_MEDIA && (
           <div role="radiogroup" aria-label="How to add the report" className="segmented">
@@ -86,6 +92,7 @@ export function NewCase({ check, onOpen, onFiled, onCancel, adding }: { check: C
             {error && <p role="alert" className="note">{error}</p>}
             <div className="add-actions">
               <button type="submit" className="btn btn-primary" disabled={reading || !text.trim()}>Read it</button>
+              {!adding && !text.trim() && <button type="button" className="link" disabled={reading} onClick={useExample}>Try the example</button>}
               {onCancel && <button type="button" className="link" onClick={onCancel}>Cancel</button>}
             </div>
           </form>
@@ -104,9 +111,7 @@ export function NewCase({ check, onOpen, onFiled, onCancel, adding }: { check: C
                 {EXAMPLES.map(ex => <option key={ex.key} value={ex.key}>{ex.title}</option>)}
               </select>
             </label>
-            <button type="button" className="btn" disabled={reading} onClick={() => onOpen({
-              name: sample.title, entries: fileReports([], examples, 'fictional example').entries,
-            })}>Use example</button>
+            <button type="button" className="btn" disabled={reading} onClick={useExample}>Use example</button>
             <a className="link" download="check-example.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(download)}>Download example JSON</a>
           </div>
           <label className="file-pick">

@@ -1,0 +1,51 @@
+/* A pinned reading area keeps the current task in view on a laptop. */
+.desk-help { display: none; }
+@media screen and (min-width: 1024px) {
+  :root { --help-width: clamp(320px, 26vw, 380px); }
+  :is(.cover, .app-shell, .shell):has(.desk-help[open]) { padding-right: var(--help-width); }
+  .desk-help { display: block; flex-shrink: 0; margin-left: auto; }
+  .desk-help > summary, .desk-help button, .desk-help a {
+    color: inherit;
+    font: 500 17px/1.4 "IBM Plex Sans", sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+  }
+  .desk-help > summary { list-style: none; }
+  .desk-help > summary::-webkit-details-marker { display: none; }
+  .desk-help > summary:hover, .desk-help button:hover, .desk-help a:hover,
+  .desk-help[open] > summary { text-decoration-thickness: 2px; }
+  .desk-help > aside {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 8;
+    width: var(--help-width);
+    overflow-y: auto;
+    padding: 28px;
+    border-left: 1px solid var(--color-desk);
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    font: 400 17px/1.45 "IBM Plex Sans", sans-serif;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .desk-help .help-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--color-desk);
+    padding-bottom: 16px;
+  }
+  .desk-help h2 { font: 600 22px/1.2 "IBM Plex Sans", sans-serif; letter-spacing: -.02em; margin: 0; }
+  .desk-help ol { list-style: none; padding: 0; margin: 0; }
+  .desk-help li, .desk-help p { margin: 20px 0; }
+  .desk-help li > strong:first-child { display: block; margin-bottom: 4px; font-size: 18px; }
+  .desk-help strong { font-weight: 600; }
+  .desk-help .help-note { padding-top: 16px; border-top: 1px solid var(--color-folder); font-size: 16px; }
+  .desk-help .help-link { margin-bottom: 12px; }
+}

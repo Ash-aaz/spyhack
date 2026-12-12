@@ -39,7 +39,9 @@
   line-height: 1.02;
   letter-spacing: -.04em;
 }
-.cover-intro p { max-width: 47ch; font-size: 18px; margin: 16px 0 22px; text-wrap: pretty; }
+.cover-intro p { max-width: 51ch; font-size: 18px; margin: 16px 0 22px; text-wrap: pretty; }
+.cover-call { display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: center; }
+.cover-call span { font-size: 16px; max-width: 24ch; }
 .cover-start {
   display: inline-block;
   background: var(--color-ink);
@@ -66,6 +68,7 @@
   border-top: var(--rule);
 }
 .cover-desk { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.cover-row .desk-arrow { margin-left: 9px; font-weight: 400; font-size: 18px; }
 .cover-row a { display: flex; width: fit-content; min-height: 44px; align-items: center; }
 .cover-tutorial, .cover a:hover, .cover button:hover, .cover summary:hover {
   text-decoration: underline;
@@ -98,4 +101,14 @@
   .cover-intro { padding: 28px 0; }
   .cover-footer { display: block; }
   .cover h1 { font-size: clamp(32px, 9vw, 42px); }
+}
+
+@media screen and (min-width: 1024px) {
+  .cover:has(.desk-help[open]) .cover-trace { flex-basis: 29%; }
+  .cover:has(.desk-help[open]) .cover-intro { gap: 20px; }
+  .cover:has(.desk-help[open]) h1 { font-size: clamp(38px, 3.7vw, 52px); }
+  .cover:has(.desk-help[open]) .cover-call span { max-width: 21ch; }
+}
+@media screen and (min-width: 1024px) and (max-width: 1170px) {
+  .cover:has(.desk-help[open]) .cover-trace { display: none; }
 }

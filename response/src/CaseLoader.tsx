@@ -122,11 +122,11 @@ export function CaseLoader({ book, done, resume, started }: Props) {
   }}>
     <div>
       <h1>Add staff reports</h1>
-      <p>Paste each fictional report in a separate paragraph or choose a file.</p>
+      <p>Find out who needs help first and draft a warning for staff.</p>
     </div>
     <div className="entry">
       <textarea ref={editor} rows={5} value={raw} disabled={!!reading} aria-invalid={!!error}
-        placeholder="Paste reports here…" aria-label="Paste reports or JSON" aria-describedby={error ? 'case-error' : undefined}
+        placeholder="Paste one fictional report per paragraph…" aria-label="Paste reports or JSON" aria-describedby={error ? 'case-error' : undefined}
         onPaste={event => {
           if (event.clipboardData.getData('text').length > caseByteLimit) {
             event.preventDefault()
@@ -176,7 +176,7 @@ export function CaseLoader({ book, done, resume, started }: Props) {
       <button type="submit" className="btn primary" disabled={!!reading}>
         {raw.trim() || reading ? 'Review reports' : started ? 'Continue review' : 'Try the example'}
       </button>
-      <span className="label">Leave out personal details. Cases are saved in this browser.</span>
+      <span className="label">{!raw.trim() && !started ? 'Explore 40 fictional reports. No file needed.' : 'Leave out personal details. Cases stay in this browser.'}</span>
     </div>
   </form>
 }

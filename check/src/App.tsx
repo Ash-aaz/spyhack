@@ -1,3 +1,4 @@
+import { closeInstructions, guideKey } from '../../tutorial/instructions'
 import { useMemo, useRef, useState } from 'react'
 import { CheckDemo } from './CheckDemo'
 import { changeTutorial, inTutorial } from '../../tutorial/navigation'
@@ -98,6 +99,22 @@ export default function App() {
       <header className="no-print check-header">
         <DeskSwitcher />
         <span className="check-name">ECHO Check{hasReport && check.active ? <span className="case-name">, {check.active.name}</span> : null}</span>
+        <details className="desk-help" onKeyDown={guideKey}>
+          <summary>Instructions</summary>
+          <aside aria-label="Check instructions">
+            <div className="help-heading">
+              <h2>Check guide</h2>
+              <button type="button" onClick={closeInstructions} aria-label="Close instructions">Close</button>
+            </div>
+            <ol>
+              <li><strong>1. Add a story</strong>Paste an article or post and choose <strong>Read it</strong>. Use Link for a web page or File for a PDF, image or clip. You can also try the example.</li>
+              <li><strong>2. Check the sources</strong>Select a marked sentence to see who it relies on. Check the quoted words and correct the label if needed. Open Trace across reports in More to compare stories.</li>
+              <li><strong>3. Decide whether to share</strong>Review the suggested action and the next checks. Record your confidence and open the sheet for a printable summary.</li>
+            </ol>
+            <p className="help-note">A named source can still be wrong. Check the original before repeating a claim.</p>
+            <button type="button" className="help-link" onClick={() => tutorial(true)}>Start tutorial</button>
+          </aside>
+        </details>
         <details ref={more} className="more-menu">
           <summary>More</summary>
           <div className="more-panel">
@@ -125,7 +142,7 @@ export default function App() {
         </main>
       ) : (
         <main key={check.active?.id} className="page">
-          {(hasReport || creating) && <Stepper step={creating ? 'add' : step} hasReport={hasReport && !creating} hasDecision={!!decision} onStep={(s) => { setCreating(false); go('steps', s) }} />}
+          <Stepper step={creating ? 'add' : step} hasReport={hasReport && !creating} hasDecision={!!decision} onStep={(s) => { setCreating(false); go('steps', s) }} />
           {creating || step === 'add' ? (
             <NewCase
               check={check}

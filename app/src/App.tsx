@@ -1,3 +1,5 @@
+import { closeInstructions, guideKey } from '../../tutorial/instructions'
+import './summary.css'
 import { useRef, useState } from 'react'
 import { Brief } from './components/Brief'
 import { Banner, DeskNav } from './components/common'
@@ -103,11 +105,27 @@ export default function App() {
     const copies = lead.origins.filter(o => o.counted).reduce((n, o) => n + o.copies.length, 0)
     const STEPS = [['add', 'Add'], ['read', 'Read'], ['decide', 'Decide']] as const
     return (
-      <div className="app-shell flex min-h-screen flex-col bg-desk">
-        <div className="flex flex-wrap items-center justify-between">
+      <div className="app-shell registry-summary flex min-h-screen flex-col bg-desk">
+        <header className="summary-header flex flex-wrap items-center justify-between">
           <Banner custom={echo.custom} />
           <DeskNav />
-        </div>
+          <details className="desk-help" onKeyDown={guideKey}>
+            <summary>Instructions</summary>
+            <aside aria-label="Registry instructions">
+              <div className="help-heading">
+                <h2>Registry guide</h2>
+                <button type="button" onClick={closeInstructions} aria-label="Close instructions">Close</button>
+              </div>
+              <ol>
+                <li><strong>1. Add a case</strong>Start with the loaded example or select <strong>Add</strong>, then <strong>New case</strong>. Paste one report per paragraph or import a file.</li>
+                <li><strong>2. Trace the claim</strong>Choose Show the evidence. In <strong>Trace</strong>, open a stack to inspect the copies. Follow a dashed line to see a possible link and check it yourself.</li>
+                <li><strong>3. Decide what to say</strong>Choose <strong>Summary</strong> to come back. Under <strong>Decide</strong>, open the brief and check the cited records before approving it.</li>
+              </ol>
+              <p className="help-note">A traced source is the earliest record Registry could find in your case. More copies tell you how far a claim travelled.</p>
+              <button type="button" className="help-link" onClick={() => echo.startDemo()}>Start tutorial</button>
+            </aside>
+          </details>
+        </header>
         {dialogs}
         <main className="mx-auto w-full max-w-[960px] flex-1 p-6">
           <div className="border border-ink bg-sheet px-10 py-8" style={{ fontSize: 18, lineHeight: '28px' }}>
@@ -124,10 +142,9 @@ export default function App() {
 
             {step === 'add' && (
               <section className="mt-8">
-                <h1 className="font-form text-question font-semibold">Start with a set of reports about one claim.</h1>
+                <h1 className="font-form text-question font-semibold">Trace a claim across reports</h1>
                 <p className="mt-3 max-w-[70ch]">
-                  {echo.custom ? `The case "${echo.active.name}" is loaded.` : 'The Northbridge example is loaded, which has 24 made-up records about a staff portal.'} You can
-                  also load your own records by pasting them or by choosing a file.
+                  {echo.custom ? `You’re working on “${echo.active.name}”.` : 'The Northbridge example contains 24 fictional records.'} Choose New case to paste reports or upload a file. Registry will trace the sources and draft a brief.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-6">
                   <button type="button" className="btn btn-primary" onClick={() => setCaseOpen(true)}>New case</button>
@@ -139,7 +156,7 @@ export default function App() {
 
             {step === 'read' && (
               <section className="mt-8">
-                <p className="label">{echo.custom ? echo.caseFile.question : 'Has the Northbridge staff portal been compromised?'}</p>
+                <p className="summary-question">{echo.custom ? echo.caseFile.question : 'Has the Northbridge staff portal been compromised?'}</p>
                 <h1 className="mt-1 font-form font-semibold" style={{ fontSize: 40, lineHeight: '46px' }}>
                   {count(lead.mentions.length, 'report')}, {count(lead.tracedOrigins, 'source')}.
                 </h1>
@@ -157,9 +174,10 @@ export default function App() {
                     {f.short}: {count(f.mentions.length, 'report')}, {count(f.tracedOrigins, 'source')}.
                   </p>
                 ))}
+                <p className="summary-hint">Inspect the sources, then choose Decide to review the brief.</p>
                 <div className="mt-6 flex flex-wrap items-center gap-6">
                   <button type="button" className="btn btn-primary" onClick={() => { setTab('trace'); setDetail(true) }}>Show the evidence</button>
-                  <button type="button" className="link" onClick={() => setStep('decide')}>What we'd do about it</button>
+                  <button type="button" className="link" onClick={() => setStep('decide')}>Review suggested action</button>
                 </div>
               </section>
             )}
