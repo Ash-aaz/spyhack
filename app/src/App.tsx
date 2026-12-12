@@ -1,17 +1,97 @@
+import { useState } from 'react'
+import { Brief } from './components/Brief'
+import { Banner } from './components/common'
+import { AnalystLog, Findings } from './components/Findings'
+import { Inbox } from './components/Inbox'
+import { ItemSheet } from './components/ItemSheet'
+import { Trace } from './components/Trace'
 import { useEcho } from './state/useEcho'
 
-// Placeholder shell. The screens land in the next commit.
+type Tab = 'trace' | 'item' | 'brief'
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'trace', label: 'Trace' },
+  { id: 'item', label: 'Item' },
+  { id: 'brief', label: 'Brief' },
+]
+
 export default function App() {
   const echo = useEcho()
+  const [tab, setTab] = useState<Tab>('trace')
+  const [selected, setSelected] = useState<string | undefined>()
+  const [claimId, setClaimId] = useState(echo.caseFile.claims[0].id)
+  const [confirmReset, setConfirmReset] = useState(false)
+
+  const open = (id: string) => {
+    setSelected(id)
+    setTab('item')
+  }
+  const reset = () => {
+    echo.reset()
+    setSelected(undefined)
+    setTab('trace')
+    setClaimId(echo.caseFile.claims[0].id)
+    setConfirmReset(false)
+  }
+
   return (
-    <div className="bg-sheet p-4 typed">
-      <p className="stamp">FICTIONAL EXERCISE</p>
-      <p>{echo.caseFile.question}</p>
-      {echo.current.assessment.findings.map((f) => (
-        <p key={f.claimId}>
-          {f.short}: {f.mentions.length} mentions, {f.tracedOrigins} traced origins, {f.unresolvedLinks} unresolved links
-        </p>
-      ))}
+    <div className="app-shell flex h-screen flex-col bg-desk">
+      <Banner />
+      <header className="no-print flex items-center gap-4 border-y border-ink bg-sheet px-4 py-2">
+        <span className="stamp border border-ink px-2 text-heading">ECHO</span>
+        <h1 className="flex-1 font-form text-question font-semibold">{echo.caseFile.question}</h1>
+        {confirmReset ? (
+          <span className="flex items-center gap-2">
+            <span className="label">Clear the log and return to the opening case?</span>
+            <button type="button" className="btn btn-small btn-primary" onClick={reset}>
+              Reset case
+            </button>
+            <button type="button" className="btn btn-small" onClick={() => setConfirmReset(false)}>
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <button type="button" className="btn btn-small" onClick={() => setConfirmReset(true)}>
+            Reset case
+          </button>
+        )}
+        <span className="text-right">
+          <span className="label block">Incident urgency</span>
+          <span className="stamp text-heading">{echo.caseFile.urgency}</span>
+        </span>
+      </header>
+
+      <main className="app-main grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_360px] gap-2 p-2">
+        <Inbox echo={echo} selected={selected} onSelect={open} />
+
+        <section className="flex min-h-0 flex-col">
+          <div role="tablist" className="no-print flex">
+            {TABS.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div role="tabpanel" className={`print-flow min-h-0 flex-1 border border-ink ${tab === 'trace' ? 'bg-folder' : 'overflow-y-auto bg-sheet'}`}>
+            {tab === 'trace' && <Trace echo={echo} claimId={claimId} onClaim={setClaimId} selected={selected} onSelect={setSelected} onOpen={open} />}
+            {tab === 'item' && <ItemSheet echo={echo} itemId={selected} onSelect={open} />}
+            {tab === 'brief' && <Brief echo={echo} onSelect={open} />}
+          </div>
+        </section>
+
+        <aside className="no-print flex min-h-0 flex-col gap-2 overflow-y-auto">
+          <Findings
+            echo={echo}
+            activeClaim={claimId}
+            onSelect={open}
+            onTrace={(id) => {
+              setClaimId(id)
+              setTab('trace')
+            }}
+          />
+          <AnalystLog echo={echo} onSelect={open} />
+        </aside>
+      </main>
+      <Banner />
     </div>
   )
 }

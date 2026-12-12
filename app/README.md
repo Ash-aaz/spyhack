@@ -1,32 +1,17 @@
-# React + TypeScript + Vite
+# ECHO registry
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+FICTIONAL EXERCISE. An analyst traces a claim to its origins, challenges the evidence and issues a revised brief.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm test        # engine tests against a separate answer key
+npm run dev     # http://localhost:5173
+npm run build   # static site in dist/, no server or network needed
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `src/case/` the Northbridge case (local JSON), presets and the test-only answer key
+- `src/engine/` reference extraction, wording comparison, assessment, template brief. Pure functions, no network, no model.
+- `src/state/` the analyst log. Everything on screen is derived from the case plus the log, so every action can be undone.
+- `src/components/` inbox, trace, item, brief, findings, analyst log
+
+Design rules: `../docs/design_guide.md`.

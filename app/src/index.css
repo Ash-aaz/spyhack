@@ -38,30 +38,32 @@
   --animate-*: initial;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-body {
-  margin: 0;
-  background: var(--color-desk);
-  color: var(--color-ink);
-  font-family: var(--font-form);
-  font-size: 16px;
-  line-height: 22px;
-}
+  body {
+    margin: 0;
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-form);
+    font-size: 16px;
+    line-height: 22px;
+  }
 
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
