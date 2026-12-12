@@ -65,7 +65,7 @@ export function NewCase({ check, onOpen, onFiled, onCancel, adding }: { check: C
 
   return (
     <section className="step add-step" aria-labelledby="add-title">
-      <h2 id="add-title" className="step-title">{adding ? 'Add another report to this case.' : 'Paste a report and we\'ll show who each sentence relies on.'}</h2>
+      <h2 id="add-title" className="step-title">{adding ? 'Add another report to this case.' : 'Add a report to see who each sentence relies on.'}</h2>
       <div className="add-card">
         {HAS_MEDIA && (
           <div role="radiogroup" aria-label="How to add the report" className="segmented">

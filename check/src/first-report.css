@@ -105,3 +105,12 @@
   .page { width: calc(100% - 16px); padding: 20px; margin-top: 12px; }
   .read-grid, .check-source > div { grid-template-columns: minmax(0,1fr); }
 }
+.more-panel .menu-item.guide-entry { font: 400 16px/26px var(--font-form); text-decoration: none; padding: 8px 16px; }
+.decide-step h2 + p { margin-top: 8px; }
+/* Views under More sit inside the page, so their own boxes lose the border: never a box inside a box. */
+.page .box { border: 0; background: none; padding: 0 !important; }
+.page .box + .box, .page section.box { margin-top: 8px; }
+.page .cable { border: 0; padding: 0; margin: 16px 0 0; max-width: 72ch; }
+.page > .flex.p-3 { padding: 0; gap: 28px; }
+.stepper + .add-step { margin: 0; }
+@media print { .page { width: auto; margin: 0; padding: 0; border: 0; background: none; } .banner { color: var(--color-ink); padding: 0 0 8px; } }
