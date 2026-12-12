@@ -1,6 +1,6 @@
 import { group, levelOf, mergeReports, placement, rank, splitReports, type CaseFile } from './files'
 import { capacity, dtg, invalidText, makeReport, serial, type Report, type Submission } from './records'
-import { assess, priorities, type Priority } from './rules'
+import { priorities, type Priority } from './rules'
 import { checkWording, template } from './warning'
 
 interface Snapshot {
@@ -147,8 +147,4 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
       return save(`Approved the warning for ${selected} locally. Nothing sent.`, replace({ ...file, approved: when }), selected)
     }
   }
-}
-
-export function decisive(file: CaseFile) {
-  return assess(file.reports).report
 }

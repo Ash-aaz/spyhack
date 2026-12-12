@@ -27,8 +27,7 @@ async function run() {
   })
   try {
     const { capacity, makeReport } = await server.ssrLoadModule('/src/records.ts')
-    const { group, rank } = await server.ssrLoadModule('/src/files.ts')
-    const { assess } = await server.ssrLoadModule('/src/rules.ts')
+    const { group, orderFiles } = await server.ssrLoadModule('/src/files.ts')
     if (!Array.isArray(input) || input.length > capacity) throw new Error(`Supply up to ${capacity} records.`)
     const reports = [], rejected = [], ids = new Set()
     for (const [index, row] of input.entries()) {
@@ -47,10 +46,9 @@ async function run() {
       }
     }
     const idOf = r => Number(r.id.slice(2))
-    const groups = rank(group(reports)).map(file => {
-      const { report, level, text } = assess(file.reports)
-      return { ids: file.reports.map(idOf), level, decisive: idOf(report), reason: text }
-    })
+    const groups = orderFiles(group(reports)).urgency.map(({ file, level, reason }) => ({
+      ids: file.reports.map(idOf), level, decisive: idOf(reason.report), reason: reason.text,
+    }))
     console.log(JSON.stringify({ accepted: reports.length, rejected, groups }, null, 2))
   } finally {
     await server.close()

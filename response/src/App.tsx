@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
-import { apply, decisive, start, total, type Action, type Decision } from './desk'
+import { apply, start, total, type Action, type Decision } from './desk'
 import { Evidence, ReportSheet } from './Evidence'
 import { exercise } from './exercise'
-import { alternatives } from './files'
+import { alternatives, orderFiles } from './files'
 import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
 import { Findings, Queue } from './panels'
 import { capacity } from './records'
@@ -70,8 +70,10 @@ export default function App() {
   const [modal, setModal] = useState<Modal>()
   const [notice, setNotice] = useState('')
   const panel = useRef<HTMLDivElement>(null)
-  const file = desk.files.find(item => item.id === desk.selected)!
-  const report = file.reports.find(r => r.id === record) ?? decisive(file)
+  const orders = useMemo(() => orderFiles(desk.files), [desk.files])
+  const selected = orders.urgency.find(row => row.file.id === desk.selected)!
+  const { file, reason } = selected
+  const report = file.reports.find(r => r.id === record) ?? reason.report
   const links = useMemo(() => alternatives(file, desk.files), [file, desk.files])
 
   function show(next: View, id = '') {
@@ -116,7 +118,7 @@ export default function App() {
         </div>
       </header>
       <main>
-        <Queue key={resetCount} desk={desk} choose={choose} />
+        <Queue key={resetCount} orders={orders} desk={desk} choose={choose} />
         <section className="folder" aria-label="Selected file">
           <nav className="tabs" aria-label="File views">
             {views.map(tab => <button key={tab} aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
@@ -129,7 +131,7 @@ export default function App() {
               edit={() => setModal({ kind: 'edit' })} approve={() => commit({ kind: 'approve' })} />}
           </div>
         </section>
-        <Findings file={file} choose={choose} desk={desk} inspect={inspect}
+        <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
           adjust={() => setModal({ kind: 'rank', level: file.override?.level })} undo={() => commit({ kind: 'undo' })} />
       </main>
       <div className="banner stamp">Fictional exercise</div>

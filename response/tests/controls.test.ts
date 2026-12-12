@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { apply, start, total, type Action, type Desk } from '../src/desk'
-import { group, levelOf, placement } from '../src/files'
+import { group, levelOf, orderFiles, placement } from '../src/files'
 import { blank, capacity, dtg, makeReport, validate, type Submission } from '../src/records'
 import { batchMatcher, destination, mailbox, reason } from '../src/rules'
 import { checkWording, indicatorCopy, template, warningCopy } from '../src/warning'
@@ -70,6 +70,20 @@ it('free text may suggest review but cannot assert a staff action', () => {
   expect(reason(record(1, { text: 'A payment was mentioned.' })).level).toBe('Priority')
   expect(reason(record(1, { impact: 'paid' })).level).toBe('Immediate')
   expect(levelOf(group(Array.from({ length: 80 }, (_, i) => record(i + 1)))[0])).toBe('Routine')
+})
+
+it('keeps urgency and file order for a volume tie without losing the original suggestion', () => {
+  const files = [
+    { id: 'C-003', reports: [record(3, { impact: 'opened' })] },
+    { id: 'C-001', reports: [record(1, { impact: 'paid' })], override: { level: 'Routine' as const, note: 'Reviewed' } },
+    { id: 'C-002', reports: [record(2, { impact: 'opened' })] },
+    { id: 'C-004', reports: [record(4), record(5)] },
+  ]
+  const { urgency, volume } = orderFiles(files)
+  expect(urgency.map(row => row.file.id)).toEqual(['C-002', 'C-003', 'C-001', 'C-004'])
+  expect(volume.map(row => row.file.id)).toEqual(['C-004', 'C-002', 'C-003', 'C-001'])
+  expect(urgency[2]).toMatchObject({ level: 'Routine', reason: { level: 'Immediate' } })
+  expect(files[0].id).toBe('C-003')
 })
 
 it('keeps input text, paths, query strings and unverified instructions out of both exports', () => {

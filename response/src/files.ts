@@ -30,13 +30,25 @@ export function mergeReports(file: CaseFile, other: CaseFile) {
   return [...file.reports, ...other.reports].sort((a, b) => a.id.localeCompare(b.id))
 }
 
-export function rank(files: CaseFile[], byVolume = false) {
-  const rows = files.map(file => ({ file, level: levelOf(file) }))
-  return rows.sort((a, b) =>
-    (byVolume ? b.file.reports.length - a.file.reports.length : 0)
-    || priorities.indexOf(a.level) - priorities.indexOf(b.level)
+export function orderFiles(files: CaseFile[]) {
+  const urgency = files.map(file => {
+    const reason = assess(file.reports)
+    return { file, reason, level: file.override?.level ?? reason.level, title: titleOf(file) }
+  }).sort((a, b) =>
+    priorities.indexOf(a.level) - priorities.indexOf(b.level)
     || a.file.id.localeCompare(b.file.id)
-  ).map(row => row.file)
+  )
+  // A stable sort keeps the urgency order for equal report counts.
+  const volume = [...urgency].sort((a, b) => b.file.reports.length - a.file.reports.length)
+  return { urgency, volume }
+}
+
+export type FileOrders = ReturnType<typeof orderFiles>
+export type QueueEntry = FileOrders['urgency'][number]
+
+export function rank(files: CaseFile[], byVolume = false) {
+  const orders = orderFiles(files)
+  return (byVolume ? orders.volume : orders.urgency).map(row => row.file)
 }
 
 // A bridge between two otherwise different files must never silently join them.
