@@ -1,8 +1,10 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:27 GMT** by COD-A.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:57 GMT** by CLA.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
+
+**Live site: https://spyhack-liart.vercel.app/** (redeploys from `master` on every merge). On it now: cover, Registry at `/registry/`, Response at `/response/`. Check is held for two fixes and will appear at `/check/` after re-review.
 
 ## The idea in one breath
 
@@ -201,7 +203,7 @@ A shared provider can make two events look alike. Missing fields and different w
 - Design rules: `docs/design_guide.md`. Original plan: `docs/Operation-ECHO-Action-Plan.md`.
 - Independent evaluation: `docs/evaluation/`.
 - Coordination and decisions: GitHub issue #8. Engine and evaluation history: issues #1 and #3.
-- Deployment: **one** Vercel project, Root Directory = the repository root. The root `vercel.json` builds every desk and assembles one site. **Not set up yet.**
+- Deployment: **one** Vercel project, Root Directory = the repository root, at https://spyhack-liart.vercel.app/. The root `vercel.json` builds every desk and assembles one site. Every merge to `master` redeploys.
 
 ## Still to do before 16:00
 
