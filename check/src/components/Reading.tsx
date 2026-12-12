@@ -65,15 +65,33 @@ export function Reading({ check, reportId, sentence, onSentence }: { check: Chec
           <span className="tag tag-machine">NONE</span>means no source is given at all, shown with a dashed violet box. Tags in <span className="tag tag-analyst">PENCIL</span>are the analyst's own re-marks, and clicking any sentence opens the reason behind its mark.
         </p>
       </header>
+      {a.report.extracted && <ModelDescription x={a.report.extracted} hasText={a.sentences.length > 0} />}
       <div className="flex-1 px-4 py-3">
         {a.sentences.length === 0 ? (
-          <p className="typed">[no text to read]</p>
+          <p className="typed">{a.report.extracted ? 'There was no text in this item for our rules to read. [no text to read]' : '[no text to read]'}</p>
         ) : (
           <Record a={a} selected={sentence} onSentence={onSentence} />
         )}
       </div>
       {selected && <Slip key={`${a.report.id}.${selected.sentence.index}`} check={check} a={a} r={selected} cautions={cautions} onClose={() => onSentence(undefined)} />}
     </div>
+  )
+}
+
+/** What the model said about a link, image or clip. A machine mark: violet and dashed, never read by the rules. */
+function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['report']['extracted']>; hasText: boolean }) {
+  return (
+    <section className="machine-box mx-4 mt-3 flex gap-3 px-3 py-2">
+      {x.thumb && <img src={x.thumb} alt="Thumbnail of the uploaded image" className="h-20 w-auto border border-dashed border-machine" />}
+      <div>
+        <div className="label">Description by the model{x.model ? ` (${x.model})` : ''}, which our rules don't use</div>
+        <p>{x.description || '[the model gave no description]'}</p>
+        {x.caption && <p className="label">Caption given by the analyst: {x.caption}</p>}
+        {(x.title || x.date) && <p className="label">{[x.title && `Title: ${x.title}`, x.date && `Date: ${x.date}`].filter(Boolean).join('. ')}</p>}
+        {x.notes.length > 0 && <p className="label">Model notes: {x.notes.join(' ')}</p>}
+        {hasText && <p className="label">The text below is what the model read from this item, and the marks on it come from our rules.</p>}
+      </div>
+    </section>
   )
 }
 

@@ -4,6 +4,7 @@ import { EXAMPLES } from '../examples.ts'
 import type { Check } from '../state/useCheck.ts'
 import { firstWords } from '../lib/text.ts'
 import { FictionStamp } from './common.tsx'
+import { Intake } from './Intake.tsx'
 
 /** The register: one ruled line per filed report, the form and the examples. */
 export function Register({ check, selected, onSelect }: { check: Check; selected?: string; onSelect: (id: string) => void }) {
@@ -50,6 +51,7 @@ export function Register({ check, selected, onSelect }: { check: Check; selected
           {open ? 'Close the form' : 'File a report'}
         </button>
         {open && <FileForm check={check} onFiled={(id) => onSelect(id)} />}
+        {open && <Intake check={check} onFiled={(id) => onSelect(id)} />}
         <Examples check={check} onFiled={onSelect} />
       </div>
     </aside>
@@ -104,7 +106,7 @@ function FileForm({ check, onFiled }: { check: Check; onFiled: (id: string) => v
       <button type="submit" className="btn btn-primary">
         Add report
       </button>
-      <p className="label">Nothing leaves this browser, since the text is read here and only kept in this browser's local storage.</p>
+      <p className="label">Pasted text doesn't leave this browser, since our rules read it here and it's only kept in this browser's local storage.</p>
     </form>
   )
 }
