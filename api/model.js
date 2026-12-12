@@ -5,7 +5,8 @@
 // against the records before they are passed back.
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/interactions'
-const MODELS = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.6-flash']
+// Fast, inexpensive models first. A request may name one of these to be tried first.
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-neon']
 const MAX_RECORDS = 80
 const MAX_RECORD_CHARS = 4000
 const MAX_MEDIA_CHARS = 4_300_000 // base64, about 3 MB of file
@@ -202,14 +203,20 @@ function parseJson(text) {
   }
 }
 
-async function ask(key, spec) {
+async function ask(key, spec, prefer) {
   let last = 'The model did not answer.'
-  for (const model of MODELS) {
+  const order = MODELS.includes(prefer) ? [prefer, ...MODELS.filter((m) => m !== prefer)] : MODELS
+  const started = Date.now()
+  const tried = []
+  for (const model of order.slice(0, 3)) {
+    // Leave room to answer inside the function's own time limit.
+    if (Date.now() - started > 40_000) break
+    tried.push(model)
     const body = { model, input: spec.input }
     if (spec.tools) body.tools = spec.tools
     else if (spec.json) body.response_format = { type: 'text', mime_type: 'application/json' }
     const ctl = new AbortController()
-    const timer = setTimeout(() => ctl.abort(), 50_000)
+    const timer = setTimeout(() => ctl.abort(), 18_000)
     let r
     try {
       r = await fetch(API, {
@@ -219,7 +226,7 @@ async function ask(key, spec) {
         signal: ctl.signal,
       })
     } catch (e) {
-      last = e?.name === 'AbortError' ? 'The model took too long to answer.' : 'The model could not be reached.'
+      last = e?.name === 'AbortError' ? `The model took too long to answer (${model}).` : 'The model could not be reached.'
       continue
     } finally {
       clearTimeout(timer)
@@ -232,7 +239,7 @@ async function ask(key, spec) {
       } catch {
         msg = ''
       }
-      last = `The model service refused the request (${r.status}${msg ? `: ${String(msg).slice(0, 160)}` : ''}).`
+      last = `The model service refused the request (${model}, ${r.status}${msg ? `: ${String(msg).slice(0, 120)}` : ''}).`
       // A model that is unknown or does not accept this request: try the next one. Otherwise stop.
       if (r.status === 404 || r.status === 400) continue
       if (r.status === 429 || r.status >= 500) continue
@@ -257,7 +264,7 @@ async function ask(key, spec) {
     const cited = cites.filter((c) => !seen.has(c.url) && seen.add(c.url))
     return { model, result: spec.finish(out, cited) }
   }
-  throw new Error(last)
+  throw new Error(`${last} Tried: ${tried.join(', ')}.`)
 }
 
 // A small brake on abuse. It is per server instance, so it is a courtesy limit, not a guarantee.
@@ -303,7 +310,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, reason: e instanceof Refuse ? e.message : 'The request could not be read.' })
   }
   try {
-    const { model, result } = await ask(key, spec)
+    const { model, result } = await ask(key, spec, typeof body.model === 'string' ? body.model : undefined)
     return res.status(200).json({ ok: true, task, model, result })
   } catch (e) {
     return res.status(502).json({ ok: false, reason: e?.message ?? 'The model did not answer.' })
