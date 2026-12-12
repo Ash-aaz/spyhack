@@ -55,7 +55,7 @@ A duty analyst must brief the incident lead before handover. The 24 fictional re
 
 ### Demonstrate the decision
 
-Open `/registry/?view=desk` with 24 items. Use **Reset case** twice only on the fictional rehearsal case. The [longer practice script](../app/README.md) includes additional controls.
+Open `/registry/` and choose **Read** → **Show the evidence** to see the trace. For a direct link, use `/registry/?view=desk`. Use **Reset case** twice only on the fictional rehearsal case. Choose **Records (24)** to see the inbox. The [longer practice script](../app/README.md) includes additional controls.
 
 | Time | What to show | What to say |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ Open `/registry/?view=desk` with 24 items. Use **Reset case** twice only on the 
 
 ### Reproducible results and limits
 
-At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed. The [browser rehearsal](app/scripts/README.md) exercised both screen sizes. On the live site, excluding a cited record removed approval on screen and in print. The [case replay](docs/evaluation/measure.mjs) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
+At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed. The [browser rehearsal](../app/scripts/README.md) exercised both screen sizes. On the live site, excluding a cited record removed approval on screen and in print. The [case replay](evaluation/measure.mjs) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
 
 | Active assessment | Mentions | Traced origins | Unresolved links |
 | --- | ---: | ---: | ---: |
@@ -91,7 +91,7 @@ At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed
 | After restoration and E-025 | 32 | 1 | 1 |
 | Replacement messages before → after E-025 | 1 → 2 | 1 → 2 | 0 → 0 |
 
-This is one constructed case. The rules match wording and references. They cannot authenticate a source or prove what happened. A human must check the records behind each judgement. For a live comparison, use the [unbriefed reviewer sheet](docs/evaluation/REVIEW.md). In the expanded graph, select a slip and press **100%** to read it, then **Fit all** to return.
+This is one constructed case. The rules match wording and references. They cannot authenticate a source or prove what happened. A human must check the records behind each judgement. For a live comparison, use the [unbriefed reviewer sheet](evaluation/REVIEW.md). In the expanded graph, select a slip and press **100%** to read it, then **Fit all** to return.
 
 ---
 

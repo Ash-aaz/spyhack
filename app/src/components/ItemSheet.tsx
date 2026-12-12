@@ -6,6 +6,37 @@ import { extractReferences } from '../engine/references'
 import type { Item, Link } from '../engine/types'
 import { informationGrades, validGrade, type RecordGrade } from '../state/grades'
 import type { Echo } from '../state/useEcho'
+import { messageHeading } from './messageHeading'
+import './item-sheet.css'
+
+const icons = {
+  article: 'M3 5h15v14H5a2 2 0 0 1-2-2z M18 9h3v8a2 2 0 0 1-2 2h-1 M6 9h9 M6 12h3v4H6z M12 12h3 M12 16h3',
+  email: 'M3 5h18v14H3z M3 6l9 7 9-7',
+  social: 'M4 4h16v13H9l-5 4z M8 9h8 M8 13h5',
+  internal: 'M5 3h10l4 4v14H5z M14 3v6h5 M9 13h6 M9 17h6',
+  statement: 'M3 9h5l12-5v16L8 15H3z M8 9v6 M5 15l2 6h3l-2-6',
+  unknown: 'M5 3h10l4 4v14H5z M14 3v6h5',
+  link: 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2 M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
+  grade: 'M12 3l2.8 5.9 6.7 1-4.8 4.6 1.1 6.5-5.8-3.1L6.2 21l1.1-6.5-4.8-4.6 6.7-1z',
+  exclude: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12h8',
+  restore: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6',
+  chevron: 'M9 5l7 7-7 7',
+}
+
+function Icon({ name, label }: { name: keyof typeof icons; label?: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" role={label ? 'img' : undefined}
+      aria-label={label} aria-hidden={!label} className={'item-icon item-' + name}>
+      {label && <title>{label}</title>}
+      <path d={icons[name]} />
+    </svg>
+  )
+}
+
+const messageDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
+})
 
 interface ItemProps {
   echo: Echo
@@ -39,13 +70,28 @@ function recordText(text: string, links: Link[], select: ItemProps['onSelect']) 
   return [...content, text.slice(cursor)]
 }
 
+// Raw mail and unheaded reports retain the full text in messageHeading.
+// Move only the line shown as the title, keeping every other header and line.
+function remainingLines(text: string, title: string) {
+  const lines = text.split(/\r?\n/)
+  const index = lines.findIndex(line => line.trim() === title || line.trim().replace(/^subject:\s*/i, '') === title)
+  if (index === -1) return text
+  lines.splice(index, 1)
+  return lines.join('\n')
+}
+
 function Grading({ echo, item }: { echo: Echo; item: Item }) {
   const grade = echo.current.derived.grades.get(item.id)
+  const action = grade ? 'Change grades' : 'Grade this record'
   return (
-    <details className="no-print mb-3">
-      <summary className="cursor-pointer underline underline-offset-4">
-        {grade ? 'Change grades' : 'Grade this record'}
+    <details className="item-grading no-print">
+      <summary title={action}>
+        <Icon name="grade" />{action}
       </summary>
+      <p className="mt-2">
+        Source reliability {item.source.reliability !== 'unknown' && item.source.reliability + ', '}{RELIABILITY_WORDS[item.source.reliability]}
+        {grade && <span className="pencil block">Information credibility {grade.information}, {informationGrades[grade.information]}</span>}
+      </p>
       <form className="mt-2 grid gap-2" key={item.source.reliability + (grade?.information ?? '')}
         onSubmit={event => {
           event.preventDefault()
@@ -104,25 +150,62 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
   const reviews = item.review === undefined ? [] : reviewFields(echo.caseFile, item)
   const held = echo.current.derived.unverified.has(itemId)
   const exclusion = exclusions[itemId]
-  const grade = echo.current.derived.grades.get(itemId)
-  const circular = outgoing.filter(l => l.circular)
+  const { sender, subject, body } = messageHeading(item)
+  const message = body === item.text ? remainingLines(body, subject) : body
+  const circular = outgoing.some(l => l.circular)
   const dependent = findings.some(f => f.dependOnExcluded.includes(itemId))
   const ref = (id: string) => (
     <button className="link" type="button" onClick={() => onSelect(id)}>{id}</button>
   )
 
   return (
-    <article className="registry-sheet box" aria-label={'Record ' + itemId} key={itemId}>
-      <header className="registry-bar">
-        <h2 className="typed"><strong className={exclusion ? 'struck' : ''}>{item.id}</strong> / {TYPE_WORDS[item.type]}</h2>
-        <time className="typed" dateTime={item.time || undefined}>{dtg(item.time)}</time>
+    <article className="registry-sheet box item-sheet" aria-label={'Record ' + itemId} key={itemId}>
+      <header>
+        <h2 className="item-subject">{recordText(subject, outgoing, onSelect)}</h2>
+        <div className="item-byline">
+          <span>From <strong>{recordText(sender, outgoing, onSelect)}</strong></span>
+          <time dateTime={item.time || undefined} title={dtg(item.time)}>
+            {item.time ? messageDate.format(new Date(item.time)) + ' UTC' : 'Undated'}
+          </time>
+          <span className="item-id"><Icon name={item.type} label={TYPE_WORDS[item.type]} />
+            <span className={exclusion ? 'struck' : ''}>{item.id}</span>
+          </span>
+        </div>
       </header>
-      <dl className="source-fields">
-        <div><dt className="label">Source</dt><dd className="typed">{item.source.name}</dd></div>
-        <div><dt className="label">Source reliability</dt><dd className={grade ? 'pencil' : 'typed'}>{item.source.reliability !== 'unknown' && item.source.reliability + ', '}{RELIABILITY_WORDS[item.source.reliability]}</dd></div>
-        {grade && <div><dt className="label">Information credibility</dt><dd className="pencil">{grade.information}, {informationGrades[grade.information]}</dd></div>}
-      </dl>
-      <Grading echo={echo} item={item} />
+      {message && <p className="typed record-text">{recordText(message, outgoing, onSelect)}</p>}
+      {item.url && <p className="item-address"><Icon name="link" label="Filed address" />{item.url}</p>}
+
+      <details className="item-references">
+        <summary>
+          <Icon name="chevron" /><span>Recorded references ({outgoing.length})</span>
+          {circular && <strong className="item-warning">Circular reporting</strong>}
+        </summary>
+        {outgoing.length === 0 && <p>No explicit reference found.</p>}
+        {outgoing.map(l => (
+          <div key={l.id} className="reference-row">
+            <strong>{ref(l.to)}</strong>
+            <div>
+              <blockquote className="typed">“{l.quote}”</blockquote>
+              <p>{l.reason}{excluded.has(l.to) && <span className="pencil"> Excluded.</span>}</p>
+            </div>
+          </div>
+        ))}
+        {incoming.length > 0 && (
+          <details className="reference-index">
+            <summary>Referenced by {incoming.length} {incoming.length === 1 ? 'item' : 'items'}</summary>
+            <ul>{incoming.map(l => <li key={l.id}>{ref(l.from)}</li>)}</ul>
+          </details>
+        )}
+      </details>
+
+      <div className="item-actions">
+        <Grading echo={echo} item={item} />
+        <button type="button" title={exclusion ? 'Restore' : 'Exclude from assessment'}
+          onClick={() => echo.act({ kind: exclusion ? 'restore' : 'exclude', itemId })}>
+          <Icon name={exclusion ? 'restore' : 'exclude'} />
+          {exclusion ? 'Restore' : 'Exclude from assessment'}
+        </button>
+      </div>
       {echo.custom && <label className="no-print flex items-start gap-2">
         <input type="checkbox" className="mt-1" checked={isFirstHand(item)}
           onChange={event => echo.act({ kind: 'first-hand', itemId, value: event.target.checked })} />
@@ -134,22 +217,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
           : held && !reviews.length ? 'Unverified. This record matches none of the current claims.'
           : held ? 'On file. No verified claim in this record.'
           : dependent ? 'This report depends on an excluded source.' : 'Included in assessment'}</p>
-        <button type="button" className="btn" onClick={() => echo.act({ kind: exclusion ? 'restore' : 'exclude', itemId })}>
-          {exclusion ? 'Restore' : 'Exclude from assessment'}
-        </button>
       </div>
-      {circular.length > 0 && (
-        <p className="reference-loop">
-          <strong>Circular reporting.</strong> {circular.map((link, i) => (
-            <span key={link.id}>{i > 0 && ', '}{ref(link.to)}</span>
-          ))} {circular.length === 1 ? 'leads' : 'lead'} back to {item.id}. This chain adds no independent confirmation.
-        </p>
-      )}
-      <section className="registry-section">
-        <h3 className="label">Original record</h3>
-        <p className="typed record-text">{recordText(item.text, outgoing, onSelect)}</p>
-        {item.url && <p className="label">Filed address / {item.url}</p>}
-      </section>
       {reviews.length > 0 && (
         <section className="registry-section">
           <h3 className="heading">Analyst review</h3>
@@ -178,31 +246,15 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
           ))}
         </section>
       )}
-      <section className="registry-section">
-        <h3 className="heading">Recorded references</h3>
-        {outgoing.length === 0 && <p className="typed">[no explicit reference found]</p>}
-        {outgoing.map(l => (
-          <div key={l.id} className="reference-row">
-            <strong className="typed">{ref(l.to)}</strong>
-            <p>{l.reason}{excluded.has(l.to) && <span className="pencil"> Excluded.</span>}</p>
-          </div>
-        ))}
-        {incoming.length > 0 && (
-          <details className="reference-index">
-            <summary>Referenced by {incoming.length} {incoming.length === 1 ? 'item' : 'items'}</summary>
-            <ul className="typed">{incoming.map(l => <li key={l.id}>{ref(l.from)}</li>)}</ul>
-          </details>
-        )}
-      </section>
       {(matches.length > 0 || possible.length > 0) && (
-        <section className="registry-section suggested-links">
-          <h3 className="stamp">Machine suggestions</h3>
+        <details className="item-suggestions machine">
+          <summary><Icon name="chevron" />Machine suggestions</summary>
           {matches.map(m => <p key={m.claimId}>
             {echo.caseFile.claims.find(c => c.id === m.claimId)?.short}
             {' / '}{m.stance === 'against' ? 'possible counterevidence' : 'possible mention'} (“{m.matched}”)
           </p>)}
           {possible.map(l => <p key={l.id}>Possible link with {ref(l.from === itemId ? l.to : l.from)}. {l.reason}</p>)}
-        </section>
+        </details>
       )}
     </article>
   )
