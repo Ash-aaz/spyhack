@@ -39,3 +39,7 @@ Each mode runs the Northbridge case at 1280×720 and 1440×900. Both runs must p
 The checks cover the copy stack, possible links, exclusion and restoration, the unchanged approved brief after ten copies, the E-025 reveal without scrolling, linked records, approval after reload, undo and reset. They also check manual evidence decisions, a pre-review saved record, excluded analyst citations in print, and unsaved text across tab and confidence changes.
 
 The checks measure the scripted case only. Human reading speed and real-world detection accuracy remain unmeasured.
+
+## Duty analyst
+
+From the repository root after a Registry build, run `node app/scripts/analyst-smoke.mjs` and `node --test scripts/analyst-model.test.mjs`. The browser test uses the same Playwright environment variables as the rehearsal. Both tests use controlled replies, so they need no live Gemini key. A static preview can show the local fallback. To try Gemini, use the deployed site's full Registry desk with a fictional case and the server's `GEMINI_API_KEY` configured.

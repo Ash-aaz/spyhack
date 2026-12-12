@@ -1,16 +1,14 @@
 # Testing ECHO with new data
 
-Everything in this folder is invented. Use it to try each desk on records it has not seen before. The steps below were run on the live site, https://spyhack-liart.vercel.app/, on 12 December at about 16:20, and the "what you should see" lines are what came back.
+The [live exercise](https://spyhack-liart.vercel.app/) uses fictional records. These examples cover local imports, online PDF reading and optional model features. Use invented reports and leave out personal details.
 
-**Can I upload documents live?** Yes, on every desk, through **New case**. What each desk accepts:
-
-| Desk | Paste text | Upload a file | Other |
+| Desk | Start here | Local files | Online inputs |
 | --- | --- | --- | --- |
-| Registry | Yes, one record per paragraph | JSON or CSV, up to 64 KB | |
-| Check | Yes, one or several reports | A JSON case file, up to 1 MB | A link, or an image or short clip under 3 MB |
-| Response | Yes, one report per paragraph | JSON or a text file, 1 to 200 reports | |
+| Registry | **Add**, then **New case**, one record per paragraph | JSON or CSV up to 64 KB | PDF |
+| Check | **Add**, one or several reports | A JSON case file up to 1 MB | PDF, link, image or short clip |
+| Response | **Add**, one report per paragraph | JSON or text up to 4 MiB, 200 reports per case | PDF |
 
-PDF and Word files are not accepted anywhere. Copy the text out and paste it.
+Use a PDF with selectable text up to 3 MB. The server reads its text layer without a model. Check paragraph breaks before opening a case. For a scan or Word document, paste the transcribed text.
 
 A new case never replaces the built-in one. **Open cases** lists every case in this browser and switches between them. Cases are stored in the browser only.
 
@@ -19,13 +17,15 @@ A new case never replaces the built-in one. **Open cases** lists every case in t
 ## Registry (`test/registry/`)
 
 ### A. The quick one: paste four paragraphs
-1. Open Registry and press **New case**.
-2. Paste the contents of `brindle-market-paste.txt` into **Reports**. Press **Open case**.
+1. Open Registry. On the summary, select **Add** then **New case**. In the full desk, select **New case** directly.
+2. Paste the contents of `brindle-market-paste.txt` into **Reports**. Press **Open case**, then **Show the evidence** on the summary.
 
 **What you should see:** 4 records, one finding called "All records" with 4 mentions, 2 traced origins and 2 unresolved links. Pasted paragraphs carry no source names or addresses, so Registry can only compare wording. That is the honest result for bare text.
 
-### B. The full one: upload a case file
-1. **New case**, open **Import JSON or CSV**, choose `marlow-footbridge.json`. Give it a name. Press **Open case**.
+To test the PDF reader, open **New case** and **Import JSON, CSV or PDF**. Choose `brindle-market.pdf`, compare the four paragraphs with the text file and press **Open case**. On the summary, select **Show the evidence** to inspect each record. Leave **Ask Gemini for suggestions** unticked for the same result.
+
+### B. Upload a case file
+1. **New case**, open **Import JSON, CSV or PDF**, choose `marlow-footbridge.json`. Give it a name. Press **Open case**.
 
 **What you should see:** 12 records and two findings.
 - "Footbridge closing for six months": **8 mentions, 1 traced origin (E-001), 1 unresolved link (E-008)**, and a button **Show 6 copies** on the first article.
@@ -48,8 +48,8 @@ A new case never replaces the built-in one. **Open cases** lists every case in t
 ## Check (`test/check/`)
 
 ### A. Paste three reports at once
-1. Open Check, **New case**, set **Input format** to **Several reports**.
-2. Paste the contents of `all-three-reports.txt`. Press **Open case**.
+1. Open Check on **Add**. If you have an active case, choose **More** and **New case**. Choose **Paste text** and tick **This is several reports**.
+2. Paste the contents of `all-three-reports.txt`. Press **Read it**, then **Show the evidence**.
 
 **What you should see:**
 | Report | Standing | Decision |
@@ -64,10 +64,12 @@ R-003 is a known weak spot: it only relays other outlets, so it should read "Rel
 4. On R-001 press **Check named sources on the web**. The estates manager is invented, so she should come back as not found in news headlines or Wikipedia.
 
 ### B. A link
-Paste a link from `links-to-try.txt` into **Link** and press **Read the link**. The page's own text is filed as a report and read like pasted text.
+On **Add** choose **Link**, paste a link from `links-to-try.txt` and press **Read it**. The page's own text is filed as a report and read like pasted text.
 
-### C. An image
-Press **Add an image or clip** and choose `fictional-post.png`, a made-up social media post. The model reads out the text in the image and describes what is shown, and the rules then read that text. This goes to Google's model. It has been tested live with one plain image only, so say what you see.
+### C. A PDF or image
+On **Add** choose **File** and select `college-car-park-notice.pdf`. Press **Read it**. Expect six claims, one named source and a recommendation to hold.
+
+For the image test, select `fictional-post.png`, a made-up social media post, and press **Read it**. The model reads out the text in the image and describes what is shown, and the rules then read that text. This goes to Google's model. It has been tested live with one plain image only, so say what you see.
 
 The three reports are also in separate files (`01-…`, `02-…`, `03-…`) for pasting one at a time.
 
