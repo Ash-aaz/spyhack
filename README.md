@@ -1,6 +1,6 @@
 # ECHO
 
-FICTIONAL EXERCISE. SpyHack 2026. One site, three desks: **Response**, **Registry**, **Check**. Start with [`brief.md`](brief.md).
+FICTIONAL EXERCISE. SpyHack 2026. One site, three desks: **Response**, **Registry**, **Check**. Start with [`larp.md`](larp.md).
 
 ```sh
 npm run build     # builds every desk folder and assembles dist/
