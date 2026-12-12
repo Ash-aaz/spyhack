@@ -1,0 +1,79 @@
+import { useState } from 'react'
+import { levelOf, type CaseFile } from './files'
+import { checkWording, indicators, indicatorCopy, template, warningCopy } from './warning'
+
+interface Props {
+  file: CaseFile
+  inspect: (id: string) => void
+  edit: () => void
+  approve: () => void
+}
+
+function Copy({ name, value }: { name: string, value: string }) {
+  const [state, setState] = useState<'ready' | 'copied' | 'manual'>('ready')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value)
+      setState('copied')
+    } catch {
+      setState('manual')
+    }
+  }
+  return (
+    <div className="copy">
+      <button className="btn" onClick={copy}>{state === 'copied' ? 'Copied ' : 'Copy '}{name}</button>
+      {state === 'manual' && <label className="field">Select the plain text and copy it
+        <textarea rows={6} value={value} readOnly onFocus={e => e.currentTarget.select()} />
+      </label>}
+    </div>
+  )
+}
+
+export function Warning({ file, inspect, edit, approve }: Props) {
+  const list = indicators(file)
+  const wording = file.draft ?? template(file)
+  const error = checkWording(file, wording)
+  const status = file.approved ? 'Approved locally / AJ / ' + file.approved : 'Draft for review'
+  return (
+    <article className="content warning">
+      <div className="row">
+        <span className="stamp">Fictional exercise</span>
+        <span className="typed">{file.id} / {levelOf(file)}</span>
+      </div>
+      <div className="row ruled">
+        <h2>Staff warning</h2>
+        <button className="link" onClick={edit}>Edit wording</button>
+      </div>
+      <p className={file.approved ? 'pencil' : 'label'}>{status}</p>
+      <div className={file.draft ? 'pencil grouping' : 'machine grouping'}>
+        <span className="label">{file.draft ? 'Analyst wording' : file.approved ? 'Machine draft, approved' : 'Machine draft'}</span>
+        <p className="original">{wording}</p>
+      </div>
+      <div className="refs">
+        <span className="label">Reports on file</span>
+        {file.reports.map(r => <button className="link typed" key={r.id} onClick={() => inspect(r.id)}>{r.id}</button>)}
+      </div>
+      <p className="label">Check the evidence before approval. Nothing is sent or blocked.</p>
+      {error && <p role="alert">{error}</p>}
+      <div className="cluster warning-actions">
+        {!file.approved && <button className="btn primary" disabled={!!error} onClick={approve}>Approve locally</button>}
+        {file.approved && <Copy name="warning" value={warningCopy(file)} />}
+        <button className="btn" onClick={() => window.print()}>Print review</button>
+      </div>
+      <section>
+        <h3 className="ruled">Reported indicators</h3>
+        <p className="label">For the desk only. Addresses are broken up. No paths or query strings.</p>
+        {!list.length && <p className="typed">[no recognised sender or host]</p>}
+        {list.map(item => <div className="indicator" key={item.value}>
+          <span className="label">{item.kind}</span>
+          <span className="typed">{item.value}</span>
+          <div className="refs">
+            {item.refs.map(id => <button key={id} className="link typed" onClick={() => inspect(id)}>{id}</button>)}
+          </div>
+        </div>)}
+        {list.length > 0 && <Copy name="indicators" value={indicatorCopy(file)} />}
+      </section>
+      <p className="stamp">Fictional exercise</p>
+    </article>
+  )
+}

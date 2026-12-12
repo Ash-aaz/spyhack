@@ -1,0 +1,478 @@
+[
+ {
+  "case": "empty array",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 475,
+  "jsonOut": true,
+  "accepted": 0,
+  "rejected": [],
+  "groupCount": 0,
+  "groups": [],
+  "stderrHead": "",
+  "stdoutBytes": 54,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "empty stdin",
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "ms": 335,
+  "jsonOut": false,
+  "stdoutHead": "",
+  "stderrHead": "Supply a JSON array on standard input.\n",
+  "stdoutBytes": 0,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "not JSON",
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "ms": 330,
+  "jsonOut": false,
+  "stdoutHead": "",
+  "stderrHead": "Supply a JSON array on standard input.\n",
+  "stdoutBytes": 0,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "object instead of array",
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "ms": 450,
+  "jsonOut": false,
+  "stdoutHead": "",
+  "stderrHead": "Supply up to 200 records.\n",
+  "stdoutBytes": 0,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "empty text",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 460,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "id": 1,
+    "error": "Enter the report text before filing it."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 297,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "missing fields (only id and text)",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 455,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "id": 1,
+    "error": "Choose a reported staff action."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 289,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "duplicated id",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 498,
+  "jsonOut": true,
+  "accepted": 2,
+  "rejected": [
+   {
+    "index": 1,
+    "error": "Use a unique integer id from 1 to 999."
+   }
+  ],
+  "groupCount": 2,
+  "groups": [
+   {
+    "ids": [
+     1
+    ],
+    "level": "Routine",
+    "decisive": 1,
+    "reason": "No escalation cue found"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 417,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "id 0",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 459,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "error": "Use a unique integer id from 1 to 999."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 281,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "id 1000",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 463,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "error": "Use a unique integer id from 1 to 999."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 281,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "id as string \"5\"",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 487,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "error": "Use a unique integer id from 1 to 999."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 281,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "unknown channel \"Fax\"",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 471,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "id": 1,
+    "error": "Choose a channel and a staff action from the list."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 308,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "unknown impact \"clicked\"",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 438,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "id": 1,
+    "error": "Choose a channel and a staff action from the list."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 308,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "50,000-character text",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 467,
+  "jsonOut": true,
+  "accepted": 1,
+  "rejected": [
+   {
+    "index": 0,
+    "id": 1,
+    "error": "Check the text field. Use up to 4000 characters."
+   }
+  ],
+  "groupCount": 1,
+  "groups": [
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 306,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "HTML/script in text and subject",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 473,
+  "jsonOut": true,
+  "accepted": 2,
+  "rejected": [],
+  "groupCount": 2,
+  "groups": [
+   {
+    "ids": [
+     1
+    ],
+    "level": "Routine",
+    "decisive": 1,
+    "reason": "No escalation cue found"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 328,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "Polish and Arabic text",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 449,
+  "jsonOut": true,
+  "accepted": 3,
+  "rejected": [],
+  "groupCount": 3,
+  "groups": [
+   {
+    "ids": [
+     1
+    ],
+    "level": "Routine",
+    "decisive": 1,
+    "reason": "No escalation cue found"
+   },
+   {
+    "ids": [
+     2
+    ],
+    "level": "Routine",
+    "decisive": 2,
+    "reason": "No escalation cue found"
+   },
+   {
+    "ids": [
+     3
+    ],
+    "level": "Routine",
+    "decisive": 3,
+    "reason": "No escalation cue found"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 464,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "500 reports",
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "ms": 484,
+  "jsonOut": false,
+  "stdoutHead": "",
+  "stderrHead": "Supply up to 200 records.\n",
+  "stdoutBytes": 0,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "200 reports (the cap found by the 500 run)",
+  "exit": 0,
+  "signal": null,
+  "timedOut": false,
+  "ms": 440,
+  "jsonOut": true,
+  "accepted": 200,
+  "rejected": [],
+  "groupCount": 37,
+  "firstGroups": [
+   {
+    "ids": [
+     1,
+     38,
+     75,
+     112,
+     149,
+     186
+    ],
+    "level": "Priority",
+    "decisive": 1,
+    "reason": "Opened the link or file"
+   },
+   {
+    "ids": [
+     2,
+     39,
+     76,
+     113,
+     150,
+     187
+    ],
+    "level": "Priority",
+    "decisive": 76,
+    "reason": "Opened the link or file"
+   },
+   {
+    "ids": [
+     3,
+     40,
+     77,
+     114,
+     151,
+     188
+    ],
+    "level": "Priority",
+    "decisive": 151,
+    "reason": "Opened the link or file"
+   }
+  ],
+  "stderrHead": "",
+  "stdoutBytes": 7264,
+  "rawHtmlInStdout": false
+ },
+ {
+  "case": "201 reports",
+  "exit": 1,
+  "signal": null,
+  "timedOut": false,
+  "ms": 461,
+  "jsonOut": false,
+  "stdoutHead": "",
+  "stderrHead": "Supply up to 200 records.\n",
+  "stdoutBytes": 0,
+  "rawHtmlInStdout": false
+ }
+]

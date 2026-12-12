@@ -1,0 +1,362 @@
+[
+ {
+  "id": 902,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Overdue payment reminder - INV 4471",
+  "sender": "accounts@pipeline-supplies.example",
+  "destination": "pipeline-supplies-pay.example/invoice/4471",
+  "text": "Second reminder for the same invoice, now threatening late fees."
+ },
+ {
+  "id": 96,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Marta Lind shared 'Q4 budget.xlsx' with you",
+  "sender": "share@docvault-files.example",
+  "destination": "docvault-files.example/d/88",
+  "text": "Marta Lind shared a document with you: Q4 budget.xlsx. Open document."
+ },
+ {
+  "id": 270,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Fwd: Festive hamper winner",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Fwd: 'Our records show you have been selected to receive a free festive hamper. Claim now.'"
+ },
+ {
+  "id": 459,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Congratulations, you've won a festive hamper",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Same hamper prize mail the whole office got."
+ },
+ {
+  "id": 697,
+  "channel": "Email",
+  "impact": "paid",
+  "subject": "Updated bank details - Clearflow Chemicals",
+  "sender": "billing@clearflow-chem.example",
+  "destination": "",
+  "text": "Finance here. We received a notice that our chlorine supplier changed bank account. I paid the November invoice (4,820 EUR) to the new account yesterday. The supplier has now phoned to say they never changed their details."
+ },
+ {
+  "id": 87,
+  "channel": "Email",
+  "impact": "opened",
+  "subject": "Fwd: Payroll details",
+  "sender": "payroll@kvw-hr.example",
+  "destination": "kvw-hr-portal.example/login",
+  "text": "Fwd: 'Dear employee, to avoid delay to your December salary please confirm your payroll details at the HR portal.' I clicked the link and the page asked for my staff login, I closed it."
+ },
+ {
+  "id": 189,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Claim your hamper",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Another 'you won a hamper' email."
+ },
+ {
+  "id": 256,
+  "channel": "Chat",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "kvw-hr-portal.example/login",
+  "text": "Colleague pasted this link in the team chat saying HR wants us all to update payroll info: kvw-hr-portal.example/login. Is this legit?"
+ },
+ {
+  "id": 523,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900123",
+  "destination": "",
+  "text": "Text from someone claiming to be Director Elin Fenwick asking me to buy gift cards for a client today and send her the codes. She has never texted me before."
+ },
+ {
+  "id": 33,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Congratulations, you've won a festive hamper",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Prize email, says I won a hamper and need to claim it by Friday. Obvious spam, reporting anyway."
+ },
+ {
+  "id": 816,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900789",
+  "destination": "rapidpost-redelivery.example/fee",
+  "text": "Your parcel could not be delivered. A redelivery fee of 2.49 is due. Reschedule: rapidpost-redelivery.example/fee"
+ },
+ {
+  "id": 733,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "weird HR email",
+  "sender": "payroll-team@kvw-hr.example",
+  "destination": "kvw-hr-portal.example/login",
+  "text": "got a weird email about my salary being delayed unless I log in somewhere. not our usual HR system?"
+ },
+ {
+  "id": 744,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Congratulations!",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Junk: festive hamper winner."
+ },
+ {
+  "id": 921,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "FYI hamper spam",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "FYI hamper spam again, third one this week."
+ },
+ {
+  "id": 50,
+  "channel": "Other",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "",
+  "text": "Caller on the reception phone said they were from our bank and asked for the treasury lead's direct line. I did not give it."
+ },
+ {
+  "id": 875,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Quota",
+  "sender": "helpdesk@kestrelmail-support.example",
+  "destination": "kestrelmail-support.example/quota",
+  "text": "Another one of those storage-full emails, from a helpdesk address that isn't ours."
+ },
+ {
+  "id": 489,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Planned maintenance: VPN Saturday",
+  "sender": "it@kvwater.example",
+  "destination": "intranet.kvwater.example/status",
+  "text": "IT notice about VPN maintenance on Saturday night. Looks normal but wanted to check."
+ },
+ {
+  "id": 977,
+  "channel": "Chat",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "j.moreau@kvwater.example",
+  "destination": "",
+  "text": "Out-of-office auto reply from a colleague came through in chat, reporting because it mentioned a link to her calendar."
+ },
+ {
+  "id": 118,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "You are a winner!",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Hamper giveaway spam."
+ },
+ {
+  "id": 142,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Spam? mailbox limit",
+  "sender": "it-helpdesk@kestrelmail-support.example",
+  "destination": "",
+  "text": "Message claims my mailbox limit is reached and wants me to 'validate' my account. Link was removed by the mail filter."
+ },
+ {
+  "id": 412,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Action required: confirm your payroll details before 15 Dec",
+  "sender": "payroll@kvw-hr.example",
+  "destination": "kvw-hr-portal.example/login",
+  "text": "Received an email asking me to confirm my bank details for December payroll through a portal link. Did not click. Looks off, HR never uses this domain."
+ },
+ {
+  "id": 344,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "hamper??",
+  "sender": "winners@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "I never entered any competition, why do I get hamper prizes"
+ },
+ {
+  "id": 468,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Tomas Brandt shared 'Pay review 2027.pdf' with you",
+  "sender": "notify@filebridge-cloud.example",
+  "destination": "filebridge-cloud.example/view/pr27",
+  "text": "Tomas Brandt shared a document with you: Pay review 2027.pdf. Open document."
+ },
+ {
+  "id": 810,
+  "channel": "Chat",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+447700900123",
+  "destination": "",
+  "text": "Message from a number saying it is the director, wants 5 x 100 gift vouchers urgently, photos of the codes."
+ },
+ {
+  "id": 331,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Fire drill Thursday 10:00",
+  "sender": "facilities@kvwater.example",
+  "destination": "",
+  "text": "Not sure if this is real: facilities says there is a fire drill on Thursday at 10. Reporting just in case."
+ },
+ {
+  "id": 205,
+  "channel": "Email",
+  "impact": "opened",
+  "subject": "Pipeline invoice",
+  "sender": "ar@pipeline-supplies.example",
+  "destination": "pipeline-supplies-pay.example/invoice/4471",
+  "text": "Opened the attached invoice PDF before realising. It just has a 'pay now' link."
+ },
+ {
+  "id": 227,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your password expires today",
+  "sender": "security@kvw-accounts.example",
+  "destination": "kvw-accounts.example/keep",
+  "text": "Your password expires today. To keep your current password, confirm here within 24 hours."
+ },
+ {
+  "id": 640,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your mailbox is 98% full",
+  "sender": "it-helpdesk@kestrelmail-support.example",
+  "destination": "kestrelmail-support.example/quota",
+  "text": "Email says my mailbox is nearly full and I will stop receiving mail unless I click to increase storage."
+ },
+ {
+  "id": 377,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Invoice INV-4471 overdue",
+  "sender": "accounts@pipeline-supplies.example",
+  "destination": "pipeline-supplies-pay.example/invoice/4471",
+  "text": "Overdue invoice from Pipeline Supplies but we haven't ordered from them this quarter, payment link goes to a different domain."
+ },
+ {
+  "id": 588,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Winner notification",
+  "sender": "prizes@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim/",
+  "text": "Free hamper offer, asks for my home address to deliver."
+ },
+ {
+  "id": 64,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900123",
+  "destination": "",
+  "text": "Got an SMS 'Hi it's Elin, are you free? need a quick favour, can't talk, in meetings' and then it asked for vouchers."
+ },
+ {
+  "id": 301,
+  "channel": "Email",
+  "impact": "opened",
+  "subject": "Mailbox storage warning",
+  "sender": "it-helpdesk@kestrelmail-support.example",
+  "destination": "kestrelmail-support.example/quota?u=r.okafor",
+  "text": "Clicked the 'increase quota' button by mistake, it opened a login page. I did not type anything."
+ },
+ {
+  "id": 864,
+  "channel": "Other",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "",
+  "text": "Found a USB stick labelled 'Salaries 2027' in the car park and handed it to IT unopened."
+ },
+ {
+  "id": 19,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "RE: Confirm payroll details",
+  "sender": "PAYROLL@KVW-HR.EXAMPLE",
+  "destination": "https://kvw-hr-portal.example/login?ref=dec",
+  "text": "Reporting this. '...confirm your payroll details before 15 December to avoid delay...'"
+ },
+ {
+  "id": 671,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your festive hamper is waiting",
+  "sender": "winners@hamper-giveaway.example",
+  "destination": "hamper-giveaway.example/claim",
+  "text": "Reporting the hamper giveaway email, did not open the link."
+ },
+ {
+  "id": 549,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900456",
+  "destination": "swiftparcel-track.example/redeliver",
+  "text": "Same parcel text as everyone else: 'Your parcel could not be delivered. A redelivery fee of 1.99 is due.'"
+ },
+ {
+  "id": 785,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your password expires today",
+  "sender": "noreply@lakemail-secure.example",
+  "destination": "lakemail-secure.example/verify",
+  "text": "Your password expires today. To keep your current password, confirm here within 24 hours."
+ },
+ {
+  "id": 158,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900456",
+  "destination": "swiftparcel-track.example/redeliver",
+  "text": "Your parcel could not be delivered. A redelivery fee of 1.99 is due. Reschedule: swiftparcel-track.example/redeliver"
+ },
+ {
+  "id": 612,
+  "channel": "Email",
+  "impact": "opened",
+  "subject": "Ana Ruiz shared 'Rota January.docx' with you",
+  "sender": "docs@kvw-intranet-share.example",
+  "destination": "kvw-intranet-share.example/open/jan",
+  "text": "Ana Ruiz shared a document with you: Rota January.docx. Open document. I opened it and it asked for my login, I stopped there."
+ },
+ {
+  "id": 958,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "FYI suspicious message",
+  "sender": "payroll@kvw-hr.example",
+  "destination": "kvw-hr-portal.example",
+  "text": "FYI suspicious message re December payroll confirmation, sender not from kvwater.example."
+ }
+]
