@@ -19,6 +19,17 @@ function file(text: string, review: Item['review'], type: Item['type'] = 'intern
 }
 
 describe('An analyst reviews each matched claim in a typed record', () => {
+  it('keeps an explicitly reviewed observation separate from an article it mentions', () => {
+    const { item, portal } = file(
+      'Wire North reported a breach. Our own audit independently confirmed the portal was compromised.',
+      { C1: 'direct' },
+    )
+    expect(portal.firstHand).toContain(item.id)
+    expect(portal.roles[item.id]).toBe('origin')
+    expect(portal.tracedOrigins).toBe(2)
+    expect(portal.links.some(l => l.from === item.id && l.to === 'E-001')).toBe(true)
+  })
+
   it.each([
     'The staff portal was not compromised.',
     'We cannot confirm whether the staff portal was compromised.',

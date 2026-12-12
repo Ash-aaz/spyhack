@@ -95,10 +95,28 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
       {reviews.length > 0 && (
         <section className="registry-section">
           <h3 className="heading">Analyst review</h3>
-          {reviews.map(({ claim, choice }) => (
-            <p className="pencil" key={claim.id}>{claim.short} — {choice.label}
-              {choice.value === 'unverified' && ' (held out of findings)'}
-            </p>
+          <p id="item-review-help" className="label no-print">
+            Changes are saved immediately. Use Undo in the analyst log to reverse a decision.
+            {exclusion && ' This record stays excluded until you restore it.'}
+          </p>
+          {reviews.map(({ claim, options, choice }) => (
+            <div className="registry-bar" key={claim.id}>
+              <p className="pencil" aria-live="polite">{claim.short} — {choice.label}
+                {choice.value === 'unverified' && ' (held out of findings)'}
+              </p>
+              <select className="btn btn-small no-print" value={choice.value}
+                aria-label={'Review ' + claim.short + ' for ' + itemId} aria-describedby="item-review-help"
+                onChange={event => {
+                  const option = options.find(o => o.value === event.target.value)
+                  if (!option || option.value === choice.value) return
+                  echo.act({
+                    kind: 'review', itemId, claimId: claim.id, claimShort: claim.short,
+                    decision: option.value, label: option.label,
+                  })
+                }}>
+                {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </div>
           ))}
         </section>
       )}

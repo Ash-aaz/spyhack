@@ -113,7 +113,14 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
     // A claim can only be passed on by an item that carries it.
     const refs = explicit.filter((l) => inClaim.has(l.from) && inClaim.has(l.to))
     const out = new Map<string, string[]>()
-    for (const l of refs) out.set(l.from, [...(out.get(l.from) ?? []), l.to])
+    for (const l of refs) {
+      // A first-hand observation can cite the report it independently checked.
+      // Keep the link for inspection without treating the observation as a copy.
+      const source = byId.get(l.from)!
+      const review = source.review?.[claim.id]
+      if (isFirstHand(source) && (review === 'direct' || review === 'denial')) continue
+      out.set(l.from, [...(out.get(l.from) ?? []), l.to])
+    }
 
     const comps = components(ids, out)
     const compOf = new Map<string, number>()

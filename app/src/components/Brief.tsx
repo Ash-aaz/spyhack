@@ -22,10 +22,11 @@ function ParagraphEditor({ paragraph, base, stale, echo, close }: {
   const pending = echo.pendingEdit
   if (!pending) return null
   const { text } = pending
-  const { missing, excluded } = checkCitations(echo.current.derived, [{ text, template: base }])
+  const { missing, excluded, unverified } = checkCitations(echo.current.derived, [{ key: paragraph.key, text, template: base }])
   const error = !text.trim() ? 'Enter a paragraph or use the template.'
     : missing.length ? 'Check missing records in the inbox — ' + missing.join(', ')
-    : excluded.length ? 'Restore or remove excluded citations — ' + excluded.join(', ') : ''
+    : excluded.length ? 'Restore or remove excluded citations — ' + excluded.join(', ')
+    : unverified.length ? 'Review ' + unverified.join(', ') + ' in Item, or cite it in Gaps while unverified.' : ''
 
   return (
     <form className="no-print cable-editor" onSubmit={event => {
@@ -74,10 +75,11 @@ export function Brief({ echo, onSelect }: BriefProps) {
       const item = records.get(part)
       if (!item) return <strong key={index}>{part} [not in file]</strong>
       const excluded = derived.excluded.has(part)
-      const label = part + ' / ' + item.source.name + (excluded ? ' / excluded' : '')
+      const unverified = derived.unverified.has(part)
+      const label = part + ' / ' + item.source.name + (excluded ? ' / excluded' : unverified ? ' / unverified' : '')
       return <button key={index} type="button" className="link" title={label}
         aria-label={'Open ' + label} onClick={() => onSelect(part)}>
-        {part}{edited && excluded ? ' [excluded]' : ''}
+        {part}{edited && excluded ? ' [excluded]' : unverified ? ' [unverified]' : ''}
       </button>
     })
   }
@@ -154,6 +156,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
       <footer className="registry-section">
         {review.missing.length > 0 && <p role="alert">A cited record is missing. Correct its ID or restore the template before approval.</p>}
         {review.excluded.length > 0 && <p role="alert">Restore the excluded records or remove their citations before approval.</p>}
+        {review.unverified.length > 0 && <p role="alert">Review {review.unverified.join(', ')} in Item or move unverified citations to Gaps before approval.</p>}
         {approved && approval
           ? <p className="pencil">Approved by {approval.initials} / {dtg(approval.at)}</p>
           : <div className="registry-bar no-print">

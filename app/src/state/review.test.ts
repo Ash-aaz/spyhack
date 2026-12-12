@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { echoCase, manualItem, presetItems } from '../case'
-import { view, type Act, type Entry } from './log'
+import { describe as describeAction, view, type Act, type Entry } from './log'
 
 const now = new Date('2026-12-12T12:00:00Z')
 
@@ -20,6 +20,84 @@ function session() {
 }
 
 describe('brief review', () => {
+  const typedPortal = () => manualItem(echoCase, {
+    type: 'internal', source: { name: 'Review team', reliability: 'B' },
+    text: 'The staff portal was not compromised.', review: {},
+  }, echoCase.items, now)
+  const counter = {
+    kind: 'review', claimId: 'C1', claimShort: 'Alleged portal compromise',
+    itemId: 'E-026', decision: 'against', label: 'Counterevidence',
+  } as const
+
+  it('keeps typed decisions in the log without changing the filed record or reusing a withdrawn record', () => {
+    const { act } = session()
+    const item = typedPortal()
+    act({ kind: 'add', items: [item], label: 'a typed internal report' })
+    const checked = act(counter)
+    expect(describeAction(counter, [])).toBe('Reviewed E-026 for "Alleged portal compromise" — Counterevidence.')
+    expect(checked.derived.items.at(-1)?.review).toEqual({ C1: 'against' })
+    expect(item.review).toEqual({ C1: 'unverified' })
+    expect(act({ kind: 'undo', target: 2 }).derived.items.at(-1)?.review).toEqual({ C1: 'unverified' })
+    act(counter)
+    expect(act({ kind: 'undo', target: 1 }).derived.items.some(i => i.id === item.id)).toBe(false)
+  })
+
+  it('cannot apply later review decisions to records from the original case', () => {
+    const { act } = session()
+    const state = act({ ...counter, itemId: 'E-023' })
+    expect(state.derived.items).toEqual(echoCase.items)
+    expect(state.derived.items.find(i => i.id === 'E-023')?.review).toBeUndefined()
+  })
+
+  it('holds an analyst judgement citing unverified evidence until the record is reviewed', () => {
+    const { act, save, approve } = session()
+    act({ kind: 'add', items: [typedPortal()], label: 'a typed internal report' })
+    const before = save('judgement', 'Confirmed by E-026 and E-026.')
+    expect(before.review.unverified).toEqual(['E-026'])
+    expect(approve().approved).toBe(false)
+    const after = act(counter)
+    expect(after.review.unverified).toEqual([])
+    save('judgement', 'E-026 disputes the claim.')
+    expect(approve().approved).toBe(true)
+    const back = act({ kind: 'undo', target: 4 })
+    expect(back.approved).toBe(false)
+    expect(back.review.unverified).toEqual(['E-026'])
+  })
+
+  it('allows unverified material to be identified as a gap, without treating it as evidence', () => {
+    const { act, save, approve } = session()
+    act({ kind: 'add', items: [typedPortal()], label: 'a typed internal report' })
+    save('gaps', 'Check whether E-026 is reliable.')
+    expect(approve().approved).toBe(true)
+    expect(save('for', 'Consider E-026.').review.required).toBe(true)
+  })
+
+  it('cannot move evidence between paragraphs and reuse the old approval', () => {
+    const { save, approve } = session()
+    save('for', 'Source E-001.\n\nStaff report E-023.')
+    save('against', 'Review E-024.')
+    const signed = approve()
+    expect(signed.approved).toBe(true)
+    save('for', 'Source E-001.')
+    const moved = save('against', 'Staff report E-023.\n\nReview E-024.')
+    expect(moved.approved).toBe(false)
+    expect(moved.signature).not.toBe(signed.signature)
+  })
+
+  it('keeps the approved basis fixed when the analyst undoes earlier review events', () => {
+    const { act, save, approve } = session()
+    const words = 'Only the duty analyst has reviewed these sources.'
+    save('confidence', words)
+    act({ kind: 'confidence', claimId: 'C1', claimShort: 'Portal', level: 'high' })
+    save('confidence', words)
+    const signed = approve()
+    expect(signed.approved).toBe(true)
+    act({ kind: 'undo', target: 3 })
+    const restored = act({ kind: 'undo', target: 2 })
+    expect(restored.assessment.findings[0].confidence.level).toBe('low')
+    expect(restored.approved).toBe(false)
+  })
+
   it('suspends approval while a cited copy is excluded even when the six paragraphs are identical', () => {
     const { save, approve, act } = session()
     save('action', 'Check the City Ledger coverage (E-002).')
