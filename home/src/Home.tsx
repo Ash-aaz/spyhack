@@ -1,13 +1,13 @@
 // Cover page for the one ECHO site. Each desk is a separate build served under its own path.
-const built = new Set(((import.meta.env.VITE_DESKS as string | undefined) ?? 'registry,check,triage').split(',').filter(Boolean))
+const built = new Set(((import.meta.env.VITE_DESKS as string | undefined) ?? 'registry,check,response').split(',').filter(Boolean))
 
 const DESKS = [
   {
-    path: 'triage',
-    name: 'Triage',
+    path: 'response',
+    name: 'Response',
     stage: 'Collection and processing',
     question: 'Forty staff reports of suspicious messages have come in. How many campaigns is that, and which one first?',
-    does: 'Groups reports into campaigns by what they share, ranks them with reasons, and lets the analyst split, merge or overrule.',
+    does: 'Groups reports into campaigns by what they share, shows who needs a warning first and why, and lets the analyst split, merge or overrule.',
   },
   {
     path: 'registry',

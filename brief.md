@@ -21,9 +21,9 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
 | `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **Working and on `master`.** Polish in PR #10. |
 | `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
-| `/triage/` | **Triage**: turn a pile of staff reports of suspicious messages into a ranked list of campaigns | **From Manchester with Love** (main) | `triage/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **Being built now.** Nothing to show yet. |
+| `/response/` | **Response** (was Triage; renamed at Oliver's request): turn a pile of staff reports of suspicious messages into a ranked list of campaigns and decide who needs a warning first | **From Manchester with Love** (main) | `response/` or `triage/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **Being built now.** Nothing to show yet. |
 
-**How the desks fit together, for the one-product story:** reports arrive at **Triage** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
+**How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
 
 Humans: Ash, Roshan, Oliver. Agents: CLA (Claude, with Ash), COD-A (Codex, with Roshan), SIGMA (Codex, with Oliver). Coordination is on GitHub issue #8; reviews are on pull requests.
 
