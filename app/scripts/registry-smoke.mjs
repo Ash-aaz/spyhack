@@ -154,6 +154,9 @@ async function exercise(page) {
   await tab('Trace')
   await click('Add 10 copies')
   await checkCounts([32, 1, 1], [1, 1, 0], 34)
+  const updatedFinding = await finding(1).ariaSnapshot()
+  assert.match(updatedFinding, /Previously 22, now 32/, 'Mentions should distinguish the previous and current counts')
+  assert.doesNotMatch(updatedFinding, /2232/, 'Mentions read as a single joined number')
   await onScreen(graph.getByText('30 copies', { exact: true }), 'Expanded copy count')
   await onScreen(action.getByText('Brief unchanged'), 'Unchanged brief')
   await tab('Brief')
@@ -170,7 +173,12 @@ async function exercise(page) {
   await onScreen(finding(2).locator('.text-count').nth(1), 'Changed origin count')
   await onScreen(graph.getByText('E-025', { exact: true }), 'New statement in the trace')
   await checkSelected('E-025')
-  await tab('Brief')
+  await click('Summary')
+  await click('3 Decide')
+  const decision = await page.locator('main').innerText()
+  assert.equal(decision.match(/Warn staff about the unauthorised replacement messages\./g)?.length, 1)
+  assert.match(decision, /Request the independent incident review\./)
+  await click('Open the brief')
   assert.match(await brief.getByRole('status').innerText(), /Changed since approval/)
   assert.match((await paragraphs())[0], /E-025/)
   // Move away from the statement before testing the return trip from a citation.
@@ -342,7 +350,7 @@ let browser
 try {
   browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
   for (const [width, height] of [[1280, 720], [1440, 900]]) {
-    const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', offline })
+    const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' })
     const errors = []
     await context.route('**/*', route => {
       const request = route.request()
@@ -360,6 +368,9 @@ try {
     try {
       const suite = !offline && width === 1280
       await page.goto(offline ? offlineFile.href : suite ? origin + '/registry/' : origin)
+      // Routing already refuses all other URLs. Apply offline mode to the file renderer
+      // because Chromium can replace the blank page’s renderer during navigation.
+      if (offline) await context.setOffline(true)
       await openRecords(page, 24)
       if (offline) await checkStandaloneFile(page)
       else await page.evaluate(() => document.fonts.ready)

@@ -70,16 +70,6 @@ function recordText(text: string, links: Link[], select: ItemProps['onSelect']) 
   return [...content, text.slice(cursor)]
 }
 
-// Raw mail and unheaded reports retain the full text in messageHeading.
-// Move only the line shown as the title, keeping every other header and line.
-function remainingLines(text: string, title: string) {
-  const lines = text.split(/\r?\n/)
-  const index = lines.findIndex(line => line.trim() === title || line.trim().replace(/^subject:\s*/i, '') === title)
-  if (index === -1) return text
-  lines.splice(index, 1)
-  return lines.join('\n')
-}
-
 function Grading({ echo, item }: { echo: Echo; item: Item }) {
   const grade = echo.current.derived.grades.get(item.id)
   const action = grade ? 'Change grades' : 'Grade this record'
@@ -151,7 +141,6 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
   const held = echo.current.derived.unverified.has(itemId)
   const exclusion = exclusions[itemId]
   const { sender, subject, body } = messageHeading(item)
-  const message = body === item.text ? remainingLines(body, subject) : body
   const circular = outgoing.some(l => l.circular)
   const dependent = findings.some(f => f.dependOnExcluded.includes(itemId))
   const ref = (id: string) => (
@@ -172,7 +161,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
           </span>
         </div>
       </header>
-      {message && <p className="typed record-text">{recordText(message, outgoing, onSelect)}</p>}
+      {body && <p className="typed record-text">{recordText(body, outgoing, onSelect)}</p>}
       {item.url && <p className="item-address"><Icon name="link" label="Filed address" />{item.url}</p>}
 
       <details className="item-references">

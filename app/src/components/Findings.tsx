@@ -33,7 +33,8 @@ function Count({ label, now, before }: { label: string; now: number; before?: nu
   return (
     <div className="flex min-w-0 flex-col justify-between">
       <div className="label font-medium">{label}</div>
-      <div className="text-count font-semibold tabular-nums">
+      {changed && <span className="sr-only">Previously {before}, now {now}</span>}
+      <div className="text-count font-semibold tabular-nums" aria-hidden={changed}>
         {changed && <span className="struck mr-2 font-normal">{before}</span>}
         {now}
       </div>
