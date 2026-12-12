@@ -7,9 +7,10 @@ interface Steps {
   read: () => void
   compare: () => void
   review: () => void
+  threats: () => void
 }
 
-export function SideGuide({ file, reportId, read, compare, review }: Steps) {
+export function SideGuide({ file, reportId, read, compare, review, threats }: Steps) {
   const [open, setOpen] = useState(true)
   return (
     <section className="paper side-guide" aria-labelledby="guide-heading">
@@ -29,6 +30,7 @@ export function SideGuide({ file, reportId, read, compare, review }: Steps) {
           ? ' or copy the text you approved.'
           : ' and check its sources before approval.'}</li>
       </ol>
+      <button className="link safety-link" onClick={threats}>Threats and defences</button>
     </section>
   )
 }
@@ -36,6 +38,8 @@ export function SideGuide({ file, reportId, read, compare, review }: Steps) {
 export function Guide() {
   return (
     <div className="guide">
+      <h3>NCSC AI3</h3>
+      <p>We are testing how AI can help security teams prioritise reports while each analyst can see the evidence and challenge the recommendation.</p>
       <h3>Choose a file from the queue</h3>
       <p>Response groups 40 fictional reports from Northbridge staff into files. Each file may describe one incident. Start with <strong>Review first</strong> and compare it with <strong>Most reported</strong>. Sorting by <strong>Volume</strong> changes the order but leaves the urgency of each file alone.</p>
       <p>To try your own example, choose <strong>Add report</strong>, enter fictional report text and select the action the person took. Check where the report will go before you choose <strong>File report</strong>.</p>
@@ -50,10 +54,27 @@ export function Guide() {
       <p>Open <strong>Staff warning</strong> and follow the report numbers to check the draft. Use <strong>Edit wording</strong> to correct it. <strong>Approve locally</strong> lets you copy the warning. Editing it again withdraws approval. Response never sends the warning or blocks an address.</p>
       <h3>Read the marks</h3>
       <p className="typed">Black type shows the original report.</p>
-      <p className="machine grouping">Violet dashes mark rule suggestions and template drafts. The desk uses no language model.</p>
+      <p className="machine grouping">Violet dashes mark suggestions from rules and optional Gemini reviews. Open <strong>AI review</strong> to see which data would leave the desk before you choose.</p>
       <p className="pencil">Blue pencil shows your decisions under the exercise initials AJ.</p>
       <h3>Undo a change or start again</h3>
       <p>Use <strong>Undo last</strong> to reverse up to 50 changes. Reloading clears the exercise. Choose <strong>Open cases</strong> to switch between named cases saved in this browser or delete one. Export and duplicate copy reports only. Keep copies and printouts private.</p>
     </div>
   )
+}
+
+export function Threats() {
+  return <div className="guide">
+    <h3>Instructions hidden in a report</h3>
+    <p>We give Gemini a fixed task and check that each quotation appears in its cited report. Suggestions cannot merge files or change urgency by themselves. A real quote can still support a wrong conclusion.</p>
+    <h3>Repeated reports</h3>
+    <p>Urgency follows reported impact. Sending more copies does not increase it. The register holds 200 reports, so duplicates can still use up space.</p>
+    <h3>Misleading sender details</h3>
+    <p>The desk compares reported addresses and telephone numbers. It cannot confirm who sent a message or whether the reported action happened.</p>
+    <h3>Report text leaving the organisation</h3>
+    <p>Use fictional data only. The local rules do not send reports to a model. Choosing <strong>Ask Gemini</strong> sends report IDs, their full text and the selected report IDs through our server to Google. There is no automatic removal of personal details from that text.</p>
+    <h3>Pasted markup and links</h3>
+    <p>The desk displays reports as text and never opens their links. Warning checks reject common address formats, but cannot detect every disguised address.</p>
+    <h3>Remaining limits</h3>
+    <p>We cannot guarantee correct grouping or detect every urgent report. The local wording cues are in English. This exercise has no access controls for real staff records. Copies and printouts leave the desk under your control.</p>
+  </div>
 }

@@ -97,6 +97,21 @@ it('splits plain text at blank lines and separators without inferring reported a
   }
 })
 
+it('restores an adopted model draft with its actual report quotation and no approval', () => {
+  const item = newCase('Review', parseCase(example, time), time.getTime())
+  const selected = item.desk.selected
+  const report = item.desk.files.find(f => f.id === selected)!.reports[0]
+  const action = { kind: 'adopt', text: 'Verify the message with the office before responding.', reportId: report.id, quote: report.text }
+  const reopen = (draft: unknown) => restoreCase(item.id, JSON.stringify({
+    ...item.source, actions: [{ selected, when: time.getTime(), action: draft }],
+  })).desk.files.find(f => f.id === selected)!
+  expect(reopen(action).modelSource).toEqual({ reportId: report.id, quote: report.text })
+  expect(reopen(action).draft).toBe(action.text)
+  expect(reopen(action).approved).toBeUndefined()
+  expect(() => reopen({ ...action, quote: 'Invented quotation' })).toThrow()
+  expect(() => reopen({ ...action, quote: 12 })).toThrow()
+})
+
 it('replays decisions, selection and undo while exports carry only the report fields', () => {
   const item = newCase('Bookings', parseCase(example, time), time.getTime())
   const event = { action: { kind: 'approve' }, when: time.getTime(), selected: item.desk.selected }

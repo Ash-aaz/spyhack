@@ -7,6 +7,7 @@ export interface CaseFile {
   grouping?: string
   override?: { level: Priority, note: string }
   draft?: string
+  modelSource?: { reportId: string, quote: string }
   approved?: string
 }
 

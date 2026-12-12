@@ -65,7 +65,7 @@ export function warningCopy(file: CaseFile) {
     file.approved ? `Reviewed locally ${file.approved}` : 'DRAFT / for review only',
     '', warningText(file), '',
     'Reports on file / ' + file.reports.map(r => r.id).join(', '),
-    file.draft ? 'Analyst wording' : 'Machine draft', banner,
+    file.modelSource ? 'Gemini draft / ' + file.modelSource.reportId : file.draft ? 'Analyst wording' : 'Machine draft', banner,
   ].join('\n')
 }
 

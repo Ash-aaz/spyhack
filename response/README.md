@@ -2,7 +2,7 @@
 
 **Fictional exercise.** Response helps the duty analyst decide which staff need help first. Northbridge has 40 reports. Twelve concern an annual training notice, but one of the two payroll reports says a member of staff has already shared bank details.
 
-Response is one desk on the ECHO site. Start on `/response/` for the Manchester challenge. The [NCSC AI3 question](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) motivates a transparent baseline for prioritising reports under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. The prototype uses local rules. It cannot establish that a message is genuine or that the sender controls the reported mailbox.
+Response is one desk on the ECHO site. Start on `/response/` for the Manchester challenge. The [NCSC AI3 question](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) motivates a transparent baseline for prioritising reports under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. The prototype uses local rules by default. An analyst can request an optional Gemini review. It cannot establish that a message is genuine or that the sender controls the reported mailbox.
 
 ## Run the desk
 
@@ -68,13 +68,21 @@ npm run --silent evaluate < /path/to/fictional-reports.json
 npm run test:browser
 ```
 
-The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files under a loopback sub-path, rejects external requests, disconnects each browser context after loading, and simulates an unavailable clipboard. It checks both 1280×720 and 1440×900.
+The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files on loopback, exercises the desk offline, simulates an unavailable clipboard and intercepts model requests with test responses. It checks both 1280×720 and 1440×900.
 
 The evaluator accepts a JSON array of at most 200 records (4 MiB). Use unique integer IDs from 1 to 999 and blank strings for missing optional fields. The fields `channel` and `impact` use the choices in [records.ts](src/records.ts). The result gives rejected rows and ranked groups with their member IDs, decisive report and reason. The evaluator does not load the exercise or its answer key.
 
 ```json
 [{"id":1,"channel":"Email","impact":"unknown","subject":"Winter room booking","sender":"office@centre.example","destination":"rooms.centre.example","text":"A booking reminder was reported."}]
 ```
+
+## Optional AI review
+
+Select a file and open **AI review** to see the scope before clicking **Ask Gemini**. Only this button sends data to `/api/model/` for Google Gemini. The request contains IDs and full report text for up to 80 reports, selected file first, and the IDs of the reports under review. Details entered in free text are shared. Only use fictional examples.
+
+Expand each quotation to inspect the original report. The server and client check citations. An exact quote can still support a mistaken conclusion. Review both sides before merging. A proposed urgency or draft requires a separate decision. Approval is always local. Rejections are remembered for that report grouping until another review or reset.
+
+The standalone preview has no model endpoint. Cancelling, a missing service or a 25-second client timeout leaves local rules available. **Threats and defences** explains the limits of the checks.
 
 ## Operating boundaries
 

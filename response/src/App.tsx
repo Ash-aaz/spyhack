@@ -10,20 +10,23 @@ import { useCaseBook } from './caseBook'
 import { OpenCases } from './OpenCases'
 import { alternatives, orderFiles } from './files'
 import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
-import { Guide, SideGuide } from './Guide'
+import { Guide, SideGuide, Threats } from './Guide'
+import { ModelReview } from './ModelReview'
+import type { Suggestions } from './model'
 import { Findings, Queue } from './panels'
 import { capacity } from './records'
 import { Warning } from './WarningSheet'
 import { CaseLoader } from './CaseLoader'
 
-const views = ['Evidence', 'Report', 'Staff warning'] as const
+const views = ['Evidence', 'Report', 'Staff warning', 'AI review'] as const
 type View = typeof views[number]
-type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' | 'load' | 'cases' }
+type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' | 'load' | 'cases' | 'threats' }
   | { kind: 'leave', href: string }
 const titles = {
   add: 'Add a staff report', split: 'Split a report', merge: 'Merge files', edit: 'Edit warning',
   help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency', leave: 'Leave Response?',
   load: 'New case', cases: 'Open cases',
+  threats: 'Threats and defences',
 }
 
 const desks = [
@@ -69,6 +72,8 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const tabs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({})
   const panel = useRef<HTMLDivElement>(null)
+  const reviews = useRef(new Map<string, Suggestions>())
+  const reviewKey = desk.selected + '/' + desk.files.map(f => f.reports.map(r => r.id).join(',')).join('|')
   const orders = useMemo(() => orderFiles(desk.files), [desk.files])
   const selected = orders.urgency.find(row => row.file.id === desk.selected)!
   const { file, reason } = selected
@@ -98,9 +103,11 @@ export default function App() {
     setNotice(next.log.at(-1)?.text || '')
     if (action.kind === 'add' || action.kind === 'merge' || action.kind === 'split') show('Evidence')
     if (action.kind === 'undo') show(view === 'Staff warning' ? view : 'Evidence')
-    if (action.kind === 'approve' || action.kind === 'edit') show('Staff warning')
+    if (action.kind === 'approve' || action.kind === 'edit' || action.kind === 'adopt') show('Staff warning')
+    if (action.kind === 'rank' && view === 'AI review') show('Evidence')
   }
   function changeCase() {
+    reviews.current.clear()
     setResetCount(count => count + 1)
     setEncore(false)
     setModal(undefined)
@@ -144,6 +151,7 @@ export default function App() {
         <div className="queue-column" key={resetCount}>
           <Queue orders={orders} desk={desk} choose={choose} />
           <SideGuide file={file} reportId={report.id} read={() => followStep('Report')}
+            threats={() => setModal({ kind: 'threats' })}
             compare={() => followStep('Evidence')} review={() => followStep('Staff warning')} />
         </div>
         <section className="folder" aria-label="Selected file">
@@ -151,13 +159,19 @@ export default function App() {
             {views.map(tab => <button key={tab} ref={node => { tabs.current[tab] = node }}
               aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
           </nav>
-          <div className="paper panel scroll" key={resetCount + file.id + view} ref={panel}>
+          <div className="paper panel scroll" key={resetCount + '/' + file.id} ref={panel}>
             {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
               keptApart={desk.keptApart} separate={fileId => commit({ kind: 'keep-apart', fileId })}
               merge={fileId => setModal({ kind: 'merge', fileId })} review={() => show('Staff warning')} />}
             {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
             {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
               edit={() => setModal({ kind: 'edit' })} approve={() => commit({ kind: 'approve' })} />}
+            <div hidden={view !== 'AI review'}>
+              <ModelReview key={resetCount + '/' + reviewKey} cached={() => reviews.current.get(reviewKey)}
+                remember={value => { reviews.current.set(reviewKey, value) }}
+                file={file} desk={desk} commit={commit} rules={() => show('Evidence')}
+                merge={fileId => setModal({ kind: 'merge', fileId })} />
+            </div>
           </div>
         </section>
         <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
@@ -172,6 +186,7 @@ export default function App() {
         {modal.kind === 'help' && <Guide />}
         {modal.kind === 'load' && <CaseLoader book={book} done={changeCase} />}
         {modal.kind === 'cases' && <OpenCases book={book} done={changeCase} create={() => setModal({ kind: 'load' })} />}
+        {modal.kind === 'threats' && <Threats />}
         {modal.kind === 'leave' && <>
           <p>This tab has local changes. Leaving will clear practice changes and any custom changes marked as only in this tab.</p>
           <a className="btn primary" href={modal.href}>Leave Response</a>

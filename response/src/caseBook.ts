@@ -56,7 +56,9 @@ export function restoreCase(id: string, raw: string): ResponseCase {
     || !Array.isArray(source.actions) || !Number.isSafeInteger(source.when)) throw new Error('Invalid saved case.')
   let desk = start(parseCase(source.reports, new Date(source.when)))
   for (const { selected, when, action } of source.actions) {
-    if (!Number.isSafeInteger(when) || !action || !['add', 'split', 'merge', 'rank', 'edit', 'approve', 'undo', 'keep-apart'].includes(action.kind)
+    if (!Number.isSafeInteger(when) || !action || !['add', 'split', 'merge', 'rank', 'edit', 'approve', 'undo', 'keep-apart', 'adopt'].includes(action.kind)
+      || (action.kind === 'adopt' && (typeof action.text !== 'string'
+        || typeof action.reportId !== 'string' || typeof action.quote !== 'string'))
       || (action.kind === 'keep-apart' && typeof action.fileId !== 'string')
       || (action.kind === 'add' && typeof action.input?.impact !== 'string')
       || (action.kind === 'edit' && typeof action.text !== 'string')
