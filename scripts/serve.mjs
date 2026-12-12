@@ -1,7 +1,7 @@
 // Serves the assembled dist/ on http://127.0.0.1:4173 with no dependencies, to check the one site offline.
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join, normalize } from 'node:path'
+import { extname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url))
@@ -9,11 +9,21 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const port = Number(process.env.PORT ?? 4173)
 
 createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '')
+  // URLs use forward slashes even when the preview is running on Windows.
+  let url, path
+  try {
+    url = new URL(req.url, 'http://127.0.0.1')
+    path = posix.normalize(decodeURIComponent(url.pathname).replaceAll('\\', '/'))
+  } catch {
+    return res.writeHead(400).end('Invalid URL')
+  }
   let file = join(dist, path)
   if (!file.startsWith(dist)) return res.writeHead(403).end()
   if (existsSync(file) && statSync(file).isDirectory()) {
-    if (!path.endsWith('/')) return res.writeHead(308, { Location: path + '/' }).end()
+    if (!path.endsWith('/')) {
+      const location = path.split('/').map(encodeURIComponent).join('/') + '/' + url.search
+      return res.writeHead(308, { Location: location }).end()
+    }
     file = join(file, 'index.html')
   }
   if (!existsSync(file)) return res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found')
