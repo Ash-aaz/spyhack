@@ -1,0 +1,457 @@
+{
+  "title": "Operation ECHO",
+  "organisation": "Northbridge",
+  "question": "Should we warn staff that the portal is compromised?",
+  "urgency": "PRIORITY",
+  "from": "DUTY ANALYST",
+  "to": "INCIDENT LEAD",
+  "subject": "NORTHBRIDGE STAFF PORTAL",
+  "claims": [
+    {
+      "id": "C1",
+      "short": "Alleged portal compromise",
+      "claim": "The Northbridge staff portal has been compromised.",
+      "supportPatterns": [
+        "\\bcompromised?\\b",
+        "\\bbreach(ed)?\\b",
+        "\\bunauthori[sz]ed access\\b"
+      ],
+      "againstPatterns": [
+        "insufficient to establish",
+        "has not established",
+        "no evidence of",
+        "found no "
+      ],
+      "judgementSupported": "A first-hand record indicates that the staff portal has been compromised.",
+      "judgementUnverified": "The breach is unverified.",
+      "gaps": [
+        {
+          "text": "[compromise unverified]",
+          "closedWhenFirstHand": true
+        },
+        {
+          "text": "[incident review incomplete]",
+          "cite": "insufficient to establish"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "short": "Replacement messages",
+      "claim": "Staff are receiving messages that announce a replacement portal Northbridge did not authorise.",
+      "supportPatterns": [
+        "replacement (staff )?portal",
+        "announcing a replacement"
+      ],
+      "againstPatterns": [],
+      "judgementSupported": "Staff are receiving messages that announce a replacement portal.",
+      "judgementUnverified": "Reports of messages announcing a replacement portal have no first-hand record.",
+      "gaps": [
+        {
+          "text": "[authorisation unknown]",
+          "closedBy": "authorised no replacement",
+          "closedText": "Unauthorised replacement.",
+          "id": "authorisation"
+        }
+      ]
+    }
+  ],
+  "decision": [
+    {
+      "claim": "C1",
+      "requires": "first-hand",
+      "judgement": "Warn staff that the portal may be compromised and tell them not to sign in until the review is complete.",
+      "nextAction": "Suspend sign-in to the staff portal. Complete the independent incident review. Keep any warning about replacement messages in force."
+    },
+    {
+      "claim": "C2",
+      "requires": "gap-closed",
+      "gap": "authorisation",
+      "judgement": "Warn staff about the unauthorised replacement messages.",
+      "nextAction": "Warn staff about the unauthorised replacement messages. Request the independent incident review."
+    },
+    {
+      "claim": "C2",
+      "requires": "first-hand",
+      "judgement": "Caution staff while we check the replacement messages.",
+      "nextAction": "Advise staff to pause before acting on the messages. Ask the registry whether a replacement was authorised."
+    },
+    {
+      "judgement": "Hold any staff warning. Neither finding rests on a first-hand record.",
+      "nextAction": "Obtain a first-hand record for either finding before issuing a warning."
+    }
+  ],
+  "items": [
+    {
+      "id": "E-001",
+      "type": "article",
+      "time": "2026-12-12T09:06:00Z",
+      "source": {
+        "name": "Wire North",
+        "reliability": "F"
+      },
+      "url": "wirenorth.example/northbridge-portal",
+      "text": "Northbridge staff portal may have been compromised\n\nThe staff portal at Northbridge may have been compromised before the morning shift. A correspondent reports a loss of access. No supporting record was supplied.\n\nUpdate 0926Z: The Gazette has since confirmed the report."
+    },
+    {
+      "id": "E-002",
+      "type": "article",
+      "time": "2026-12-12T09:07:00Z",
+      "source": {
+        "name": "City Ledger",
+        "reliability": "D"
+      },
+      "url": "cityledger.example/northbridge-portal-report",
+      "text": "Possible compromise at Northbridge\n\nOur report of a possible compromise at Northbridge repeats Wire North (wirenorth.example/northbridge-portal). We have no independent confirmation."
+    },
+    {
+      "id": "E-003",
+      "type": "article",
+      "time": "2026-12-12T09:08:00Z",
+      "source": {
+        "name": "The Gazette",
+        "reliability": "C"
+      },
+      "url": "thegazette.example/northbridge",
+      "text": "Northbridge portal compromised, reports say\n\nAccording to Wire North, the staff portal at Northbridge may have been compromised before the morning shift. City Ledger carries the same report. The Gazette has asked Northbridge for comment."
+    },
+    {
+      "id": "E-004",
+      "type": "article",
+      "time": "2026-12-12T09:09:00Z",
+      "source": {
+        "name": "Quay News",
+        "reliability": "D"
+      },
+      "url": "quaynews.example/northbridge-portal",
+      "text": "Second outlet confirms Northbridge compromise\n\nThe Gazette reports that the Northbridge staff portal has been compromised (thegazette.example/northbridge). Staff are said to be changing passwords."
+    },
+    {
+      "id": "E-005",
+      "type": "social",
+      "time": "2026-12-12T09:10:00Z",
+      "source": {
+        "name": "@northbridge_watch",
+        "reliability": "F"
+      },
+      "handle": "@northbridge_watch",
+      "text": "A possible staff portal compromise at Northbridge, reported by Wire North: wirenorth.example/northbridge-portal"
+    },
+    {
+      "id": "E-006",
+      "type": "social",
+      "time": "2026-12-12T09:11:00Z",
+      "source": {
+        "name": "@labrat_dee",
+        "reliability": "F"
+      },
+      "handle": "@labrat_dee",
+      "text": "RT @northbridge_watch: A possible staff portal compromise at Northbridge, reported by…"
+    },
+    {
+      "id": "E-007",
+      "type": "social",
+      "time": "2026-12-12T09:12:00Z",
+      "source": {
+        "name": "@quietcarrier",
+        "reliability": "F"
+      },
+      "handle": "@quietcarrier",
+      "text": "Northbridge staff portal compromised? wirenorth.example/northbridge-portal"
+    },
+    {
+      "id": "E-008",
+      "type": "social",
+      "time": "2026-12-12T09:13:00Z",
+      "source": {
+        "name": "@northquay_news",
+        "reliability": "F"
+      },
+      "handle": "@northquay_news",
+      "text": "Possible compromise at Northbridge, per City Ledger: cityledger.example/northbridge-portal-report"
+    },
+    {
+      "id": "E-009",
+      "type": "social",
+      "time": "2026-12-12T09:14:00Z",
+      "source": {
+        "name": "@dr_okafor_lab",
+        "reliability": "F"
+      },
+      "handle": "@dr_okafor_lab",
+      "text": "RT @northquay_news: Possible compromise at Northbridge, per…"
+    },
+    {
+      "id": "E-010",
+      "type": "social",
+      "time": "2026-12-12T09:15:00Z",
+      "source": {
+        "name": "@salford_sam",
+        "reliability": "F"
+      },
+      "handle": "@salford_sam",
+      "text": "Northbridge compromise now reported by a second outlet: thegazette.example/northbridge"
+    },
+    {
+      "id": "E-011",
+      "type": "social",
+      "time": "2026-12-12T09:16:00Z",
+      "source": {
+        "name": "@northbridge_watch",
+        "reliability": "F"
+      },
+      "handle": "@northbridge_watch",
+      "text": "More coverage of the Northbridge portal compromise: thegazette.example/northbridge"
+    },
+    {
+      "id": "E-012",
+      "type": "social",
+      "time": "2026-12-12T09:17:00Z",
+      "source": {
+        "name": "@griddle_and_code",
+        "reliability": "F"
+      },
+      "handle": "@griddle_and_code",
+      "text": "RT @salford_sam: Northbridge compromise now reported by a second outlet…"
+    },
+    {
+      "id": "E-013",
+      "type": "social",
+      "time": "2026-12-12T09:18:00Z",
+      "source": {
+        "name": "@thelabnextdoor",
+        "reliability": "F"
+      },
+      "handle": "@thelabnextdoor",
+      "text": "Northbridge staff portal compromised, says Wire North. wirenorth.example/northbridge-portal"
+    },
+    {
+      "id": "E-014",
+      "type": "social",
+      "time": "2026-12-12T09:19:00Z",
+      "source": {
+        "name": "@openbench_uk",
+        "reliability": "F"
+      },
+      "handle": "@openbench_uk",
+      "text": "Third outlet on the Northbridge portal compromise: quaynews.example/northbridge-portal"
+    },
+    {
+      "id": "E-015",
+      "type": "social",
+      "time": "2026-12-12T09:20:00Z",
+      "source": {
+        "name": "@nightshift_pi",
+        "reliability": "F"
+      },
+      "handle": "@nightshift_pi",
+      "text": "RT @openbench_uk: Third outlet on the Northbridge portal compromise…"
+    },
+    {
+      "id": "E-016",
+      "type": "social",
+      "time": "2026-12-12T09:21:00Z",
+      "source": {
+        "name": "@irwell_owl",
+        "reliability": "F"
+      },
+      "handle": "@irwell_owl",
+      "text": "Wire North says the Northbridge staff portal may have been compromised. wirenorth.example/northbridge-portal"
+    },
+    {
+      "id": "E-017",
+      "type": "email",
+      "time": "2026-12-12T09:22:00Z",
+      "source": {
+        "name": "Staff 1",
+        "reliability": "F"
+      },
+      "text": "From: [staff member 1]\nTo: Service desk\nSubject: Fwd: Northbridge staff portal may have been compromised\n\nForwarded clipping from Wire North: wirenorth.example/northbridge-portal\n\nHas the staff portal been compromised?"
+    },
+    {
+      "id": "E-018",
+      "type": "email",
+      "time": "2026-12-12T09:23:00Z",
+      "source": {
+        "name": "Staff 2",
+        "reliability": "F"
+      },
+      "text": "From: [staff member 2]\nTo: Service desk\nSubject: Is the portal compromised?\n\nA colleague sent me this from Wire North: wirenorth.example/northbridge-portal\n\nShould I change my password?"
+    },
+    {
+      "id": "E-019",
+      "type": "email",
+      "time": "2026-12-12T09:24:00Z",
+      "source": {
+        "name": "Staff 3",
+        "reliability": "F"
+      },
+      "text": "From: [staff member 3]\nTo: Service desk\nSubject: Fwd: Northbridge portal compromised, reports say\n\nForwarded from The Gazette: thegazette.example/northbridge\n\nIs this true?"
+    },
+    {
+      "id": "E-020",
+      "type": "email",
+      "time": "2026-12-12T09:25:00Z",
+      "source": {
+        "name": "Staff 4",
+        "reliability": "F"
+      },
+      "text": "From: [staff member 4]\nTo: Service desk\nSubject: Portal compromise report\n\nSeen on social media, linking to wirenorth.example/northbridge-portal\n\nPlease advise whether the portal is safe to use."
+    },
+    {
+      "id": "E-021",
+      "type": "email",
+      "time": "2026-12-12T09:26:00Z",
+      "source": {
+        "name": "Staff 5",
+        "reliability": "F"
+      },
+      "text": "From: [staff member 5]\nTo: Service desk\nSubject: Fwd: Possible compromise at Northbridge\n\nForwarded clipping from City Ledger: cityledger.example/northbridge-portal-report\n\nDo we need to do anything?"
+    },
+    {
+      "id": "E-022",
+      "type": "email",
+      "time": "2026-12-12T09:27:00Z",
+      "source": {
+        "name": "Staff 6",
+        "reliability": "F"
+      },
+      "text": "From: [staff member 6]\nTo: Service desk\nSubject: Portal\n\nSeveral colleagues heard the staff portal was compromised before the morning shift. Can anyone confirm this?"
+    },
+    {
+      "id": "E-023",
+      "type": "internal",
+      "time": "2026-12-12T09:28:00Z",
+      "source": {
+        "name": "Service desk",
+        "reliability": "B"
+      },
+      "text": "Service desk record\n\nWe received staff reports of messages announcing a replacement portal. We have preserved the messages for review. Their authorisation is unknown."
+    },
+    {
+      "id": "E-024",
+      "type": "internal",
+      "time": "2026-12-12T09:29:00Z",
+      "source": {
+        "name": "Case review",
+        "reliability": "B"
+      },
+      "text": "Case review note\n\nThe material reviewed so far is insufficient to establish whether the portal was compromised. The independent incident review is still open."
+    }
+  ],
+  "presets": [
+    {
+      "id": "copies",
+      "label": "Add 10 copies",
+      "logLabel": "ten copies",
+      "items": [
+        {
+          "type": "social",
+          "source": {
+            "name": "@deansgate_dev",
+            "reliability": "F"
+          },
+          "handle": "@deansgate_dev",
+          "text": "Northbridge staff portal may have been compromised: wirenorth.example/northbridge-portal"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@pipette_pete",
+            "reliability": "F"
+          },
+          "handle": "@pipette_pete",
+          "text": "RT @northbridge_watch: A possible staff portal compromise at Northbridge, reported by…"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@ancoats_admin",
+            "reliability": "F"
+          },
+          "handle": "@ancoats_admin",
+          "text": "Seeing this everywhere. Northbridge portal compromise: thegazette.example/northbridge"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@rochdale_rx",
+            "reliability": "F"
+          },
+          "handle": "@rochdale_rx",
+          "text": "Wire North on a possible compromise at Northbridge. wirenorth.example/northbridge-portal"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@lab_coat_liv",
+            "reliability": "F"
+          },
+          "handle": "@lab_coat_liv",
+          "text": "RT @salford_sam: Northbridge compromise now reported by a second outlet…"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@stretford_sec",
+            "reliability": "F"
+          },
+          "handle": "@stretford_sec",
+          "text": "Northbridge portal compromised, three outlets now: quaynews.example/northbridge-portal"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@bolton_bytes",
+            "reliability": "F"
+          },
+          "handle": "@bolton_bytes",
+          "text": "A possible compromise of the Northbridge staff portal. Source: wirenorth.example/northbridge-portal"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@hulme_hacks",
+            "reliability": "F"
+          },
+          "handle": "@hulme_hacks",
+          "text": "RT @irwell_owl: Wire North says the Northbridge staff portal may have been compromised…"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@whalley_range_it",
+            "reliability": "F"
+          },
+          "handle": "@whalley_range_it",
+          "text": "City Ledger also has the Northbridge compromise: cityledger.example/northbridge-portal-report"
+        },
+        {
+          "type": "social",
+          "source": {
+            "name": "@chorlton_chem",
+            "reliability": "F"
+          },
+          "handle": "@chorlton_chem",
+          "text": "Northbridge staff portal compromised? Reported here: wirenorth.example/northbridge-portal"
+        }
+      ]
+    },
+    {
+      "id": "statement",
+      "label": "Add record",
+      "logLabel": "the Registry statement",
+      "fixedId": "E-025",
+      "items": [
+        {
+          "type": "statement",
+          "source": {
+            "name": "Northbridge Registry",
+            "reliability": "A"
+          },
+          "text": "Statement\n\nNorthbridge Registry has authorised no replacement staff portal. The messages announcing a replacement do not represent our instructions. The separate incident review continues."
+        }
+      ]
+    }
+  ]
+}
