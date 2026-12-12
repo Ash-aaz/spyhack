@@ -1,9 +1,14 @@
 import type { Assessment, CaseFile, Item, Level, ReviewDecision } from '../engine/types'
 import { assess, isFirstHand, matchClaims } from '../engine/assess'
 import { draftBrief, type Paragraph } from '../engine/brief'
+import { rebuildClaims, type CustomInput } from '../case/custom'
+import { asReviewedLink, validLink, type LinkSuggestion } from '../case/suggestions'
 
 /** One analyst action. The log is append-only: undoing adds a line, it never removes one. */
 export type Act =
+  | { kind: 'claims'; claims: NonNullable<CustomInput['claims']>; question: string; suggestion?: string }
+  | { kind: 'model'; key: string; label: string; accepted: boolean; link?: LinkSuggestion }
+  | { kind: 'first-hand'; itemId: string; value: boolean }
   | { kind: 'exclude'; itemId: string }
   | { kind: 'restore'; itemId: string }
   | { kind: 'add'; items: Item[]; label: string }
@@ -20,9 +25,15 @@ export interface Entry {
   at: string
   initials: string
   act: Act
+  /** A decision must not transfer to a different definition of C1 after an undo. */
+  claimVersion?: number
 }
 
 export interface Derived {
+  file: CaseFile
+  claimVersion: number
+  decisions: Map<string, boolean>
+  acceptedLinks: LinkSuggestion[]
   items: Item[]
   /** Typed first-hand records still awaiting a decision on every matched claim. */
   unverified: Set<string>
@@ -39,11 +50,31 @@ export interface Derived {
 export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
   const undone = new Set<number>()
   for (const e of entries) if (e.act.kind === 'undo') undone.add(e.act.target)
-  const d: Derived = { items: [...caseFile.items], unverified: new Set(), excluded: new Set(), exclusions: {}, analystConfidence: {}, edits: {}, undone }
+  const d: Derived = { file: caseFile, claimVersion: 0, decisions: new Map(), acceptedLinks: [], items: [...caseFile.items], unverified: new Set(), excluded: new Set(), exclusions: {}, analystConfidence: {}, edits: {}, undone }
   for (const e of entries) {
     if (undone.has(e.id)) continue
     const a = e.act
+    const sameClaims = (e.claimVersion ?? 0) === d.claimVersion
     switch (a.kind) {
+      case 'claims':
+        d.file = rebuildClaims(d.file, a.claims, a.question)
+        if (a.suggestion) d.decisions.set(a.suggestion, true)
+        d.claimVersion = e.id
+        d.items = d.items.map(item => isFirstHand(item) ? { ...item, review: {} } : item)
+        d.analystConfidence = {}
+        d.approval = undefined
+        break
+      case 'model': {
+        d.decisions.set(a.key, a.accepted)
+        const link = a.accepted && validLink(a.link, d.items)
+        if (link) d.acceptedLinks.push(link)
+        break
+      }
+      case 'first-hand':
+        d.items = d.items.map(item => item.id === a.itemId
+          ? { ...item, firstHand: a.value, review: a.value ? {} : undefined } : item)
+        d.approval = undefined
+        break
       case 'exclude':
         d.excluded.add(a.itemId)
         d.exclusions[a.itemId] = { at: e.at, initials: e.initials }
@@ -53,7 +84,7 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
         delete d.exclusions[a.itemId]
         break
       case 'add':
-        d.items.push(...a.items)
+        d.items.push(...a.items.map(item => !sameClaims && isFirstHand(item) ? { ...item, review: {} } : item))
         // A record filed now cannot carry an exclusion made before it existed.
         for (const i of a.items) {
           d.excluded.delete(i.id)
@@ -64,13 +95,13 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
         const index = d.items.findIndex(i => i.id === a.itemId)
         const item = d.items[index]
         // The original entry must survive an undo. Its addition may itself have been undone.
-        if (item?.review !== undefined && isFirstHand(item)) {
+        if (sameClaims && item?.review !== undefined && isFirstHand(item)) {
           d.items[index] = { ...item, review: { ...item.review, [a.claimId]: a.decision } }
         }
         break
       }
       case 'confidence':
-        d.analystConfidence[a.claimId] = a.level
+        if (sameClaims) d.analystConfidence[a.claimId] = a.level
         break
       case 'edit':
         d.edits[a.key] = { text: a.text, base: a.base }
@@ -79,7 +110,7 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
         delete d.edits[a.key]
         break
       case 'approve':
-        d.approval = { at: e.at, initials: e.initials, signature: a.signature }
+        if (sameClaims) d.approval = { at: e.at, initials: e.initials, signature: a.signature }
         break
       case 'undo':
         break
@@ -87,7 +118,7 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
   }
   for (const item of d.items) {
     if (!isFirstHand(item) || item.review === undefined) continue
-    const matches = matchClaims(item, caseFile.claims)
+    const matches = matchClaims(item, d.file.claims)
     if (matches.length && matches.every(m => (item.review?.[m.claimId] ?? 'unverified') === 'unverified')) {
       d.unverified.add(item.id)
     }
@@ -132,8 +163,9 @@ export function checkCitations(derived: Derived, paragraphs: { key: string; text
 
 export function view(caseFile: CaseFile, entries: Entry[]): View {
   const derived = derive(caseFile, entries)
-  const assessment = assess({ caseFile, items: derived.items, excluded: derived.excluded, analystConfidence: derived.analystConfidence })
-  const draft = draftBrief(caseFile, derived.items, assessment)
+  const assessment = assess({ caseFile: derived.file, items: derived.items, excluded: derived.excluded,
+    analystConfidence: derived.analystConfidence, reviewedLinks: derived.acceptedLinks.map(asReviewedLink) })
+  const draft = draftBrief(derived.file, derived.items, assessment)
   const brief = draft.map((p) => {
     const edit = derived.edits[p.key]
     return edit ? { ...p, text: edit.text, edited: true, stale: edit.base !== p.text } : { ...p, edited: false, stale: false }
@@ -154,6 +186,13 @@ export function previousView(caseFile: CaseFile, entries: Entry[]): View | undef
 
 export function describe(act: Act, entries: Entry[]): string {
   switch (act.kind) {
+    case 'claims':
+      if (act.suggestion) return 'Accepted Gemini claim “' + act.suggestion.slice(6) + '”.'
+      return act.claims.length ? 'Updated claims to ' + act.claims.map(c => '“' + c.name + '”').join(', ') + '.' : 'Cleared claims to trace all records.'
+    case 'model':
+      return (act.accepted ? 'Accepted' : 'Rejected') + ' Gemini suggestion for ' + act.label + '.'
+    case 'first-hand':
+      return 'Marked ' + act.itemId + (act.value ? ' as first-hand, awaiting review.' : ' as a reported account.')
     case 'exclude':
       return `Excluded ${act.itemId} from assessment.`
     case 'restore':
@@ -190,4 +229,4 @@ export function issuedIds(entries: Entry[]): string[] {
   return entries.flatMap((e) => (e.act.kind === 'add' ? e.act.items.map((i) => i.id) : []))
 }
 
-export const evidenceId = (n: number) => `E-${String(n).padStart(3, '0')}`
+export { evidenceId } from '../engine/ids'

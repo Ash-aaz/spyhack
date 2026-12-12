@@ -1,4 +1,4 @@
-// Run after npm run build. See scripts/README.md for using a separate Playwright install.
+// See scripts/README.md for the site and --offline rehearsals.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -8,25 +8,53 @@ import { extname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
-const root = fileURLToPath(new URL('../dist/', import.meta.url))
-assert(existsSync(join(root, 'index.html')), 'Build Registry with npm run build first')
+const offline = process.argv.includes('--offline')
+const offlineFile = new URL('../offline/ECHO-Registry.html', import.meta.url)
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml' }
 
-// Serve a single build to both viewports. Request paths only address entries in this map.
-const files = new Map()
-for (const entry of readdirSync(root, { withFileTypes: true, recursive: true })) {
-  if (!entry.isFile()) continue
-  const file = join(entry.parentPath, entry.name)
-  files.set('/' + relative(root, file).split(sep).join('/'), readFileSync(file))
+// Only the normal site rehearsal needs a server or dist/. Keep it to one immutable build snapshot.
+function siteServer() {
+  const root = fileURLToPath(new URL('../dist/', import.meta.url))
+  assert(existsSync(join(root, 'index.html')), 'Build Registry with npm run build first')
+  const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.svg': 'image/svg+xml' }
+  const files = new Map()
+  for (const entry of readdirSync(root, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile()) continue
+    const file = join(entry.parentPath, entry.name)
+    files.set('/' + relative(root, file).split(sep).join('/'), readFileSync(file))
+  }
+  return createServer((req, res) => {
+    const route = req.url.split('?')[0].replace(/^\/registry\//, '/')
+    const path = route === '/' ? '/index.html' : route
+    if (!files.has(path)) return res.writeHead(404).end()
+    res.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream' })
+    res.end(files.get(path))
+  })
 }
-const server = createServer((req, res) => {
-  const route = req.url.split('?')[0].replace(/^\/registry\//, '/')
-  const path = route === '/' ? '/index.html' : route
-  if (!files.has(path)) return res.writeHead(404).end()
-  res.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream' })
-  res.end(files.get(path))
-})
+
+async function checkStandaloneFile(page) {
+  assert.equal(page.url(), offlineFile.href)
+  await page.locator('h1').waitFor()
+  const info = await page.evaluate(async () => {
+    await document.fonts.ready
+    const loaded = [...document.fonts].filter(font => font.status === 'loaded').map(font => font.family)
+    const notices = JSON.parse(document.getElementById('third-party-licenses').textContent)
+    return {
+      online: navigator.onLine,
+      dependencies: document.querySelectorAll('script[src], link[rel="stylesheet"], link[rel="modulepreload"]').length,
+      fonts: [...new Set(loaded)],
+      licensed: notices.filter(n => n.text).map(n => n.name),
+    }
+  })
+  assert.equal(info.online, false)
+  assert.equal(info.dependencies, 0, 'Standalone document references external scripts or styles')
+  for (const family of ['IBM Plex Sans', 'IBM Plex Sans Condensed', 'Courier Prime']) {
+    assert(info.fonts.includes(family), 'Font did not load from the HTML file — ' + family)
+  }
+  for (const name of ['react', '@xyflow/react', '@fontsource/ibm-plex-sans', '@fontsource/ibm-plex-sans-condensed', '@fontsource/courier-prime']) {
+    assert(info.licensed.includes(name), 'Missing offline notice for ' + name)
+  }
+}
 
 // Playwright's isVisible() alone accepts elements clipped by a scrollable ancestor.
 async function onScreen(locator, description) {
@@ -278,30 +306,39 @@ async function exercise(page) {
   await click('Reset case')
 }
 
-server.listen(0, '127.0.0.1')
-await once(server, 'listening')
-const origin = 'http://127.0.0.1:' + server.address().port
+const server = offline ? undefined : siteServer()
+let origin
+if (server) {
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  origin = 'http://127.0.0.1:' + server.address().port
+} else {
+  assert(existsSync(offlineFile), 'Build the standalone file with npm run build:offline first')
+}
 let browser
 try {
   browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL })
   for (const [width, height] of [[1280, 720], [1440, 900]]) {
-    const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' })
+    const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', offline })
     const errors = []
     await context.route('**/*', route => {
-      const url = new URL(route.request().url())
-      if (url.origin === origin) return route.continue()
-      errors.push('Blocked external request to ' + url.origin)
+      const request = route.request()
+      const url = new URL(request.url())
+      const allowed = offline ? request.isNavigationRequest() && url.href === offlineFile.href : url.origin === origin
+      if (allowed) return route.continue()
+      errors.push('Blocked external request to ' + url.href.slice(0, 160))
       return route.abort()
     })
     const page = await context.newPage()
     page.setDefaultTimeout(5000)
     page.on('pageerror', err => errors.push(err.message))
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
-    console.log('Testing Registry at ' + width + '×' + height)
+    console.log('Testing Registry ' + (offline ? 'from disk, network disabled' : 'on loopback') + ' at ' + width + '×' + height)
     try {
-      const suite = width === 1280
-      await page.goto(suite ? origin + '/registry/' : origin)
-      await page.evaluate(() => document.fonts.ready)
+      const suite = !offline && width === 1280
+      await page.goto(offline ? offlineFile.href : suite ? origin + '/registry/' : origin)
+      if (offline) await checkStandaloneFile(page)
+      else await page.evaluate(() => document.fonts.ready)
       const nav = page.getByRole('navigation', { name: 'Desks' })
       assert.equal(await nav.count(), suite ? 1 : 0, 'Desk switcher only belongs on the combined site')
       if (suite) {
@@ -323,5 +360,5 @@ try {
   }
 } finally {
   await browser?.close()
-  server.close()
+  server?.close()
 }

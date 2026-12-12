@@ -7,7 +7,7 @@ import type { Echo } from '../state/useEcho'
 import { IdLink } from './common'
 import { GHOST_H, H, layoutTrace, W, type GhostNode, type SlipNode, type TraceEdge } from './traceLayout'
 
-type SlipData = SlipNode & { selected: boolean; exclusion?: { at: string; initials: string } }
+type SlipData = SlipNode & { selected: boolean; expanded: boolean; toggle: () => void; exclusion?: { at: string; initials: string } }
 
 function Slip({ data }: NodeProps) {
   const d = data as unknown as SlipData
@@ -23,12 +23,14 @@ function Slip({ data }: NodeProps) {
           <b>{d.item.id}</b>
           <span>{shortDtg(d.item.time)}</span>
         </div>
-        <div className="label truncate font-medium">{d.item.source.name}</div>
+        <div className="label truncate font-medium">{d.item.source.name === '[unknown]' ? d.item.text : d.item.source.name}</div>
         <div className="label">{d.roleText}</div>
         {d.copies > 0 && (
-          <div className="typed font-bold">
-            {d.copies} {d.copies === 1 ? 'copy' : 'copies'}
-          </div>
+          <button type="button" className="nodrag nopan typed relative z-10 cursor-pointer font-bold underline"
+            aria-label={(d.expanded ? 'Hide ' : 'Show ') + d.copies + (d.copies === 1 ? ' copy' : ' copies') + ' of ' + d.item.id}
+            aria-expanded={d.expanded} onClick={event => { event.stopPropagation(); d.toggle() }}>
+            {d.expanded ? 'Hide ' : 'Show '}<span>{d.copies} {d.copies === 1 ? 'copy' : 'copies'}</span>
+          </button>
         )}
         {d.exclusion && (
           <>
@@ -65,7 +67,7 @@ function Line({ data }: EdgeProps) {
   const possible = d.kind === 'possible'
   return (
     <>
-      <path d={path} fill="none" stroke={possible ? 'var(--color-machine)' : 'var(--color-ink)'} strokeWidth={d.open ? 3 : 1.5} strokeDasharray={possible ? '7 5' : undefined} />
+      <path d={path} fill="none" stroke={possible ? 'var(--color-machine)' : d.kind === 'analyst' ? 'var(--color-pencil)' : 'var(--color-ink)'} strokeWidth={d.open ? 3 : 1.5} strokeDasharray={possible ? '7 5' : d.kind === 'analyst' ? '3 3' : undefined} />
       <path d={path} fill="none" stroke="transparent" strokeWidth={20} />
       {possible && (
         <EdgeLabelRenderer>
@@ -89,6 +91,7 @@ const edgeTypes = { line: Line }
 const fitOptions = { padding: '14px', maxZoom: 1 } as const
 
 interface Props {
+  onEditClaims: () => void
   echo: Echo
   claimId: string
   onClaim: (id: string) => void
@@ -105,15 +108,27 @@ export function Trace(props: Props) {
   )
 }
 
-function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Props) {
+function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEditClaims }: Props) {
   const { assessment, derived } = echo.current
   const finding = assessment.findings.find((f) => f.claimId === claimId) ?? assessment.findings[0]
-  const [fanned, setFanned] = useState(false)
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
+  const stacks = finding.origins.filter(o => o.copies.length).map(o => o.id)
+  const fanned = stacks.some(id => expanded.has(id))
+  const allOpen = stacks.length > 0 && stacks.every(id => expanded.has(id))
+  const focusStack = useRef<string | undefined>(undefined)
+  const toggle = (id: string) => {
+    focusStack.current = expanded.has(id) ? undefined : id
+    const next = new Set(expanded)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setExpanded(next)
+    setReason(undefined)
+  }
   const [reason, setReason] = useState<{ edge: TraceEdge; x: number; y: number } | undefined>()
   const canvas = useRef<HTMLDivElement>(null)
 
-  const layout = useMemo(() => layoutTrace(finding, derived.items, fanned), [finding, derived.items, fanned])
-  const shape = layout.nodes.map(n => n.id).join()
+  const layout = useMemo(() => layoutTrace(finding, derived.items, expanded), [finding, derived.items, expanded])
+  const shape = layout.nodes.map(n => n.id + ':' + n.x + ',' + n.y).join()
   const flow = useReactFlow()
   // Refit on a projector resize or a new set of slips. Preserve manual zoom on unrelated edits.
   useEffect(() => {
@@ -121,14 +136,22 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
     let frame: number
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => void flow.fitView(fitOptions))
+      frame = requestAnimationFrame(() => {
+        const origin = flow.getNode(focusStack.current ?? '')
+        if (origin && fanned && canvas.current) {
+          // Fit the selected origin and its first rows at readable type size. Fit all remains available.
+          const zoom = Math.min(1, Math.max(0.8, canvas.current.clientWidth / (2 * W + 96)))
+          void flow.setViewport({ x: canvas.current.clientWidth / 2 - (origin.position.x + W / 2) * zoom,
+            y: 20 - origin.position.y * zoom, zoom })
+        } else void flow.fitView(fitOptions)
+      })
     })
     observer.observe(canvas.current)
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [shape, flow])
+  }, [shape, flow, fanned])
 
   const openReason = (edge: TraceEdge, at: { x: number; y: number }) => {
     const box = canvas.current?.getBoundingClientRect()
@@ -144,7 +167,8 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
     height: n.kind === 'ghost' ? GHOST_H : H,
     draggable: false,
     connectable: false,
-    data: (n.kind === 'slip' ? { ...n, selected: n.id === selected, exclusion: derived.exclusions[n.id] } : n) as unknown as Record<string, unknown>,
+    data: (n.kind === 'slip' ? { ...n, expanded: expanded.has(n.id), toggle: () => toggle(n.id),
+      selected: n.id === selected, exclusion: derived.exclusions[n.id] } : n) as unknown as Record<string, unknown>,
   }))
   const edges: Edge[] = layout.edges.map((e) => ({
     id: e.id,
@@ -167,13 +191,14 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
     const match = items.flatMap(item => matchClaims(item, echo.caseFile.claims))[0]
     if (match) onClaim(match.claimId)
     onSelect(items.length === 1 ? items[0].id : undefined)
-    setFanned(false)
+    setExpanded(new Set())
+    focusStack.current = undefined
     setReason(undefined)
   }
 
   const item = selected ? derived.items.find((i) => i.id === selected) : undefined
   const inTrace = item && finding.roles[item.id]
-  const hasCopies = Object.values(finding.roles).includes('copy')
+  const hasCopies = stacks.length > 0
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -185,14 +210,22 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
           </button>
         ))}
         <span className="flex-1" />
+        {echo.custom && <button type="button" className="btn btn-small" onClick={onEditClaims}>Edit claims</button>}
         {hasCopies && (
-          <button type="button" className="btn btn-small" aria-pressed={fanned} onClick={() => { setFanned(!fanned); setReason(undefined) }}>
-            {fanned ? 'Stack copies' : 'Fan out copies'}
+          <button type="button" className="btn btn-small" aria-pressed={allOpen} onClick={() => {
+            focusStack.current = allOpen ? undefined : stacks[0]
+            setExpanded(new Set(allOpen ? [] : stacks))
+            setReason(undefined)
+          }}>
+            {allOpen ? 'Stack copies' : 'Fan out copies'}
           </button>
         )}
       </div>
 
       <div ref={canvas} className="relative min-h-0 flex-1">
+        {nodes.length === 0 && <div className="absolute inset-0 grid place-items-center px-8">
+          <p className="box max-w-[38ch] p-5">No records in this finding yet. Check the terms or open a first-hand record in the inbox to review it.</p>
+        </div>}
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -205,7 +238,15 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
           fitView
           fitViewOptions={fitOptions}
           proOptions={{ hideAttribution: true }}
-          onNodeClick={(_, n) => { if (n.type === 'slip') onSelect(n.id); else openReason(layout.edges.find((e) => e.to === n.id)!, { x: 0, y: 0 }) }}
+          onNodeClick={(_, n) => {
+            if (n.type === 'slip') {
+              onSelect(n.id)
+              if (stacks.includes(n.id)) toggle(n.id)
+            } else {
+              const edge = layout.edges.find(e => e.to === n.id)
+              if (edge) openReason(edge, { x: 0, y: 0 })
+            }
+          }}
           onNodeDoubleClick={(_, n) => n.type === 'slip' && onOpen(n.id)}
           onEdgeClick={(ev, e) => openReason(e.data as unknown as TraceEdge, { x: ev.clientX, y: ev.clientY })}
           onPaneClick={() => setReason(undefined)}
@@ -215,10 +256,11 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
       </div>
 
       {layout.edges.length > 0 && <div className="label flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink bg-sheet px-2 py-1">
-        <span className="flex items-center gap-2">
+        {layout.edges.some(e => e.kind === 'explicit' && !e.ghostFor) && <span className="flex items-center gap-2">
           <svg width="36" height="4" aria-hidden="true"><line x1="0" y1="2" x2="36" y2="2" stroke="var(--color-ink)" strokeWidth="1.5" /></svg>
           Recorded reference
-        </span>
+        </span>}
+        {finding.links.some(e => e.kind === 'analyst') && <span className="pencil">Blue dashes · Analyst link</span>}
         {layout.edges.some(e => e.kind === 'possible') && <span className="machine flex items-center gap-2">
           <svg width="36" height="4" aria-hidden="true"><line x1="0" y1="2" x2="36" y2="2" stroke="var(--color-machine)" strokeWidth="1.5" strokeDasharray="7 5" /></svg>
           Possible link, machine suggestion
@@ -258,7 +300,9 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
       )}
       <div className="flex flex-wrap items-center gap-2 border-t border-ink bg-sheet p-2">
         <span className="label min-w-28 flex-1">
-          {fanned ? 'Select a copy to read it. Scroll to zoom.' : layout.edges.length ? 'Select a slip or line to inspect it.' : 'Separate records have no recorded link.'}
+          {fanned ? 'Drag to pan. Select a copy to read it.' : echo.custom && !finding.links.length
+            ? 'No written references found. Records may still share a source. English rules only, without outside verification.'
+            : layout.edges.length ? 'Select a slip or line to inspect it.' : 'Separate records have no recorded link.'}
         </span>
         {copiesPreset && (
           <button type="button" className={`btn btn-small ${copiesAdded ? '' : 'btn-primary'}`} onClick={() => add('copies')}>
@@ -280,9 +324,9 @@ function ReasonSlip({ edge, x, y, onClose, onOpen }: { edge: TraceEdge; x: numbe
   const l = edge.link
   const possible = edge.kind === 'possible'
   return (
-    <div className={`absolute w-[340px] border bg-sheet p-3 ${possible ? 'border-dashed border-machine' : 'border-ink'}`} style={{ left: x, top: y, outline: '3px solid var(--color-folder)' }} role="dialog" aria-label="Reason for this line">
+    <div className={`absolute w-[340px] max-w-[calc(100%-16px)] max-h-[90%] overflow-auto border bg-sheet p-3 ${possible ? 'border-dashed border-machine' : 'border-ink'}`} style={{ left: x, top: y, outline: '3px solid var(--color-folder)' }} role="dialog" aria-label="Reason for this line">
       <div className="flex items-start justify-between gap-2">
-        {possible ? <span className="stamp machine border border-dashed border-machine px-1">Possible link</span> : <span className="label">Recorded reference</span>}
+        {possible ? <span className="stamp machine border border-dashed border-machine px-1">Possible link</span> : <span className="label">{edge.kind === 'analyst' ? 'Analyst link' : 'Recorded reference'}</span>}
         <button type="button" className="btn btn-small" onClick={onClose}>
           Close
         </button>
@@ -299,7 +343,7 @@ function ReasonSlip({ edge, x, y, onClose, onOpen }: { edge: TraceEdge; x: numbe
       ) : (
         <>
           <p className="heading mt-1">
-            <IdLink id={edge.ghostFor!} onSelect={onOpen} /> is the earliest item found
+            <IdLink id={edge.ghostFor!} onSelect={onOpen} /> is the last source we can trace
           </p>
           <p className="mt-1">We cannot trace this item any further because it gives no reference we can check. It may have copied an earlier report.</p>
         </>

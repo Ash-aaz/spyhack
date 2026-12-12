@@ -29,8 +29,10 @@ export function IdList({ ids, onSelect, empty }: { ids: string[]; onSelect: (id:
   )
 }
 
-export function Banner() {
-  return <div className="stamp bg-desk px-4 py-1 text-body text-sheet">Fictional exercise</div>
+export function Banner({ custom = false }: { custom?: boolean }) {
+  return <div className="stamp bg-desk px-4 py-1 text-body text-sheet">
+    {custom ? 'Your case / Saved in this browser' : 'Fictional exercise / Northbridge example'}
+  </div>
 }
 
 /** Keep the standalone demo usable when the other desks aren't installed beside it. */

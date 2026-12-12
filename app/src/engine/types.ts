@@ -1,7 +1,7 @@
 // Shared data format for Operation ECHO. See docs/Operation-ECHO-Action-Plan.md.
 
-export type ItemType = 'article' | 'social' | 'email' | 'internal' | 'statement'
-export type Reliability = 'A' | 'B' | 'C' | 'D' | 'E' | 'F'
+export type ItemType = 'article' | 'social' | 'email' | 'internal' | 'statement' | 'unknown'
+export type Reliability = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'unknown'
 export type Level = 'low' | 'moderate' | 'high'
 export type Urgency = 'ROUTINE' | 'PRIORITY' | 'IMMEDIATE' | 'FLASH'
 export type ReviewDecision = 'unverified' | 'direct' | 'against' | 'denial'
@@ -26,6 +26,8 @@ export interface Item {
   handle?: string
   /** True when the analyst added the item during the session. */
   added?: boolean
+  /** Explicit analyst override. An unreviewed document type alone never establishes a claim. */
+  firstHand?: boolean
   /** Typed first-hand records have one decision per claim. A missing key means unverified.
    * Case material and programmatic controls omit the map and use the original case rules. */
   review?: Partial<Record<string, ReviewDecision>>
@@ -36,7 +38,7 @@ export interface Link {
   id: string
   from: string
   to: string
-  kind: 'explicit' | 'possible'
+  kind: 'explicit' | 'possible' | 'analyst'
   relation: string
   reason: string
   /** The words in the `from` item that support the link. */

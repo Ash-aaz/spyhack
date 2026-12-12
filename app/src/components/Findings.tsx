@@ -8,8 +8,8 @@ const LEVELS: Level[] = ['low', 'moderate', 'high']
 /** The recommendation is computed from the case rules. The analyst's brief can differ. */
 export function Judgement({ echo, onBrief }: { echo: Echo; onBrief: () => void }) {
   const { current, previous } = echo
-  const action = current.assessment.judgement
-  const oldAction = previous?.assessment.judgement
+  const action = echo.custom ? current.assessment.nextAction : current.assessment.judgement
+  const oldAction = echo.custom ? previous?.assessment.nextAction : previous?.assessment.judgement
   const last = echo.entries.at(-1)?.act.kind
   const state = echo.pendingEdit ? 'Resume edit'
     : current.review.required ? 'Review edits'

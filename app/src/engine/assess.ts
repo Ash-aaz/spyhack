@@ -7,7 +7,8 @@ export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' :
 export const list = (ids: string[]) => ids.join(', ')
 
 /** A record made by the party itself, rather than a report of what others said. */
-export const isFirstHand = (item: Pick<Item, 'type'>) => item.type === 'internal' || item.type === 'statement'
+export const isFirstHand = (item: Pick<Item, 'type' | 'firstHand'>) =>
+  item.firstHand ?? (item.type === 'internal' || item.type === 'statement')
 
 /** Machine suggestion: which claims an item speaks to, and the words that matched. */
 export function matchClaims(item: Pick<Item, 'text'>, claims: ClaimDef[]): ClaimMatch[] {
@@ -90,14 +91,16 @@ function components(ids: string[], out: Map<string, string[]>): string[][] {
 }
 
 export interface AssessInput {
+  reviewedLinks?: Link[]
   caseFile: CaseFile
   items: Item[]
   excluded: Set<string>
   analystConfidence: Record<string, Level>
 }
 
-export function assess({ caseFile, items, excluded, analystConfidence }: AssessInput): Assessment {
-  const explicit = extractReferences(items)
+export function assess({ caseFile, items, excluded, analystConfidence, reviewedLinks = [] }: AssessInput): Assessment {
+  const recorded = extractReferences(items)
+  const connections = [...recorded, ...reviewedLinks.filter(r => !recorded.some(l => l.from === r.from && l.to === r.to))]
   const byId = new Map(items.map((i) => [i.id, i]))
   const matches = new Map(items.map((i) => [i.id, matchClaims(i, caseFile.claims)]))
   const stance = (item: Item, claim: ClaimDef) =>
@@ -111,7 +114,7 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
     const included = (id: string) => !excluded.has(id)
 
     // A claim can only be passed on by an item that carries it.
-    const refs = explicit.filter((l) => inClaim.has(l.from) && inClaim.has(l.to))
+    const refs = connections.filter((l) => inClaim.has(l.from) && inClaim.has(l.to))
     const out = new Map<string, string[]>()
     for (const l of refs) {
       // A first-hand observation can cite the report it independently checked.

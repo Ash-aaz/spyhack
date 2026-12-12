@@ -43,7 +43,7 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
                   <span className="truncate">{TYPE_WORDS[i.type]}</span>
                 </span>
                 <span className="label flex justify-between gap-2">
-                  <span className="truncate">{i.source.name}</span>
+                  <span className="truncate">{i.source.name === '[unknown]' ? i.text : i.source.name}</span>
                   {out && <span className={current ? 'italic' : 'pencil bg-sheet px-1'}>excluded</span>}
                 </span>
               </button>
@@ -63,9 +63,9 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
 
 /** Lets the analyst, or a judge, file any record and watch the assessment respond. */
 function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
-  const [type, setType] = useState<ItemType>('internal')
+  const [type, setType] = useState<ItemType>(echo.custom ? 'unknown' : 'internal')
   const [name, setName] = useState('')
-  const [reliability, setReliability] = useState<Reliability>('F')
+  const [reliability, setReliability] = useState<Reliability>(echo.custom ? 'unknown' : 'F')
   const [text, setText] = useState('')
   const [review, setReview] = useState<NonNullable<Item['review']>>({})
   const [error, setError] = useState('')
@@ -78,12 +78,16 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
   }
 
   const submit = () => {
-    if (!name.trim() || !text.trim()) {
-      setError('Source and text are both needed. Fill them in and add the record again.')
+    if ((!echo.custom && !name.trim()) || !text.trim()) {
+      setError(echo.custom ? 'Enter the record text.' : 'Source and text are both needed. Fill them in and add the record again.')
+      return
+    }
+    if (echo.custom && (text.length > 2000 || name.length > 100 || echo.current.derived.items.length >= 60)) {
+      setError('Use up to 2,000 characters of text, 100 for the source and 60 records per case.')
       return
     }
     const item = manualItem(echo.caseFile, {
-      type, source: { name: name.trim(), reliability }, text,
+      type, source: { name: name.trim() || '[unknown]', reliability }, text,
       review: isFirstHand({ type }) ? review : undefined,
     }, echo.current.derived.items, new Date(), echo.issued)
     const decisions = questions.map(({ claim, choice }) => claim.short + ' / ' + choice.label)
@@ -105,7 +109,7 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
         </select>
       </label>
       <label className="field">
-        <span>Source</span>
+        <span>{echo.custom ? 'Source (optional)' : 'Source'}</span>
         <input value={name} onChange={(e) => { setName(e.target.value); resetReview() }} />
       </label>
       <label className="field">
@@ -113,7 +117,7 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
         <select value={reliability} onChange={(e) => { setReliability(e.target.value as Reliability); resetReview() }}>
           {Object.entries(RELIABILITY_WORDS).map(([k, v]) => (
             <option key={k} value={k}>
-              {k}, {v}
+              {k !== 'unknown' && k + ', '}{v}
             </option>
           ))}
         </select>
