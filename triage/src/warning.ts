@@ -1,0 +1,73 @@
+import { levelOf, type CaseFile } from './files'
+import { invalidText } from './records'
+import { assess, signals } from './rules'
+
+export function defang(value: string) {
+  return value.replaceAll('.', '[.]').replaceAll('@', '[@]').replaceAll(':', '[:]')
+}
+
+export interface Indicator {
+  kind: 'Sender' | 'Host'
+  value: string
+  refs: string[]
+}
+
+export function indicators(file: CaseFile): Indicator[] {
+  const rows = new Map<string, Indicator>()
+  for (const report of file.reports) {
+    const { sender, destination } = signals(report)
+    const add = (kind: Indicator['kind'], value: string) => {
+      if (!value) return
+      const row = rows.get(value) ?? { kind, value: defang(value), refs: [] }
+      row.refs.push(report.id)
+      rows.set(value, row)
+    }
+    add('Sender', sender)
+    add('Host', destination)
+  }
+  return [...rows.values()]
+}
+
+// No message body, path, untrusted subject or instruction is interpolated into
+// the staff copy. Each factual line has an attached, immutable source list.
+export function template(file: CaseFile): string {
+  const { report } = assess(file.reports)
+  const item = indicators(file).find(row => row.kind === 'Host' && row.refs.includes(report.id))
+  const clue = item ? `A reported message refers to ${item.value}.` : 'A message has been referred for review.'
+  const action = report.impact === 'paid' || report.impact === 'shared'
+    ? 'If you sent money or shared details, contact the service desk immediately using the staff directory.'
+    : 'If you have already acted on it, contact the service desk using the staff directory.'
+  return `${clue} Its authenticity is unverified.\n\nPause before acting. Check with the named team through a known contact route. ${action}`
+}
+
+export const warningLimit = 1200
+export function checkWording(file: CaseFile, text: string): string | undefined {
+  if (text.length > warningLimit) return `Shorten the warning to ${warningLimit} characters.`
+  if (invalidText(text) || !/[\p{L}\p{N}]/u.test(text)) return 'Use ordinary text for the warning. Remove hidden controls.'
+  if (/(?:\w+:\/\/|@|[\p{L}\p{N}]\.[\p{L}\p{N}]|(?:mailto|tel|data|javascript):)/iu.test(text.replaceAll('[@]', ''))) {
+    return 'Remove addresses and links. Use the bracketed indicators below.'
+  }
+  const unknown = (text.match(/\bR-\d+\b/gi) || []).find(ref => !file.reports.some(r => r.id === ref))
+  if (unknown) return `${unknown} is outside this file. Check the citations.`
+}
+
+const banner = 'FICTIONAL EXERCISE'
+export function warningCopy(file: CaseFile) {
+  return [
+    banner, `Staff warning / ${file.id} / ${levelOf(file)}`,
+    file.approved ? `Reviewed locally ${file.approved}` : 'DRAFT / for review only',
+    '', file.draft ?? template(file), '',
+    'Reports on file / ' + file.reports.map(r => r.id).join(', '),
+    file.draft ? 'Analyst wording' : 'Machine draft', banner,
+  ].join('\n')
+}
+
+export function indicatorCopy(file: CaseFile) {
+  const rows = indicators(file)
+  return [
+    banner, `${file.id} / Reported indicators / unverified`,
+    ...rows.map(row => `${row.kind}  ${row.value}  (${row.refs.join(', ')})`),
+    ...(rows.length ? [] : ['[no recognised sender or host]']),
+    'For human review only. No blocking action taken.', banner,
+  ].join('\n')
+}

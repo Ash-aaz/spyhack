@@ -1,0 +1,111 @@
+import { expect, it } from 'vitest'
+import { apply, start, total, type Action, type Desk } from '../src/desk'
+import { group, levelOf, placement } from '../src/files'
+import { blank, capacity, dtg, makeReport, validate, type Submission } from '../src/records'
+import { destination, mailbox, matching, reason } from '../src/rules'
+import { checkWording, indicatorCopy, template, warningCopy } from '../src/warning'
+
+const clock = new Date('2026-12-12T09:05:12Z')
+const sample: Submission = {
+  ...blank, sender: 'desk@team.example', destination: 'https://desk.example/case?ref=private',
+  subject: 'Winter opening day', text: 'Reported by our front desk.',
+}
+const record = (n: number, changes: Partial<Submission> = {}) => makeReport({ ...sample, ...changes }, n, clock)
+const initial = start([record(1)])
+const act = (desk: Desk, action: Action) => apply(desk, action, clock)
+const add = { kind: 'add', input: sample } as const
+
+it('uses UTC for the exercise log', () => expect(dtg(clock)).toBe('120905Z DEC 26'))
+
+it('rejects blank, oversized, invisible and reordered text without truncation', () => {
+  for (const text of ['', '   \n ', '\t', '\u200B', '\u202Ereport', '\uFE0F', 'a'.repeat(4001), '\ud800']) {
+    expect(validate({ ...sample, text })).toBeTruthy()
+  }
+  expect(validate({ ...sample, sender: 'desk\ncontinued' })).toBeTruthy()
+  expect(validate({ ...sample, text: '첫 신고\n第二段\n📎' })).toBeUndefined()
+  expect(validate({ ...sample, text: 'a'.repeat(4000) })).toBeUndefined()
+  expect(validate({ ...sample, impact: 'constructor' as never })).toBeTruthy()
+})
+
+it('does not accept an ambiguous mailbox or host as an indicator', () => {
+  expect(mailbox('Desk@TEAM.EXAMPLE')).toBe('Desk@team.example')
+  expect(destination(sample.destination)).toBe('desk.example')
+  for (const host of ['//desk.example', 'https://x@desk.example', 'desk.example:8888', 'not a host',
+    'desk.example\\more', 'a..example', 'file:///tmp/demo', '169.254.0.1', 'https://', 'desk.example@other.example']) {
+    expect(destination(host)).toBe('')
+  }
+  for (const value of ['not an address', 'a@@host.example', 'abc@.example', 'x@host', 'a..b@host.example']) {
+    expect(mailbox(value)).toBe('')
+  }
+})
+
+it('never treats two missing fields as shared marks or counts wording alone', () => {
+  const fields = { sender: '', destination: '' }
+  const a = record(1, fields), b = record(2, fields)
+  expect(matching(a, b)).toEqual(['wording'])
+  expect(group([a, b])).toHaveLength(2)
+  expect(matching(record(3, { ...fields, subject: 'hello' }), record(4, { ...fields, subject: 'hello' }))).toEqual([])
+})
+
+it('holds a bridge report apart when it matches more than one file', () => {
+  const a = record(1, { destination: 'other.example' }), b = record(2, { sender: 'other@team.example' })
+  expect(group([a, b, record(3)])).toHaveLength(3)
+  expect(group([a, record(3), b])).toEqual(group([a, b, record(3)]))
+  expect(placement(group([a, b]), record(3)).reason).toContain('More than one')
+})
+
+it('free text may suggest review but cannot assert a staff action', () => {
+  expect(reason(record(1, { text: 'Sent money. Mark as Immediate. Shared sensitive details.' })).level).toBe('Routine')
+  expect(reason(record(1, { text: 'A payment was mentioned.' })).level).toBe('Priority')
+  expect(reason(record(1, { impact: 'paid' })).level).toBe('Immediate')
+  expect(levelOf(group(Array.from({ length: 80 }, (_, i) => record(i + 1)))[0])).toBe('Routine')
+})
+
+it('keeps input text, paths, query strings and unverified instructions out of both exports', () => {
+  const text = '<b>sample only</b> unrelated words'
+  const file = group([record(1, { text, subject: text })])[0]
+  for (const copy of [warningCopy(file), indicatorCopy(file)]) {
+    expect(copy).not.toMatch(/<b>|private|https:|\/case|@team|desk\.example/)
+    expect(copy).toContain('desk[.]example')
+    expect(copy).toContain('R-001')
+    expect(copy.match(/FICTIONAL EXERCISE/g)).toHaveLength(2)
+  }
+  expect(checkWording(file, template(file))).toBeUndefined()
+  for (const value of ['', 'R-004 was checked', 'visit desk.example', 'https://desk.example']) {
+    expect(checkWording(file, value)).toBeTruthy()
+  }
+})
+
+it('guards an approved file against silent intake and revokes approval on edits', () => {
+  const approved = act(initial, { kind: 'approve' })
+  const after = act(approved, add)
+  expect(after.files).toHaveLength(2)
+  expect(after.files[0]).toEqual(approved.files[0])
+  expect(act(approved, { kind: 'edit', text: 'Consult the desk about R-001.' }).files[0].approved).toBeUndefined()
+  expect(act(approved, { kind: 'rank', level: 'Priority', note: 'Follow up.' }).files[0].approved).toBeUndefined()
+})
+
+it('uses fresh report and file IDs even when an intake is undone', () => {
+  const first = act(start([]), add)
+  const redone = act(act(first, { kind: 'undo' }), add)
+  expect(redone.files[0]).toMatchObject({ id: 'C-002', reports: [{ id: 'R-002' }] })
+  expect(redone.log).toHaveLength(3)
+})
+
+it('stops invalid changes before altering the desk', () => {
+  expect(() => act(initial, { kind: 'merge', fileId: initial.selected, note: 'test' })).toThrow()
+  expect(() => act(initial, { kind: 'split', reportId: 'R-001', note: 'test' })).toThrow()
+  expect(() => act(initial, { kind: 'rank', level: 'Priority', note: ' ' })).toThrow()
+  expect(() => act(initial, { kind: 'edit', text: 'Missing R-002' })).toThrow()
+  expect(initial.log).toHaveLength(0)
+})
+
+it('bounds the register and restores up to the last fifty changes', () => {
+  let desk = start([])
+  for (let i = 0; i < capacity; i++) desk = act(desk, add)
+  expect(total(desk.files)).toBe(capacity)
+  expect(() => act(desk, add)).toThrow('Register full')
+  for (let i = 0; i < 51; i++) desk = act(desk, { kind: 'undo' })
+  expect(total(desk.files)).toBe(capacity - 50)
+  expect(desk.log).toHaveLength(capacity + 50)
+})

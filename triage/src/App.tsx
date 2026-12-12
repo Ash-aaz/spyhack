@@ -1,0 +1,122 @@
+import { useMemo, useRef, useState } from 'react'
+import { apply, decisive, start, total, type Action } from './desk'
+import { Evidence, ReportSheet } from './Evidence'
+import { exercise } from './exercise'
+import { alternatives } from './files'
+import { DecisionForm, Dialog, EditForm, Intake, type Decision } from './Forms'
+import { Findings, Queue } from './panels'
+import { capacity } from './records'
+import { Warning } from './WarningSheet'
+
+const views = ['Evidence', 'Report', 'Staff warning'] as const
+type View = typeof views[number]
+type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' }
+const titles = {
+  add: 'Add a staff report', split: 'Split a report', merge: 'Merge files', edit: 'Edit warning',
+  help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency',
+}
+
+function Guide() {
+  return (
+    <div className="guide">
+      <h3>Decide who needs a warning first</h3>
+      <p>Northbridge’s security desk has 40 fictional staff reports. Each file is a possible campaign. Open a report to read the original, then challenge the grouping or review a staff warning.</p>
+      <h3>Read the marks</h3>
+      <p className="typed">Ink records what staff reported.</p>
+      <p className="machine grouping">Dashed violet marks show rules and draft wording. No language model runs here.</p>
+      <p className="pencil">Blue pencil records your decisions under exercise initials AJ.</p>
+      <h3>Test a suggestion</h3>
+      <p>Reports need two matching fields against every member of one file. The desk compares sender, destination host and wording. Wording uses the subject or the first 40 terms of the text if no subject is given.</p>
+      <p>A shared service can join unrelated reports. Missing details can keep related reports apart. Split a report or merge two files with a reason.</p>
+      <h3>Separate urgency from volume</h3>
+      <p>Reported disclosure or payment suggests Immediate. Opening a file or link, or a sensitive phrase, suggests Priority. Other reports start at Routine. A match may be wrong. Absence of a cue does not establish safety.</p>
+      <h3>Keep it local</h3>
+      <p>Use fictional data only. No lookup, sending or blocking. The latest 50 changes can be undone. Resetting or reloading clears this session. Printed and copied text leaves this tab at your request.</p>
+    </div>
+  )
+}
+
+export default function App() {
+  const [desk, setDesk] = useState(() => start(exercise))
+  const [view, setView] = useState<View>('Evidence')
+  const [record, setRecord] = useState('')
+  const [modal, setModal] = useState<Modal>()
+  const [notice, setNotice] = useState('')
+  const panel = useRef<HTMLDivElement>(null)
+  const file = desk.files.find(item => item.id === desk.selected)!
+  const report = file.reports.find(r => r.id === record) ?? decisive(file)
+  const links = useMemo(() => alternatives(file, desk.files), [file, desk.files])
+
+  function show(next: View, id = '') {
+    setView(next)
+    setRecord(id)
+    if (panel.current) panel.current.scrollTop = 0
+  }
+  function choose(id: string) {
+    setDesk(apply(desk, { kind: 'select', id }, new Date()))
+    show('Evidence')
+  }
+  function commit(action: Action) {
+    const next = apply(desk, action, new Date())
+    setDesk(next)
+    setModal(undefined)
+    if (next === desk) return
+    setNotice(next.log.at(-1)?.text || '')
+    if (action.kind === 'add' || action.kind === 'merge' || action.kind === 'split') show('Evidence')
+    if (action.kind === 'undo') show(view === 'Staff warning' ? view : 'Evidence')
+    if (action.kind === 'approve' || action.kind === 'edit') show('Staff warning')
+  }
+  function reset() {
+    setDesk(start(exercise))
+    setModal(undefined)
+    show('Evidence')
+    setNotice('Exercise reset. Forty reports on file.')
+  }
+  const inspect = (id: string) => show('Report', id)
+  const split = (reportId: string) => setModal({ kind: 'split', reportId })
+
+  return (
+    <div className="shell">
+      <div className="banner stamp">Fictional exercise</div>
+      <header className="masthead">
+        <div className="identity stamp"><b>ECHO</b> Triage</div>
+        <h1>Which reports need a warning first?</h1>
+        <div className="cluster">
+          <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
+          <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>
+          <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
+        </div>
+      </header>
+      <main>
+        <Queue desk={desk} choose={choose} />
+        <section className="folder" aria-label="Selected file">
+          <nav className="tabs" aria-label="File views">
+            {views.map(tab => <button key={tab} aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
+          </nav>
+          <div className="paper panel scroll" key={file.id + view} ref={panel}>
+            {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
+              merge={fileId => setModal({ kind: 'merge', fileId })} review={() => show('Staff warning')} />}
+            {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
+            {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
+              edit={() => setModal({ kind: 'edit' })} approve={() => commit({ kind: 'approve' })} />}
+          </div>
+        </section>
+        <Findings file={file} choose={choose} desk={desk} inspect={inspect}
+          adjust={() => setModal({ kind: 'rank' })} undo={() => commit({ kind: 'undo' })} />
+      </main>
+      <div className="banner stamp">Fictional exercise</div>
+      <div className="sr-only" role="status">{notice}</div>
+      {modal && <Dialog title={titles[modal.kind]} close={() => setModal(undefined)}>
+        {modal.kind === 'add' && <Intake files={desk.files} full={total(desk.files) >= capacity} commit={commit} />}
+        {modal.kind === 'edit' && <EditForm file={file} commit={commit} />}
+        {modal.kind === 'help' && <Guide />}
+        {modal.kind === 'reset' && <>
+          <p>Restore the 40 exercise reports and clear all local changes, drafts and log entries?</p>
+          <button className="btn primary" onClick={reset}>Reset exercise</button>
+        </>}
+        {(modal.kind === 'merge' || modal.kind === 'split' || modal.kind === 'rank')
+          && <DecisionForm file={file} links={links} mode={modal} commit={commit} />}
+      </Dialog>}
+    </div>
+  )
+}
