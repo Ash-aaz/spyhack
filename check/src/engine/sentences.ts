@@ -140,5 +140,5 @@ export function splitSentences(text: string): Sentence[] {
 
 /** Words in a sentence, as runs of letters, digits and apostrophes. */
 export function wordCount(s: string): number {
-  return (s.match(/[\p{L}\p{N}][\p{L}\p{N}'’\-]*/gu) ?? []).length
+  return (s.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length
 }

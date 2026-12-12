@@ -1,6 +1,7 @@
 import type { Link, Report } from '../engine/types.ts'
 import type { Check } from '../state/useCheck.ts'
-import { Count, firstWords, RefLink, type OnRef } from './common.tsx'
+import { Count, RefLink, type OnRef } from './common.tsx'
+import { firstWords } from '../lib/text.ts'
 
 /** The grouped independence list: each traced origin as a sheet with its copies beneath. No graph library. */
 export function Trace({ check, onRef }: { check: Check; onRef: OnRef }) {

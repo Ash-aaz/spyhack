@@ -20,8 +20,8 @@ function Para({ n, heading, children }: { n: number; heading: string; children: 
 
 /** A printable one-page sourcing sheet, laid out as a cable. Every statement points at what it rests on. */
 export function Sheet({ check, onRef, fictional }: { check: Check; onRef: OnRef; fictional: boolean }) {
-  const { story, derived, } = check.current
-  const at = check.entries.at(-1)?.at ?? new Date().toISOString()
+  const { story, derived } = check.current
+  const at = check.entries.at(-1)?.at ?? '[no action yet]'
   const live = story.reports.filter((a) => !a.excluded)
   const subject = live[0] ? `${live[0].report.source}: ${short(live[0].sentences[0]?.text ?? '[no text]', 70)}` : '[no report included]'
   const weak = live.flatMap((a) => a.readings.filter((r) => r.claim && (r.cls === 'anon' || r.cls === 'none')).map((r) => ({ id: a.report.id, r })))
@@ -36,7 +36,7 @@ export function Sheet({ check, onRef, fictional }: { check: Check; onRef: OnRef;
           {fictional && <span className="stamp">Fictional exercise</span>}
         </div>
         <div className="typed my-2 border-y border-ink py-1">
-          <div>{dtg(at)}</div>
+          <div>{at.startsWith('[') ? at : dtg(at)}</div>
           <div>FROM ECHO CHECK / TO DUTY PRESS OFFICER</div>
           <div>SUBJECT SOURCING OF {subject.toUpperCase()}</div>
           <div>

@@ -34,7 +34,7 @@ const GENERIC = new Set(
 
 /** Back-references to a speaker named earlier: "the company said", "the ministry said". */
 const BACKREF_NOUNS = new Set(
-  'company firm ministry department institute agency council government university group organisation organization office board committee commission bank service authority club party embassy trust foundation charity hospital court school force spokesperson spokesman spokeswoman minister secretary director chairman chairwoman chair president'.split(
+  'company firm union ministry department institute agency council government university group organisation organization office board committee commission bank service authority club party embassy trust foundation charity hospital court school force spokesperson spokesman spokeswoman minister secretary director chairman chairwoman chair president'.split(
     ' ',
   ),
 )
@@ -103,7 +103,7 @@ interface Tok {
 }
 
 const TOKEN_RE =
-  /https?:\/\/[^\s<>"”]+|www\.[^\s<>"”]+|@[\p{L}\p{N}_]+|(?:Mr|Mrs|Ms|Dr|Prof|Gen|Col|Lt|Sgt|Capt|Gov|Sen|Rep|Rev|St)\.|(?:\p{L}\.){2,}|\p{Lu}\.(?=\s)|[\p{L}\p{N}](?:[\p{L}\p{N}\-]|['’](?=\p{L}))*|[^\s\p{L}\p{N}]/gu
+  /https?:\/\/[^\s<>"”]+|www\.[^\s<>"”]+|@[\p{L}\p{N}_]+|(?:Mr|Mrs|Ms|Dr|Prof|Gen|Col|Lt|Sgt|Capt|Gov|Sen|Rep|Rev|St)\.|(?:\p{L}\.){2,}|\p{Lu}\.(?=\s)|[\p{L}\p{N}](?:[\p{L}\p{N}-]|['’](?=\p{L}))*|[^\s\p{L}\p{N}]/gu
 
 export function tokenize(s: string): Tok[] {
   const out: Tok[] = []
@@ -203,7 +203,7 @@ function nameStartingFrom(toks: Tok[], start: number, limit = 10): Name | undefi
 
 export function isOutlet(name: string): boolean {
   if (/^@/.test(name) || /\.[a-z]{2,}(\/|$)/i.test(name)) return true
-  const words = name.toLowerCase().replace(/['’]s\b/g, '').split(/[\s\-]+/)
+  const words = name.toLowerCase().replace(/['’]s\b/g, '').split(/[\s-]+/)
   return words.some((w) => OUTLET_WORDS.has(w))
 }
 
@@ -319,8 +319,15 @@ function speakerBefore(s: string, toks: Tok[], v: number): PHit | undefined {
     }
     if (GENERIC.has(lo)) {
       let r = end - 1
-      while (r > 0 && toks[r - 1].word && toks[r - 1].lo !== 'the' && /^[\p{L}\-]+$/u.test(toks[r - 1].t) && end - r < 4 && !SPEECH.has(toks[r - 1].lo)) r--
+      while (r > 0 && toks[r - 1].word && toks[r - 1].lo !== 'the' && /^[\p{L}-]+$/u.test(toks[r - 1].t) && end - r < 4 && !SPEECH.has(toks[r - 1].lo)) r--
       return { cls: 'anon', match: matchFrom(r), why: `The speaker is an unnamed group ("${prev.t}").`, at: toks[r].start }
+    }
+    // "the RMT union said", "the Acme company said": a named organisation with a common noun.
+    const owner = BACKREF_NOUNS.has(lo) ? nameEndingAt(toks, end - 1) : undefined
+    if (owner && !anonNounBefore(toks, owner.from)) {
+      const full = `${owner.text} ${prev.t}`
+      const outlet = isOutlet(owner.text)
+      return { cls: outlet ? 'second' : 'first', match: matchFrom(owner.from), speaker: full, org: full, why: outlet ? `${full} is a news outlet; the report relays it.` : `A named organisation, ${full}, is given as the source ("${verb.t}").`, at: toks[owner.from].start }
     }
     if (BACKREF_NOUNS.has(lo) && toks[end - 2]?.lo === 'the') {
       return { cls: 'anon', match: matchFrom(end - 2), why: `The speaker is "the ${prev.t}", not named in this sentence.`, at: toks[end - 2].start, backref: 'noun' }
@@ -468,7 +475,7 @@ function accordingTo(s: string, toks: Tok[], i: number): PHit | undefined {
 
 /** Fixed phrases for unnamed sources. Simple alternations only, so long input cannot stall them. */
 const ANON_PATTERNS: [RegExp, string][] = [
-  [/\b(?:a|one|two|three|several|multiple|some|unnamed|anonymous|senior|well-placed|reliable|trusted|government|western|intelligence|security|military|diplomatic|industry|police|official)\s+(?:[a-z\-]+\s+)?sources?\b/gi, 'An unnamed source.'],
+  [/\b(?:a|one|two|three|several|multiple|some|unnamed|anonymous|senior|well-placed|reliable|trusted|government|western|intelligence|security|military|diplomatic|industry|police|official)\s+(?:[a-z-]+\s+)?sources?\b/gi, 'An unnamed source.'],
   [/\bsources?\s+(?:say|said|says|told|claim|claimed|suggest|suggested|indicate|indicated|close to|familiar|within|inside|with knowledge)\b/gi, 'An unnamed source.'],
   [/\bciting\s+(?:unnamed\s+|anonymous\s+|senior\s+)?(?:sources|officials|people|insiders)\b/gi, 'The report cites people it does not name.'],
   [/\b(?:a\s+|one\s+|another\s+)?(?:person|people|individuals?|officials?|someone)\s+(?:familiar|with knowledge|close to|briefed|aware)\b/gi, 'A person who is described but not named.'],
@@ -486,7 +493,7 @@ const ANON_PATTERNS: [RegExp, string][] = [
   [/\b(?:an?|one|two|three|several)\s+(?:(?:senior|former|unnamed|western|government|intelligence|security|defence|defense|military|police|health|local|administration|ministry)\s+)*(?:official|diplomat|aide|employee|staffer)s?\s+(?:who|said|says|told|claimed|close|familiar|at|in|with|from)\b/gi, 'An official who is not named.'],
 ]
 
-const URL_RE = /\bhttps?:\/\/[^\s<>"”]+|\bwww\.[^\s<>"”]+|\b[a-z0-9][a-z0-9\-]*(?:\.[a-z0-9\-]+)*\.(?:com|org|net|co\.uk|uk|example|info|io|ru|news|gov|edu)\/[^\s<>"”]*/gi
+const URL_RE = /\bhttps?:\/\/[^\s<>"”]+|\bwww\.[^\s<>"”]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|co\.uk|uk|example|info|io|ru|news|gov|edu)\/[^\s<>"”]*/gi
 
 /** All attribution rules that fire on one sentence, in sentence order. */
 export function findHits(s: string): PHit[] {

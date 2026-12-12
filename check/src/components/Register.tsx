@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NO_SOURCE } from '../engine/types.ts'
 import { EXAMPLES } from '../examples.ts'
 import type { Check } from '../state/useCheck.ts'
-import { firstWords } from './common.tsx'
+import { firstWords } from '../lib/text.ts'
 
 /** The register: one ruled line per filed report, the form and the examples. */
 export function Register({ check, selected, onSelect }: { check: Check; selected?: string; onSelect: (id: string) => void }) {

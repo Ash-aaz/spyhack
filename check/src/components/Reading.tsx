@@ -4,7 +4,7 @@ import type { Caution, Mark } from '../engine/types.ts'
 import { CAUTION_WORDS, CLS_TAG, CLS_WORDS } from '../engine/types.ts'
 import { dtg } from '../engine/dtg.ts'
 import type { Check } from '../state/useCheck.ts'
-import { cap } from './common.tsx'
+import { cap } from '../lib/text.ts'
 
 const MARKS: Mark[] = ['first', 'second', 'anon', 'none', 'not-claim']
 

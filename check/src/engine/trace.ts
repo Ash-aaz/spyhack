@@ -32,7 +32,7 @@ export function sentenceAround(text: string, at: number, len: number): string {
 const handleOf = (r: Report): string | undefined => {
   const m = /^@?([\p{L}\p{N}_]{2,})$/u.exec(r.source.trim())
   if (r.source.trim().startsWith('@') && m) return m[1].toLowerCase()
-  const u = /(?:x\.com|twitter\.com|[a-z\-]+\.example)\/@?([\p{L}\p{N}_]{2,})\/?$/iu.exec(r.url)
+  const u = /(?:x\.com|twitter\.com|[a-z-]+\.example)\/@?([\p{L}\p{N}_]{2,})\/?$/iu.exec(r.url)
   return u ? u[1].toLowerCase() : undefined
 }
 

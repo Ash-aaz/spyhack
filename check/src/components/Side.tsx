@@ -3,7 +3,8 @@ import { CAUTION_WORDS } from '../engine/types.ts'
 import { CAVEAT } from '../engine/analyse.ts'
 import { dtg } from '../engine/dtg.ts'
 import type { Check } from '../state/useCheck.ts'
-import { Box, cap, Cited, Count, Refs, type OnRef } from './common.tsx'
+import { Box, Cited, Count, Refs, type OnRef } from './common.tsx'
+import { cap } from '../lib/text.ts'
 
 const LEVELS: Level[] = ['low', 'moderate', 'high']
 
