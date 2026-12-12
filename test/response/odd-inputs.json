@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "channel": "Email",
+    "impact": "unknown",
+    "subject": "",
+    "sender": "",
+    "destination": "",
+    "text": ""
+  },
+  {
+    "id": 2,
+    "channel": "Fax",
+    "impact": "unknown",
+    "subject": "Odd channel",
+    "sender": "a@b.example",
+    "destination": "b.example",
+    "text": "This report uses a channel the desk does not know."
+  },
+  {
+    "id": 2,
+    "channel": "Email",
+    "impact": "unknown",
+    "subject": "Duplicate id",
+    "sender": "a@b.example",
+    "destination": "b.example",
+    "text": "This report repeats id 2."
+  },
+  {
+    "id": 3,
+    "channel": "Email",
+    "impact": "opened",
+    "subject": "<script>alert(1)</script>",
+    "sender": "x@y.example",
+    "destination": "y.example",
+    "text": "<img src=x onerror=alert(1)> A report with markup pasted into it. It should show as plain text."
+  },
+  {
+    "id": 4,
+    "channel": "Email",
+    "impact": "shared",
+    "subject": "Faktura",
+    "sender": "biuro@firma.example",
+    "destination": "firma.example",
+    "text": "Wpisalem swoje haslo na stronie z faktura. Dopiero potem zobaczylem, ze adres byl inny."
+  }
+]

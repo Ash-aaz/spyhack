@@ -1,0 +1,6 @@
+Links that were read correctly on the live site (paste one into the Link box and press Read the link):
+
+https://en.wikinews.org/wiki/Albania_blames_Iran_for_cyberattacks
+https://www.ncsc.gov.uk/collection/problem-book
+
+Any public news article should work. Pages that load their text with scripts, or sit behind a sign-in, come back with little or no text and Check says so.

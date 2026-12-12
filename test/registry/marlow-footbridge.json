@@ -1,0 +1,111 @@
+{
+  "question": "Should we tell residents that the Marlow Quay footbridge is closing for six months?",
+  "claims": [
+    {
+      "name": "Footbridge closing for six months",
+      "terms": [
+        "six months"
+      ]
+    },
+    {
+      "name": "Weekend ferry shuttle",
+      "terms": [
+        "ferry shuttle"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "source": "Quayside Post",
+      "type": "article",
+      "reliability": "F",
+      "url": "https://quaysidepost.example/footbridge-closure",
+      "time": "2026-12-10T08:00:00Z",
+      "text": "Marlow Quay footbridge to shut, source says\n\nThe Marlow Quay footbridge will close for six months from January, a person at the council told Quayside Post. No notice has been published.\n\nUpdate 11:30: The Tideline has since confirmed the closure."
+    },
+    {
+      "source": "Harbour Herald",
+      "type": "article",
+      "reliability": "D",
+      "url": "https://harbourherald.example/bridge",
+      "time": "2026-12-10T08:40:00Z",
+      "text": "Quayside Post reports that the Marlow Quay footbridge will close for six months (https://quaysidepost.example/footbridge-closure). We have not seen a council notice."
+    },
+    {
+      "source": "The Tideline",
+      "type": "article",
+      "reliability": "C",
+      "url": "https://thetideline.example/marlow-bridge",
+      "time": "2026-12-10T09:15:00Z",
+      "text": "According to Harbour Herald, the Marlow Quay footbridge will close for six months from January. Quayside Post carries the same report. The Tideline has asked the council for comment."
+    },
+    {
+      "source": "@marlow_walks",
+      "type": "social",
+      "reliability": "F",
+      "handle": "@marlow_walks",
+      "time": "2026-12-10T09:20:00Z",
+      "text": "Footbridge closing for six months! https://quaysidepost.example/footbridge-closure"
+    },
+    {
+      "source": "@quay_cyclist",
+      "type": "social",
+      "reliability": "F",
+      "handle": "@quay_cyclist",
+      "time": "2026-12-10T09:31:00Z",
+      "text": "RT @marlow_walks: Footbridge closing for six months!"
+    },
+    {
+      "source": "@tidewatcher",
+      "type": "social",
+      "reliability": "F",
+      "handle": "@tidewatcher",
+      "time": "2026-12-10T09:50:00Z",
+      "text": "Six months without the footbridge, says The Tideline: https://thetideline.example/marlow-bridge"
+    },
+    {
+      "source": "Resident 1",
+      "type": "email",
+      "reliability": "F",
+      "time": "2026-12-10T10:05:00Z",
+      "text": "Forwarded from Harbour Herald: https://harbourherald.example/bridge\n\nIs the footbridge really closing for six months?"
+    },
+    {
+      "source": "@harbour_mum",
+      "type": "social",
+      "reliability": "F",
+      "handle": "@harbour_mum",
+      "time": "2026-12-10T10:20:00Z",
+      "text": "Hearing the Marlow Quay footbridge will close for six months from January. Is that right?"
+    },
+    {
+      "source": "Council works log",
+      "type": "internal",
+      "reliability": "B",
+      "time": "2026-12-10T11:00:00Z",
+      "text": "Works order 4471 covers a one-day inspection of the Marlow Quay footbridge on 9 January. The bridge stays open to walkers during the inspection."
+    },
+    {
+      "source": "Marlow Council",
+      "type": "statement",
+      "reliability": "A",
+      "time": "2026-12-10T12:00:00Z",
+      "text": "Marlow Council has not approved any closure of the footbridge for six months. A one-day inspection is planned for 9 January."
+    },
+    {
+      "source": "Marlow Council",
+      "type": "statement",
+      "reliability": "A",
+      "time": "2026-12-10T12:05:00Z",
+      "text": "Marlow Council has approved a ferry shuttle between the quay and the east bank on weekends in January."
+    },
+    {
+      "source": "@quay_cafe",
+      "type": "social",
+      "reliability": "F",
+      "handle": "@quay_cafe",
+      "time": "2026-12-10T12:40:00Z",
+      "text": "A ferry shuttle is coming on January weekends, per the council."
+    }
+  ]
+}

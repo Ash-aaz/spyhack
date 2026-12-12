@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "echo \"each desk installs its own dependencies during the build\"",
+  "installCommand": "npm install --no-audit --no-fund",
   "buildCommand": "node scripts/build-all.mjs",
   "outputDirectory": "dist",
   "trailingSlash": true,

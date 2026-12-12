@@ -117,6 +117,50 @@ async function lookUp(query) {
   return { reached: news.ok || wiki.ok, found }
 }
 
+
+// ---- Reading a PDF's own text layer. No model is involved, and the file is not kept.
+async function readPdf(base64) {
+  let bytes
+  try {
+    bytes = new Uint8Array(Buffer.from(base64, 'base64'))
+  } catch {
+    throw new Refuse('The PDF could not be decoded.')
+  }
+  if (bytes.length < 5 || String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') throw new Refuse('That file is not a PDF.')
+  let pages
+  try {
+    const { extractText, getDocumentProxy } = await import('unpdf')
+    const doc = await getDocumentProxy(bytes)
+    pages = (await extractText(doc, { mergePages: false })).text
+  } catch {
+    throw new Refuse('We could not read that PDF. It may be damaged or protected by a password.')
+  }
+  // The text layer gives lines, not paragraphs. A line that ends a sentence well short of the
+  // full line width, or a short line with no full stop (a heading), is taken as the end of a paragraph.
+  const lines = pages.flatMap((t) => String(t).split(/\r?\n/)).map((l) => l.replace(/\s+/g, ' ').trim())
+  const widest = Math.max(1, ...lines.map((l) => l.length))
+  const paras = []
+  let cur = ''
+  for (const l of lines) {
+    if (!l) {
+      if (cur) paras.push(cur)
+      cur = ''
+      continue
+    }
+    cur = cur ? `${cur} ${l}` : l
+    const endsSentence = /[.!?]["')”’]?$/.test(l)
+    if ((endsSentence && l.length < widest * 0.9) || (!endsSentence && l.length < widest * 0.55)) {
+      paras.push(cur)
+      cur = ''
+    }
+  }
+  if (cur) paras.push(cur)
+  const text = paras.join('\n\n').slice(0, 60000)
+  const notes = ['Paragraph breaks are estimated from line lengths, so check them before opening the case.']
+  if (text.replace(/\s/g, '').length < 40) notes.unshift('Almost no text was found. A scanned PDF has no text layer, so paste the text instead.')
+  return { title: paras[0]?.length < 120 ? paras[0] : '', publisher: '', date: '', text, description: `The text of a PDF with ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}, read directly from the file.`, notes }
+}
+
 const TASKS = {
   analyst,
   // Which claims a set of records is about, and which records mention each one.
@@ -229,7 +273,12 @@ const TASKS = {
     }
     const m = body.media
     if (!m || typeof m.data !== 'string' || typeof m.mime_type !== 'string') throw new Refuse('Send a link or a file.')
-    if (!MEDIA.test(m.mime_type)) throw new Refuse('That kind of file is not supported. Use a PNG, JPEG or WebP image, or a short MP4, WebM, MP3 or WAV clip.')
+    if (m.mime_type === 'application/pdf') {
+      if (m.data.length > MAX_MEDIA_CHARS) throw new Refuse('The PDF is too large. The limit is about 3 MB.')
+      // No model here either: the text is the PDF's own text layer.
+      return { direct: () => readPdf(m.data) }
+    }
+    if (!MEDIA.test(m.mime_type)) throw new Refuse('That kind of file is not supported. Use a PDF, a PNG, JPEG or WebP image, or a short MP4, WebM, MP3 or WAV clip.')
     if (m.data.length > MAX_MEDIA_CHARS) throw new Refuse('The file is too large. The limit is about 3 MB.')
     const kind = m.mime_type.startsWith('image/') ? 'image' : m.mime_type.startsWith('video/') ? 'video' : 'audio'
     return {
@@ -452,7 +501,7 @@ export default async function handler(req, res) {
   let spec
   try {
     spec = await TASKS[task](body)
-    if (spec.direct) return res.status(200).json({ ok: true, task, model: 'none: read directly from the page', result: await spec.direct() })
+    if (spec.direct) return res.status(200).json({ ok: true, task, model: 'none: read directly from the page or file', result: await spec.direct() })
   } catch (e) {
     return res.status(400).json({ ok: false, reason: e instanceof Refuse || e instanceof AnalystError ? e.message : 'The request could not be read.' })
   }
