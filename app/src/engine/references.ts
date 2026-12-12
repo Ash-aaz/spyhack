@@ -54,13 +54,13 @@ export function extractReferences(items: Item[]): Link[] {
     }
 
     // 3. The text names the outlet that published another item.
-    const outlets = new Set(items.filter((i) => i.type === 'article' && i.source.name.length >= 6).map((i) => i.source.name))
+    const outlets = new Set(items.filter((i) => i.type === 'article' && i.source.name !== '[unknown]' && i.source.name.length >= 6).map((i) => i.source.name))
     for (const name of outlets) {
       if (name === from.source.name || !from.text.includes(name)) continue
       const theirs = sorted.filter((i) => i.type === 'article' && i.source.name === name)
       const before = theirs.filter((i) => byTime(i, from) <= 0)
       const to = before.length ? before[before.length - 1] : theirs[0]
-      const later = !before.length
+      const later = !!from.time && !!to.time && to.time > from.time
       drafts.push({
         to: to.id,
         relation: 'names',

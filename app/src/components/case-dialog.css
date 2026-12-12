@@ -1,0 +1,152 @@
+.case-dialog {
+  width: min(620px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  background: var(--color-sheet);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.case-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-ink) 65%, transparent);
+}
+.case-dialog > header, .case-dialog footer, .case-dialog .case-tools, .case-dialog .case-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.case-dialog > header, .case-dialog footer {
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--color-folder);
+}
+.case-dialog > header {
+  border-bottom: 1px solid var(--color-ink);
+}
+.case-dialog h2:focus {
+  outline: none;
+}
+.case-dialog footer {
+  border-top: 1px solid var(--color-ink);
+}
+.case-dialog footer p {
+  flex: 1 1 230px;
+}
+.case-dialog footer button:disabled {
+  color: var(--color-ink);
+  background: var(--color-sheet);
+  cursor: default;
+}
+.case-dialog footer button:last-child {
+  margin-left: auto;
+}
+.case-dialog form > :not(footer) {
+  margin: 10px 18px;
+}
+.case-dialog form > .field + #report-help {
+  margin-top: -5px;
+}
+.case-dialog .case-consent label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.case-dialog .case-consent input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-ink);
+}
+.case-dialog .case-consent p {
+  margin-left: 26px;
+}
+.case-dialog fieldset {
+  min-width: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--color-ink);
+}
+.case-dialog legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.case-dialog :is(fieldset, details, .case-claims) > * + :not(.link) {
+  margin-top: 8px;
+}
+.case-dialog :is(.case-intro, .case-tools) .field {
+  min-width: 0;
+  flex: 1 1 160px;
+}
+.case-dialog .case-fields, .case-dialog .case-claim {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 10px;
+}
+.case-dialog .case-fields {
+  row-gap: 8px;
+}
+.case-dialog .case-options details {
+  border-top: 1px solid var(--color-ink);
+}
+.case-dialog summary {
+  font-weight: 500;
+}
+.case-dialog .case-options details[open] {
+  padding-bottom: 10px;
+}
+.case-dialog .case-options details > label {
+  display: block;
+}
+.case-dialog .case-claim label + label {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.case-dialog .case-claim button {
+  justify-self: start;
+}
+.case-dialog input[type="file"] {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+}
+.case-dialog input::file-selector-button {
+  cursor: pointer;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-ink);
+  padding: 5px 10px;
+  margin-right: 10px;
+}
+.case-dialog :is(button, a, summary) {
+  cursor: pointer;
+  min-height: 36px;
+  align-content: center;
+}
+.case-dialog .case-error {
+  padding-left: 10px;
+  border-left: 3px solid var(--color-pencil);
+  font-weight: 500;
+}
+@media (max-width: 540px) {
+  .case-dialog > header, .case-dialog footer {
+    padding: 10px 12px;
+  }
+  .case-dialog form > :not(footer) {
+    margin: 10px 12px;
+  }
+  .case-dialog .case-tools .field {
+    flex-basis: 100%;
+  }
+  .case-dialog .case-claim {
+    display: block;
+  }
+  .case-dialog .case-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .case-dialog .case-claim label + label {
+    margin-top: 8px;
+  }
+}

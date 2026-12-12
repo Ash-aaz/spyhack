@@ -93,7 +93,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
     <article className="registry-sheet box cable" ref={sheet} aria-label="Intelligence brief">
       <header>
         <div className="registry-bar">
-          <h2 className="stamp">Fictional exercise</h2>
+          <h2 className="stamp">{echo.custom ? echo.active.name : 'Fictional exercise'}</h2>
           <span>Template brief</span>
         </div>
         <div className="typed cable-routing">
@@ -164,7 +164,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
                 onClick={() => echo.act({ kind: 'approve', signature })}>Approve brief</button>
               <span className="label">Approval is local. Nothing is sent.</span>
             </div>}
-        <div className="stamp">Fictional exercise</div>
+        <div className="stamp">{echo.custom ? echo.active.name : 'Fictional exercise'}</div>
       </footer>
     </article>
   )

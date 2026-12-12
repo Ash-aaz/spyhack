@@ -116,15 +116,19 @@ function reaches(out: Map<string, string[]>, start: string, goal: string): boole
   return false
 }
 
-const runCache = new Map<string, string[]>()
+// IDs restart in each case. Equal lengths and IDs do not imply equal wording.
+const runCache = new WeakMap<Report, WeakMap<Report, string[]>>()
 
 function sharedRun(a: Report, b: Report): string[] {
-  const key = `${a.id}\u0000${b.id}\u0000${a.text.length}\u0000${b.text.length}`
-  let run = runCache.get(key)
+  let comparisons = runCache.get(a)
+  if (!comparisons) {
+    comparisons = new WeakMap()
+    runCache.set(a, comparisons)
+  }
+  let run = comparisons.get(b)
   if (!run) {
     run = longestSharedRun(tokens(a.text), tokens(b.text))
-    if (runCache.size > 500) runCache.clear()
-    runCache.set(key, run)
+    comparisons.set(b, run)
   }
   return run
 }

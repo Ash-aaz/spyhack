@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { reviewFields } from '../case'
-import { matchClaims } from '../engine/assess'
+import { isFirstHand, matchClaims } from '../engine/assess'
 import { dtg, RELIABILITY_WORDS, TYPE_WORDS } from '../engine/dtg'
 import { extractReferences } from '../engine/references'
 import type { Link } from '../engine/types'
@@ -65,12 +65,17 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
     <article className="registry-sheet box" aria-label={'Record ' + itemId} key={itemId}>
       <header className="registry-bar">
         <h2 className="typed"><strong className={exclusion ? 'struck' : ''}>{item.id}</strong> / {TYPE_WORDS[item.type]}</h2>
-        <time className="typed" dateTime={item.time}>{dtg(item.time)}</time>
+        <time className="typed" dateTime={item.time || undefined}>{dtg(item.time)}</time>
       </header>
       <dl className="source-fields">
         <div><dt className="label">Source</dt><dd className="typed">{item.source.name}</dd></div>
-        <div><dt className="label">Source reliability</dt><dd className="typed">{item.source.reliability}, {RELIABILITY_WORDS[item.source.reliability]}</dd></div>
+        <div><dt className="label">Source reliability</dt><dd className="typed">{item.source.reliability !== 'unknown' && item.source.reliability + ', '}{RELIABILITY_WORDS[item.source.reliability]}</dd></div>
       </dl>
+      {echo.custom && <label className="no-print flex items-start gap-2">
+        <input type="checkbox" className="mt-1" checked={isFirstHand(item)}
+          onChange={event => echo.act({ kind: 'first-hand', itemId, value: event.target.checked })} />
+        <span>First-hand record <span className="label block">The source directly observed this. Review each matched claim below.</span></span>
+      </label>}
       <div className="registry-bar">
         <p className={exclusion || dependent ? 'pencil' : 'label'} role="status">{exclusion
           ? 'Excluded by ' + exclusion.initials + ' / ' + dtg(exclusion.at)

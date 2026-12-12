@@ -32,7 +32,7 @@ export interface TraceEdge {
   id: string
   from: string
   to: string
-  kind: 'explicit' | 'possible'
+  kind: 'explicit' | 'possible' | 'analyst'
   /** The link behind the line. Absent for the line to an unknown earlier source. */
   link?: Link
   ghostFor?: string
@@ -103,7 +103,7 @@ function route(a: Point, b: Point, step: number, possible: boolean, offset: numb
 }
 
 /** One physical slip per record, even for a cycle or a report naming several origins. */
-export function layoutTrace(f: Finding, items: Item[], fanned: boolean): { nodes: (SlipNode | GhostNode)[]; edges: TraceEdge[] } {
+export function layoutTrace(f: Finding, items: Item[], fanned: boolean | ReadonlySet<string>): { nodes: (SlipNode | GhostNode)[]; edges: TraceEdge[] } {
   const byId = new Map(items.map(i => [i.id, i]))
   const origins = new Map(f.origins.map(o => [o.id, o]))
   const nodes: (SlipNode | GhostNode)[] = []
@@ -113,7 +113,7 @@ export function layoutTrace(f: Finding, items: Item[], fanned: boolean): { nodes
   // Only an unambiguous copy can sit behind one origin. Preserve excluded slips for restoration.
   const stack = new Map<string, string>()
   const shared = new Set<string>()
-  if (!fanned) {
+  if (fanned !== true) {
     for (const o of f.origins) {
       for (const id of o.copies) {
         if (stack.has(id)) shared.add(id)
@@ -121,13 +121,16 @@ export function layoutTrace(f: Finding, items: Item[], fanned: boolean): { nodes
       }
     }
     for (const id of shared) stack.delete(id)
+    if (fanned) {
+      for (const [id, origin] of stack) if (fanned.has(origin)) stack.delete(id)
+    }
   }
 
   // Traverse from all origins together, so multi-source copies and cycles are visited once.
   const copiesOf = new Map<string, string[]>()
   const cites = new Map<string, string[]>()
   for (const link of f.links) {
-    if (link.kind !== 'explicit') continue
+    if (link.kind === 'possible') continue
     if (!copiesOf.has(link.to)) copiesOf.set(link.to, [])
     if (!cites.has(link.from)) cites.set(link.from, [])
     copiesOf.get(link.to)!.push(link.from)
@@ -170,7 +173,7 @@ export function layoutTrace(f: Finding, items: Item[], fanned: boolean): { nodes
         const hidden = origin?.copies.filter(copy => stack.has(copy)).length ?? 0
         nodes.push({
           kind: 'slip', id, x, y, item, role,
-          roleText: origin?.firstHand ? 'First-hand record' : ROLE_TEXT[role],
+          roleText: origin?.firstHand ? 'First-hand record' : role === 'origin' && !item.time ? 'Traced origin' : ROLE_TEXT[role],
           copies: origin?.copies.length ?? 0, stack: Math.min(3, hidden),
         })
         at.set(id, { x, y })

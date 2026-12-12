@@ -44,6 +44,25 @@ function checkGeometry({ nodes, edges }: ReturnType<typeof layoutTrace>) {
 }
 
 describe('Registry evidence diagram', () => {
+  it('opens each origin independently and keeps one record per slip', () => {
+    const base = echoCase.items[0]
+    const items = ['a', 'b'].flatMap((key, i) => {
+      const url = 'https://example.org/' + key
+      return [
+        { ...base, id: 'E-00' + (i * 2 + 1), url, text: 'The staff portal was compromised. ' + key },
+        { ...base, id: 'E-00' + (i * 2 + 2), url: undefined, text: 'The staff portal was compromised, see ' + url },
+      ]
+    })
+    const f = finding(items)
+    expect(f.origins.map(o => o.copies)).toEqual([['E-002'], ['E-004']])
+    for (const [id, shown, hidden] of [['E-001', 'E-002', 'E-004'], ['E-003', 'E-004', 'E-002']]) {
+      const diagram = layoutTrace(f, items, new Set([id]))
+      const ids = diagram.nodes.map(n => n.id)
+      expect(ids).toContain(shown)
+      expect(ids).not.toContain(hidden)
+      checkGeometry(diagram)
+    }
+  })
   it('keeps the opening stack and the possible link in place after ten more copies', () => {
     const opening = layoutTrace(finding(echoCase.items), echoCase.items, false)
     const after = layoutTrace(finding(caseWithCopies), caseWithCopies, false)

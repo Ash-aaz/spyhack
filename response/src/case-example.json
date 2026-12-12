@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "channel": "Email",
+    "impact": "unknown",
+    "subject": "Winter room booking reminder",
+    "sender": "office@centre.example",
+    "destination": "rooms.centre.example",
+    "text": "A room booking reminder arrived for a meeting I did not arrange."
+  },
+  {
+    "id": 2,
+    "channel": "Email",
+    "impact": "unknown",
+    "subject": "Winter room booking reminder",
+    "sender": "office@centre.example",
+    "destination": "rooms.centre.example",
+    "text": "I received a second notice about a room booking."
+  },
+  {
+    "id": 3,
+    "channel": "Chat",
+    "impact": "opened",
+    "subject": "Updated rota",
+    "sender": "",
+    "destination": "rota.example",
+    "text": "I opened a link to a revised schedule. The page was blank."
+  }
+]

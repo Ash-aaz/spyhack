@@ -20,6 +20,7 @@ export function draftBrief(caseFile: CaseFile, items: Item[], a: Assessment): Pa
 
   const describe = (id: string) => {
     const src = byId.get(id)!.source
+    if (src.reliability === 'unknown') return `${id} (${src.name}, reliability [unknown])`
     return `${id} (${src.name}, ${src.reliability}, ${RELIABILITY_WORDS[src.reliability]})`
   }
 
@@ -35,7 +36,9 @@ export function draftBrief(caseFile: CaseFile, items: Item[], a: Assessment): Pa
     const firstHand = f.origins.filter((o) => o.counted && o.firstHand)
     if (reported.length) parts.push(`We traced the reports to ${reported.map((o) => describe(o.id)).join(', ')}.`)
     const copied = reported.filter(o => o.copies.length).map(o => o.id)
-    if (copied.length) parts.push(`We counted ${list(copied)} once because the copies refer back to ${copied.length === 1 ? 'that report' : 'those reports'}.`)
+    const analystLinks = f.links.filter(l => l.kind === 'analyst' && f.mentions.includes(l.from) && f.mentions.includes(l.to))
+    if (copied.length && !analystLinks.length) parts.push(`We counted ${list(copied)} once because the copies refer back to ${copied.length === 1 ? 'that report' : 'those reports'}.`)
+    for (const l of analystLinks) parts.push(`The analyst accepted a Gemini suggestion that ${l.from} repeats ${l.to}. This connection is a judgement.`)
     if (firstHand.length) parts.push(`We have first-hand evidence from ${firstHand.map((o) => describe(o.id)).join(', ')}.`)
     for (const o of f.origins) if (!o.counted) parts.push(`${o.id} is excluded from the assessment${o.copies.length ? ', so we cannot count reports that depend on it as separate sources' : ''}.`)
     if (f.tracedOrigins === 0) parts.push('No traced origin remains in the assessment.')

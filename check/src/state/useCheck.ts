@@ -1,55 +1,40 @@
-import { useCallback, useMemo, useState } from 'react'
-import type { Report } from '../engine/types.ts'
-import { describe, nextReportNumber, previousView, reportId, view, type Act, type Entry } from './log.ts'
+import { useMemo, useRef, useState } from 'react'
+import { addCase, append, caseName, fileReports, loadCases, saveCases, type CaseData, type CheckCase, type NewReport } from './cases.ts'
+import { describe, previousView, view, type Act, type Entry } from './log.ts'
 
-export const STORE = 'echo-check-v1'
-export const ANALYST_INITIALS = 'AJ'
+const empty: Entry[] = []
 
-function load(): Entry[] {
-  try {
-    const raw = localStorage.getItem(STORE)
-    const parsed = raw ? (JSON.parse(raw) as unknown) : []
-    return Array.isArray(parsed) ? (parsed as Entry[]) : []
-  } catch {
-    return []
-  }
-}
-
-function save(entries: Entry[]) {
-  try {
-    localStorage.setItem(STORE, JSON.stringify(entries))
-  } catch {
-    // Storage is optional. The check still runs without it, for this session only.
-  }
-}
-
-/** The whole session: the analyst log. Everything on screen is derived from it. */
+/** Everything on the desk is derived from the selected case's own analyst log. */
 export function useCheck() {
-  const [entries, setEntries] = useState<Entry[]>(load)
+  const [shelf, setShelf] = useState(() => loadCases())
+  const latest = useRef(shelf)
+  const { cases, warning } = shelf
+  const active: CheckCase | undefined = cases[0]
+  const entries = active?.entries ?? empty
+  const save = (next: CheckCase[]) => {
+    latest.current = saveCases(latest.current, next)
+    setShelf(latest.current)
+  }
+  const create = (data: CaseData) => save(addCase(latest.current.cases, data))
+  const select = (item: CheckCase) => save([item, ...cases.filter(c => c.id !== item.id)])
+  const close = (id: number) => save(cases.filter(c => c.id !== id))
+  const rename = (id: number, name: string) => save(cases.map(c => c.id === id ? { ...c, name: caseName(name) } : c))
+  // An asynchronous check may finish after switching cases. Keep its entry in the original log.
+  const update = (next: (log: Entry[]) => Entry[]) => {
+    if (!active) return
+    save(latest.current.cases.map(c => c.id === active.id ? { ...c, entries: next(c.entries) } : c))
+  }
+  const act = (action: Act) => update(log => append(log, action))
 
-  const act = useCallback((a: Act) => {
-    setEntries((prev) => {
-      const next = [...prev, { id: (prev[prev.length - 1]?.id ?? 0) + 1, at: new Date().toISOString(), initials: ANALYST_INITIALS, act: a }]
-      save(next)
-      return next
+  function file(reports: NewReport[], label: string): string[] {
+    let ids: string[] = []
+    update(log => {
+      const result = fileReports(log, reports, label)
+      ids = result.ids
+      return result.entries
     })
-  }, [])
-
-  /** File reports, numbering them R-001, R-002, ... Returns the IDs given. */
-  const file = useCallback(
-    (reports: Omit<Report, 'id'>[], label: string): string[] => {
-      const start = nextReportNumber(entries)
-      const withIds = reports.map((r, n) => ({ ...r, id: reportId(start + n) }))
-      act({ kind: 'file', reports: withIds, label })
-      return withIds.map((r) => r.id)
-    },
-    [entries, act],
-  )
-
-  const reset = useCallback(() => {
-    save([])
-    setEntries([])
-  }, [])
+    return ids
+  }
 
   const current = useMemo(() => view(entries), [entries])
   const previous = useMemo(() => previousView(entries), [entries])
@@ -64,7 +49,7 @@ export function useCheck() {
     [entries, current],
   )
 
-  return { entries, lines, current, previous, act, file, reset }
+  return { entries, lines, current, previous, act, file, cases, active, warning, create, select, close, rename }
 }
 
 export type Check = ReturnType<typeof useCheck>

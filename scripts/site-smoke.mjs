@@ -1,0 +1,129 @@
+// Run after npm run build. Serve the assembled bytes from Playwright so no test contacts a provider.
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { resolve, sep } from 'node:path'
+
+const root = fileURLToPath(new URL('../dist', import.meta.url))
+const require = createRequire(import.meta.url)
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright')
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+const origin = 'http://127.0.0.1'
+try {
+  for (const [width, height] of [[1280, 720], [390, 844], [320, 640]]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+    page.setDefaultTimeout(5000)
+    const errors = [], calls = []
+    page.on('pageerror', err => errors.push(err.message))
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
+    await page.route('**/*', async route => {
+      const request = route.request()
+      const url = new URL(request.url())
+      if (url.origin === origin && url.pathname === '/api/model/') {
+        const { task, records } = request.postDataJSON()
+        calls.push({ task, records })
+        const result = task === 'claims' ? { claims: [
+          { name: 'Closure', words: ['blue line'], records: [{ id: 'E-001', quote: 'blue line closes', stance: 'for' }] },
+          { name: 'Invented', records: [{ id: 'E-002', quote: 'This quotation is false' }] },
+        ] } : { links: [{ from: 'E-002', to: 'E-001', quote_from: 'stop for repairs', quote_to: 'closes until noon' }] }
+        return route.fulfill({ json: { ok: true, task, model: 'fixture', result } })
+      }
+      const path = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''))
+      if (url.origin !== origin || !path.startsWith(root + sep) || !existsSync(path)) {
+        errors.push(request.url())
+        return route.abort()
+      }
+      return route.fulfill({ path })
+    })
+    const button = name => page.getByRole('button', { name, exact: true })
+    const click = name => button(name).click()
+    const text = async () => page.locator('body').innerText()
+    const fits = async () => {
+      await page.evaluate(() => document.fonts.ready)
+      assert(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth), 'Horizontal scroll at ' + page.url())
+    }
+    await page.goto(origin)
+    await fits()
+    for (const trigger of ['ECHO', 'Staff file 01']) {
+      await click(trigger)
+      const image = page.getByRole('dialog').locator('img')
+      for (const [person, next] of [['Olli', 'File 02'], ['Anni', 'File 01'], ['Olli', '']]) {
+        await image.evaluate(img => img.decode())
+        assert.equal(await image.getAttribute('alt'), 'Portrait of ' + person)
+        if (next) await click(next)
+      }
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    }
+    const tutorial = async name => {
+      await page.goto(origin)
+      await page.getByRole('link', { name: name + ' tutorial' }).click()
+      await button('Exit demo').waitFor()
+      await fits()
+    }
+    await tutorial('Response')
+    await page.locator('.rd-choice').filter({ hasText: 'Review C-001' }).click()
+    assert.match(await text(), /count shows/)
+    await page.locator('.rd-choice').filter({ hasText: 'Review C-002' }).click()
+    await page.locator('.rd-choice').filter({ hasText: 'Choose R-026' }).click()
+    await fits()
+    await click('Open Response')
+    assert.match(await text(), /40 reports/)
+    await click('Staff warning')
+    assert.match(await text(), /R-026/)
+    await tutorial('Check')
+    await page.locator('.check-demo-sentence').filter({ hasText: 'ANON' }).click()
+    await page.locator('.guide-primary').click()
+    await fits()
+    await click('Open Check')
+    await button('Open case').waitFor()
+    await page.getByLabel('Reports', { exact: true }).fill('The library will stay open on Sunday, according to a librarian.')
+    await click('Open case')
+    await button('New case').waitFor()
+    await tutorial('Registry')
+    await click('Add 10 copies')
+    assert.match(await text(), /brief is unchanged/i)
+    await click('Add record E-025')
+    await fits()
+    await click('Open Registry')
+    assert.match(await text(), /24 items/)
+    await button('Show 20 copies of E-001').press('Enter')
+    await button('Hide 20 copies of E-001').waitFor()
+    await click('Stack copies')
+    assert.equal(calls.length, 0, 'A demo contacted the model')
+    const create = async (name, ask) => {
+      await click('New case')
+      const dialog = page.getByRole('dialog')
+      await dialog.getByLabel('Case name').fill(name)
+      await dialog.getByLabel('Reports', { exact: true }).fill('The blue line closes until noon.\n---\nTrains on the blue line stop for repairs.')
+      const opt = dialog.getByRole('checkbox', { name: 'Ask Gemini for suggestions' })
+      assert.equal(await opt.isChecked(), false)
+      if (ask) await opt.check()
+      await click('Open case')
+      await page.getByRole('heading', { level: 1 }).filter({ hasText: name }).waitFor()
+    }
+    await create('Local file', false)
+    assert.equal(calls.length, 0)
+    await create('Transport', true)
+    await button('Accept claim').waitFor()
+    assert.doesNotMatch(await text(), /Invented/)
+    await click('Accept claim')
+    await click('Accept link')
+    await page.getByText('1 copy', { exact: true }).waitFor()
+    await page.reload()
+    await page.getByText('1 copy', { exact: true }).waitFor()
+    await button('Undo').first().click()
+    await click('Reject link')
+    await click('Open cases')
+    await page.locator('.shelf-select').filter({ hasText: 'Local file' }).click()
+    assert.doesNotMatch(await text(), /Rejected Gemini/)
+    await fits()
+    assert.deepEqual(calls.map(c => c.task).sort(), ['claims', 'links'])
+    assert.deepEqual(errors, [])
+    console.log('PASS ' + width + '×' + height + ' • photos, three tutorials, case isolation, model fixtures and undo')
+    await page.close()
+  }
+} finally {
+  await browser.close()
+}

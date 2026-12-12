@@ -1,0 +1,31 @@
+.case-loader { display: flex; flex-direction: column; gap: 12px; }
+.case-loader summary { cursor: pointer; }
+.case-loader details p { margin-top: 6px; }
+.case-loader .submit { flex-wrap: wrap; }
+.case-loader .submit p { flex: 1 1 180px; }
+.case-loader .submit button { margin-block: 0; align-self: center; }
+.case-loader input::file-selector-button {
+  border: var(--line);
+  background: var(--folder);
+  font: 500 16px/22px var(--font-form);
+  padding: 4px 8px;
+  margin-right: 10px;
+  cursor: pointer;
+}
+.case-loader textarea { white-space: pre; overflow: auto; }
+.case-banner, .case-loader h3, .open-cases h3 { overflow-wrap: anywhere; }
+dialog:has(.open-cases) {
+  margin: 0 0 0 auto;
+  width: min(440px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+.open-cases { display: flex; flex-direction: column; gap: 16px; }
+.open-cases section { border-bottom: var(--line); padding-bottom: 14px; }
+.open-cases section p { margin-block: 4px 8px; }
+.open-cases .cluster { gap: 8px 14px; }
+.open-cases .link { margin: 0; }
+@media (max-height: 750px) {
+  .case-loader { gap: 8px; }
+}
