@@ -1,6 +1,6 @@
 # Intelligence Evolved: ECHO Registry
 
-Desk: https://spyhack-liart.vercel.app/registry/ (full workspace at `/registry/?view=desk`). Dry run: [`larp.md`](../../larp.md), Registry section.
+Desk: https://spyhack-liart.vercel.app/registry/ (full workspace at `/registry/?view=desk`). Dry run: [`larp.md`](../../larp.md), Registry section. Registry is now the only desk on the site and is also entered in No Time to Lie and From Manchester with Love, each with its own pitch.
 
 ## Submission text
 
