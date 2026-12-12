@@ -2,7 +2,7 @@
 //   /           home/    cover page
 //   /registry/  app/     ECHO Registry
 //   /check/     check/   ECHO Check
-//   /triage/    triage/  ECHO Triage
+//   /response/  response/  ECHO Response
 // A desk folder that is not in the checkout yet is skipped, and the cover page says so.
 import { execSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
@@ -31,6 +31,8 @@ const install = (dir) => {
 
 const present = DESKS.filter((d) => has(d.dir))
 const missing = DESKS.filter((d) => !has(d.dir))
+// The cover and every desk must agree on the links available in a partial build.
+const site = { VITE_DESKS: present.map(d => d.path).join(',') }
 
 if (testOnly) {
   for (const d of present) {
@@ -45,12 +47,12 @@ rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })
 
 install('home')
-run('home', 'npm run build', { VITE_DESKS: present.map((d) => d.path).join(',') })
+run('home', 'npm run build', site)
 cpSync(join(root, 'home', 'dist'), out, { recursive: true })
 
 for (const d of present) {
   install(d.dir)
-  run(d.dir, 'npm run build')
+  run(d.dir, 'npm run build', site)
   cpSync(join(root, d.dir, 'dist'), join(out, d.path), { recursive: true })
 }
 
