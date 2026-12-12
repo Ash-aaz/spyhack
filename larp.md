@@ -1,8 +1,10 @@
 # ECHO in plain words
 
-Last updated 17:40 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts for each challenge are in [`docs/submission/`](docs/submission/). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
+Last updated 17:53 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts for each challenge are in [`docs/submission/`](docs/submission/). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
 
-**Live site: https://spyhack-liart.vercel.app/** (Registry is at `/registry/`)
+> **Site address changed at 17:50.** The site is now at https://spyhack-eight.vercel.app/ (deployed from a teammate's Vercel account, because the first account hit its daily deployment limit). The old address still shows an older version. On the new address the Gemini features (screenshot import, Ask Gemini, Ask the analyst) are off until `GEMINI_API_KEY` is added to that Vercel project; everything else, including PDF import, works.
+
+**Live site: https://spyhack-eight.vercel.app/** (Registry is at `/registry/`)
 
 Check and Response were built and then left out of the submission at 17:30, and their code is still in the repo but isn't built or served.
 

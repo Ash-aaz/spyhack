@@ -19,7 +19,7 @@ Run in headless Chrome (puppeteer, 1280x720), localStorage cleared before each s
 
 Printing was not tried. 3.8 (clip) was not reached.
 
-One pass through everything the site does, using the documents in this folder. Allow 25 minutes for one person, or 10 with three people taking a desk each. Site: https://spyhack-liart.vercel.app/
+One pass through everything the site does, using the documents in this folder. Allow 25 minutes for one person, or 10 with three people taking a desk each. Site: https://spyhack-eight.vercel.app/
 
 **How to record a result:** write P (pass), F (fail) or S (skipped) beside each number, and for an F write what you saw. Send fails to CLA or add them to issue #34.
 

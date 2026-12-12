@@ -7,7 +7,7 @@ This is the one measurement the Intelligence Evolved table asks for ("measurably
 - Two or three people who haven't used Registry and haven't watched our demo, for example from another team. Give each an anonymous code (P1, P2, P3) and don't record names.
 - Split them by condition, alternating, so P1 gets the plain list, P2 gets the tool and P3 gets the plain list.
 - **Plain list:** on a laptop with the repo, run `npm --prefix app ci` once (it needs to be done before the slot, since it takes a while), then `node docs/evaluation/measure.mjs register-1`, which prints the 24 Northbridge records as plain text. Show only that output. If that won't run in time, open `/registry/?view=desk` and show only the inbox list of records, with the trace, the findings and the brief covered or scrolled out of view.
-- **Tool:** open https://spyhack-liart.vercel.app/registry/ on the summary, reset to the built-in case.
+- **Tool:** open https://spyhack-eight.vercel.app/registry/ on the summary, reset to the built-in case.
 - Keep `docs/evaluation/README.md`, the answer key and the pitch scripts out of view.
 
 ## Steps (about three minutes a person)

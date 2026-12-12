@@ -4,11 +4,11 @@ We are submitting one solution, ECHO, to three challenges, and ECHO is now one d
 
 | Challenge | Desk | Address | File |
 | --- | --- | --- | --- |
-| From Manchester with Love (main, NCSC problem AI3) | Registry | https://spyhack-liart.vercel.app/registry/ | [from-manchester-with-love.md](from-manchester-with-love.md) |
-| No Time to Lie | Registry | https://spyhack-liart.vercel.app/registry/ | [no-time-to-lie.md](no-time-to-lie.md) |
-| Intelligence Evolved | Registry | https://spyhack-liart.vercel.app/registry/ | [intelligence-evolved.md](intelligence-evolved.md) |
+| From Manchester with Love (main, NCSC problem AI3) | Registry | https://spyhack-eight.vercel.app/registry/ | [from-manchester-with-love.md](from-manchester-with-love.md) |
+| No Time to Lie | Registry | https://spyhack-eight.vercel.app/registry/ | [no-time-to-lie.md](no-time-to-lie.md) |
+| Intelligence Evolved | Registry | https://spyhack-eight.vercel.app/registry/ | [intelligence-evolved.md](intelligence-evolved.md) |
 
-**Live site:** https://spyhack-liart.vercel.app/ (the cover is at `/`). The plain-language account of Registry, with the dry run these scripts follow, is in [`larp.md`](../../larp.md). The one-page timing test for Intelligence Evolved is in [human-timing-test.md](human-timing-test.md).
+**Live site:** https://spyhack-eight.vercel.app/ (the cover is at `/`). The plain-language account of Registry, with the dry run these scripts follow, is in [`larp.md`](../../larp.md). The one-page timing test for Intelligence Evolved is in [human-timing-test.md](human-timing-test.md).
 
 ## Repo layout
 
@@ -32,7 +32,7 @@ All built-in data and every file in `test/` is invented and labelled as a fictio
 
 ## Checklist for the person submitting
 
-- [ ] Open https://spyhack-liart.vercel.app/ and `/registry/` on the submission laptop and on a phone, and check both load.
+- [ ] Open https://spyhack-eight.vercel.app/ and `/registry/` on the submission laptop and on a phone, and check both load.
 - [ ] Check the GitHub repository link opens for someone who isn't signed in.
 - [ ] On the submission form, select **From Manchester with Love**, **No Time to Lie** and **Intelligence Evolved**, pasting the matching submission text from each challenge file.
 - [ ] Bring the laptop and its charger, and a phone with a hotspot in case the venue Wi-Fi drops.

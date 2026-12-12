@@ -1,6 +1,6 @@
 # From Manchester with Love: ECHO Registry
 
-Desk: https://spyhack-liart.vercel.app/registry/ (full workspace at `/registry/?view=desk`). NCSC problem AI3, "How can AI strengthen threat detection, triage and incident response?" Dry run: [`larp.md`](../../larp.md), Registry section. This is the same desk we enter in Intelligence Evolved and No Time to Lie, presented here for the NCSC problem.
+Desk: https://spyhack-eight.vercel.app/registry/ (full workspace at `/registry/?view=desk`). NCSC problem AI3, "How can AI strengthen threat detection, triage and incident response?" Dry run: [`larp.md`](../../larp.md), Registry section. This is the same desk we enter in Intelligence Evolved and No Time to Lie, presented here for the NCSC problem.
 
 ## Submission text
 

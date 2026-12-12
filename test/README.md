@@ -1,6 +1,6 @@
 # Testing ECHO with new data
 
-The [live exercise](https://spyhack-liart.vercel.app/) uses fictional records. These examples cover local imports, online PDF reading and optional model features. Use invented reports and leave out personal details.
+The [live exercise](https://spyhack-eight.vercel.app/) uses fictional records. These examples cover local imports, online PDF reading and optional model features. Use invented reports and leave out personal details.
 
 | Desk | Start here | Local files | Online inputs |
 | --- | --- | --- | --- |
