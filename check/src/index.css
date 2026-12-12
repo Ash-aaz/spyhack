@@ -1,0 +1,325 @@
+@import "tailwindcss";
+
+/* The six colours and two families from docs/design_guide.md. Every Tailwind default is removed first. Copied from app/src/index.css. */
+@theme {
+  --color-*: initial;
+  --color-desk: #5c665c;
+  --color-folder: #d2bc8a;
+  --color-sheet: #eeebe1;
+  --color-ink: #161616;
+  --color-machine: #5a3e99;
+  --color-pencil: #1f56a6;
+
+  --font-*: initial;
+  --font-form: "IBM Plex Sans", sans-serif;
+  --font-typed: "Courier Prime", monospace;
+  --font-stamp: "IBM Plex Sans Condensed", sans-serif;
+
+  --text-*: initial;
+  --text-question: 26px;
+  --text-question--line-height: 32px;
+  --text-heading: 18px;
+  --text-heading--line-height: 24px;
+  --text-label: 13px;
+  --text-label--line-height: 16px;
+  --text-body: 16px;
+  --text-body--line-height: 22px;
+  --text-typed: 16px;
+  --text-typed--line-height: 24px;
+  --text-count: 32px;
+  --text-count--line-height: 36px;
+
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --animate-*: initial;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-form);
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .stamp {
+    font-family: var(--font-stamp);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .label {
+    font-family: var(--font-form);
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+  .typed {
+    font-family: var(--font-typed);
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .heading {
+    font-family: var(--font-form);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .pencil {
+    font-family: var(--font-form);
+    font-style: italic;
+    color: var(--color-pencil);
+  }
+  .machine {
+    color: var(--color-machine);
+  }
+  .box {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-ink);
+  }
+  .btn {
+    font-family: var(--font-form);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 22px;
+    padding: 5px 12px;
+    border: 1px solid var(--color-ink);
+    background: var(--color-sheet);
+    color: var(--color-ink);
+    text-align: left;
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+  }
+  .btn:disabled {
+    border-style: dashed;
+    cursor: default;
+  }
+  .btn-small {
+    font-size: 13px;
+    line-height: 16px;
+    padding: 3px 8px;
+  }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font: inherit;
+    color: inherit;
+  }
+  .tab {
+    font-family: var(--font-form);
+    font-weight: 500;
+    padding: 6px 16px;
+    border: 1px solid var(--color-ink);
+    border-bottom: 0;
+    background: var(--color-folder);
+    margin-right: -1px;
+    position: relative;
+    top: 1px;
+  }
+  .tab[aria-selected="true"] {
+    background: var(--color-sheet);
+    z-index: 1;
+  }
+  .field {
+    display: block;
+    border: 1px solid var(--color-ink);
+    background: var(--color-sheet);
+    padding: 3px 8px 5px;
+  }
+  .field > span {
+    display: block;
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .field > input,
+  .field > select,
+  .field > textarea {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-typed);
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--color-ink);
+    resize: vertical;
+  }
+  .struck {
+    text-decoration: line-through;
+    text-decoration-color: var(--color-pencil);
+    text-decoration-thickness: 2px;
+    color: var(--color-pencil);
+  }
+
+  a.btn {
+    text-decoration: none;
+    display: inline-block;
+  }
+  a.btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Sentence marks in the Reading tab. The record stays in ink; the mark says who made it. */
+  .record {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 72ch;
+  }
+  .sent {
+    cursor: pointer;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
+  .sent:hover {
+    text-decoration-thickness: 3px;
+  }
+  .sent-first {
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-color: var(--color-ink);
+  }
+  .sent-second {
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-color: var(--color-ink);
+  }
+  .sent-anon {
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: var(--color-machine);
+  }
+  .sent-none {
+    outline: 1.5px dashed var(--color-machine);
+    outline-offset: 1px;
+  }
+  .sent-analyst {
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-color: var(--color-pencil);
+    text-decoration-thickness: 2px;
+    outline: none;
+  }
+  .sent[aria-pressed="true"] {
+    background: var(--color-folder);
+  }
+  .tag {
+    font-family: var(--font-typed);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    padding: 0 3px;
+    margin-right: 4px;
+    border: 1px solid var(--color-ink);
+    white-space: nowrap;
+  }
+  .tag-machine {
+    border-style: dashed;
+    border-color: var(--color-machine);
+    color: var(--color-machine);
+  }
+  .tag-analyst {
+    border-color: var(--color-pencil);
+    color: var(--color-pencil);
+    font-family: var(--font-form);
+    font-style: italic;
+  }
+  .slip {
+    position: sticky;
+    bottom: 0;
+    background: var(--color-sheet);
+    border: 1px solid var(--color-ink);
+    outline: 1px solid var(--color-ink);
+    outline-offset: 3px;
+    margin: 8px 4px 4px;
+  }
+  .machine-box {
+    border: 1px dashed var(--color-machine);
+    color: var(--color-machine);
+  }
+  .registry-section {
+    border-top: 1px solid var(--color-ink);
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+  .cable p + p,
+  .cable li + li {
+    margin-top: 4px;
+  }
+  .print-only {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  .print-only {
+    display: block;
+  }
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body,
+  #root {
+    height: auto;
+    background: transparent;
+  }
+  .app-shell {
+    height: auto !important;
+    display: block !important;
+    background: transparent !important;
+  }
+  .app-main {
+    display: block !important;
+    padding: 0 !important;
+  }
+  .print-flow {
+    overflow: visible !important;
+    height: auto !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  .cable {
+    border: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .cable,
+  .cable .typed {
+    font-size: 10.5pt;
+    line-height: 1.3;
+  }
+}
