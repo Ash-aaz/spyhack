@@ -1,7 +1,7 @@
 import { group, levelOf, mergeReports, placement, rank, splitReports, type CaseFile } from './files'
 import { capacity, dtg, invalidText, makeReport, serial, type Report, type Submission } from './records'
 import { priorities, type Priority } from './rules'
-import { checkWording, template } from './warning'
+import { checkWording, template, warningText } from './warning'
 
 interface Snapshot {
   files: CaseFile[]
@@ -142,7 +142,7 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
     }
     case 'approve': {
       if (file.approved) return desk
-      const error = checkWording(file, file.draft ?? template(file))
+      const error = checkWording(file, warningText(file))
       if (error) throw new Error(error)
       return save(`Approved the warning for ${selected} locally. Nothing sent.`, replace({ ...file, approved: when }), selected)
     }

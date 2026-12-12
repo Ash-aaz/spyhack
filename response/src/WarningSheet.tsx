@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { levelOf, type CaseFile } from './files'
 import { ReportRefs } from './ReportRefs'
-import { checkWording, indicators, indicatorCopy, template, warningCopy } from './warning'
+import { checkWording, indicators, indicatorCopy, warningCopy, warningText } from './warning'
 
 interface Props {
   file: CaseFile
@@ -32,7 +32,7 @@ function Copy({ name, value }: { name: string, value: string }) {
 
 export function Warning({ file, inspect, edit, approve }: Props) {
   const list = indicators(file)
-  const wording = file.draft ?? template(file)
+  const wording = warningText(file)
   const error = checkWording(file, wording)
   const status = file.approved ? 'Approved locally / AJ / ' + file.approved : 'Draft for review'
   return (

@@ -3,7 +3,7 @@ import { apply, start, total, type Action, type Desk } from '../src/desk'
 import { group, levelOf, orderFiles, placement } from '../src/files'
 import { blank, capacity, dtg, makeReport, validate, type Submission } from '../src/records'
 import { batchMatcher, destination, mailbox, reason } from '../src/rules'
-import { checkWording, indicatorCopy, template, warningCopy } from '../src/warning'
+import { checkWording, indicatorCopy, indicators, template, warningCopy, warningText } from '../src/warning'
 
 const clock = new Date('2026-12-12T09:05:12Z')
 const sample: Submission = {
@@ -108,6 +108,22 @@ it('guards an approved file against silent intake and revokes approval on edits'
   expect(after.files[0]).toEqual(approved.files[0])
   expect(act(approved, { kind: 'edit', text: 'Consult the desk about R-001.' }).files[0].approved).toBeUndefined()
   expect(act(approved, { kind: 'rank', level: 'Priority', note: 'Follow up.' }).files[0].approved).toBeUndefined()
+})
+
+it('uses only the decisive host in staff copy and keeps all citations on the desk', () => {
+  const urgent = record(3, { impact: 'shared', destination: 'https://new.example/private' })
+  const [file] = group([record(1), record(2), urgent])
+  expect(indicators(file).filter(row => row.kind === 'Host')).toEqual([
+    { kind: 'Host', value: 'desk[.]example', refs: ['R-001', 'R-002'] },
+    { kind: 'Host', value: 'new[.]example', refs: ['R-003'] },
+  ])
+  expect(warningText(file)).toContain('new[.]example')
+  expect(warningCopy(file)).not.toMatch(/private|desk\[\.\]example/)
+  const [missing] = group([record(1), { ...urgent, destination: '' }])
+  expect(warningText(missing)).not.toContain('desk[.]example')
+  const edited = { ...file, draft: 'Review R-003 with the service desk.' }
+  expect(warningCopy(edited)).toContain(warningText(edited))
+  expect(warningCopy(edited)).not.toContain('new[.]example')
 })
 
 it('uses fresh report and file IDs even when an intake is undone', () => {

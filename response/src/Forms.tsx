@@ -3,7 +3,7 @@ import { checkNote, reasonLimit, type Action, type Decision } from './desk'
 import { levelOf, mergeReports, placement, splitReports, titleOf, type CaseFile, type Link } from './files'
 import { blank, capacity, channels, impacts, limits, validate, type Submission } from './records'
 import { assess, destination, labels, mailbox, priorities } from './rules'
-import { checkWording, template, warningLimit } from './warning'
+import { checkWording, template, warningLimit, warningText } from './warning'
 
 export function Dialog({ title, children, close }: { title: string, children: ReactNode, close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -149,7 +149,7 @@ export function DecisionForm({ file, mode, links, commit }: {
 }
 
 export function EditForm({ file, commit }: { file: CaseFile, commit: Commit }) {
-  const [text, setText] = useState(file.draft ?? template(file))
+  const [text, setText] = useState(() => warningText(file))
   const error = checkWording(file, text)
   return (
     <form onSubmit={e => { e.preventDefault(); if (!error) commit({ kind: 'edit', text }) }}>
