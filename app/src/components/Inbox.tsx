@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { manualItem } from '../case'
 import { shortDtg, TYPE_WORDS, RELIABILITY_WORDS } from '../engine/dtg'
 import type { ItemType, Reliability } from '../engine/types'
@@ -8,6 +8,14 @@ import type { Echo } from '../state/useEcho'
 export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: string; onSelect: (id: string) => void }) {
   const { items, excluded } = echo.current.derived
   const [open, setOpen] = useState(false)
+  const inbox = useRef<HTMLOListElement>(null)
+  useLayoutEffect(() => {
+    if (!selected) {
+      inbox.current?.scrollTo({ top: 0 })
+      return
+    }
+    inbox.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [selected, open])
 
   return (
     <aside className="no-print flex min-h-0 flex-col border border-ink bg-folder">
@@ -16,7 +24,7 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
         <span className="typed">{items.length} items</span>
       </div>
       {items.length === 0 && <p className="typed p-3">Inbox empty. Load a case to begin.</p>}
-      <ol className="min-h-0 flex-1 overflow-y-auto">
+      <ol ref={inbox} className="min-h-0 flex-1 overflow-y-auto">
         {items.map((i) => {
           const current = i.id === selected
           const out = excluded.has(i.id)
@@ -29,8 +37,8 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
                 className={`block w-full border-b border-ink px-3 py-1 text-left ${current ? 'bg-ink text-sheet' : ''}`}
               >
                 <span className="typed flex gap-2">
-                  <b className={out ? 'line-through' : ''}>{i.id}</b>
-                  <span>{shortDtg(i.time)}</span>
+                  <b className={`shrink-0 ${out ? 'line-through' : ''}`}>{i.id}</b>
+                  <span className="shrink-0">{shortDtg(i.time)}</span>
                   <span className="truncate">{TYPE_WORDS[i.type]}</span>
                 </span>
                 <span className="label flex justify-between gap-2">
