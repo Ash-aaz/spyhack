@@ -45,7 +45,7 @@ export function applyVerification(story: Story, v: Verification | undefined): St
     srcs.length
       ? `We searched the web for the ${srcs.length} named source${srcs.length === 1 ? '' : 's'} and ${parts.join(', and ')}.`
       : 'We searched the web for the main claim, since the report names no first-hand source to look for.',
-    `The search found the main claim ${CLAIM_WORDS[v.result.claim?.status ?? 'not_found']}.`,
+    `The main claim was ${CLAIM_WORDS[v.result.claim?.status ?? "not_found"]}.`,
   ]
   const lower = (missing.length > 0 || different.length > 0) && (story.standing === 'Corroborated in the text' || story.standing === 'Single named source')
   return { ...story, handling: lower ? HOLD_AFTER_SEARCH : story.handling, modelReasons: reasons, handlingLowered: lower }
