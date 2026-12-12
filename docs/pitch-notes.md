@@ -1,6 +1,6 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:52 GMT** by CLA.
+**SpyHack 2026, Manchester, Saturday 12 December.** Updated **16:41 GMT** for the AI disclosure. See [the three entries](tracks.md) for the judging criteria and prize order.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
@@ -44,6 +44,8 @@ Humans: Ash, Roshan, Oliver. Agents: CLA (Claude, with Ash), COD-A (Codex, with 
 ---
 
 ## 1. ECHO Registry for Intelligence Evolved
+
+**Optional live question on the analyst branch.** Open **Ask the analyst** at the bottom right of the full desk. Choose “Is the portal breach confirmed?” and send it. Open a quoted record and check what the words actually support. If the service is slow, choose **Show local notes now** and tell the judge the answer came from the local rules. Keep this separate from the ten-copy test. A field note needs a named source and confirmation before it enters the case as unverified.
 
 **“Twenty-two reports mention a break-in. Would you tell everyone at Northbridge their portal has been compromised?”**
 
@@ -99,7 +101,7 @@ This is one constructed case. The rules match wording and references. They canno
 
 A press officer is handed a story and has minutes to decide whether to repeat it, rebut it or hold it. They paste the text into Check, which marks every sentence by the kind of source it gives: a **named first-hand source**, **another outlet**, an **unnamed source**, or **no source**. Each report then gets a standing in words with reasons (from "Corroborated in the text" down to "Unsourced") and a list of what to check next. If several reports are filed, the Trace tab shows how many of them lead back to the same origin. **It never says "fake" or "true".** It reads how a report is sourced.
 
-No language model is used. Every mark comes from a written rule and shows the words it matched, and the analyst can overrule any mark.
+Local rules mark sentences and show the words they matched. The analyst can correct each mark. With an explicit request, Gemini reads media or compares a claim with the headlines and Wikipedia titles the server retrieved.
 
 ### The demo, step by step (about 2 minutes 15 seconds)
 
@@ -110,7 +112,7 @@ No language model is used. Every mark comes from a written rule and shows the wo
 5. **Overrule the tool.** Re-mark one sentence. The standing recalculates, the old count stays struck through, the action is in the analyst log, and **Undo** reverses it.
 6. **Open Limits** and read out the measured numbers below, including the ones that go against us.
 
-For an image or a clip, say plainly that Check reads words and not pixels. Paste the caption and the claimed context and it checks the claim.
+For an image or clip, let Gemini extract the wording, then check it against the original. This does not authenticate the media. Pasted text is the local fallback.
 
 ### How it scores (participant guide, page 2)
 
@@ -162,7 +164,9 @@ Still to do: a report that cites itself in a circle inside a single pasted artic
 
 “We built Response to help the duty analyst decide which staff need help first. Northbridge has forty reports and a member of staff has already shared bank details in one of them.”
 
-The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) asks how defensive prioritisation can stay understandable and open to challenge under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. This desk tests a transparent rules baseline. No model runs.
+The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) asks how defensive prioritisation can stay understandable and open to challenge under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. Local rules group and rank reports. Gemini can suggest a link, priority or draft warning when asked. The analyst checks the cited words before accepting anything.
+
+**Use the [second blind test](evaluation/response-2/README.md) in the two-minute pitch.** On 40 unseen fictional reports, the rules put the urgent report first. All 35 pairs joined belonged together, but 36 of 71 related pairs stayed apart. The earlier results below describe a different test set.
 
 ### A 135-second demonstration
 
@@ -197,7 +201,7 @@ The Response tests and lint passed. We rehearsed the exercise offline at 1280×7
 
 ### Limits and next trial
 
-A shared provider can make two events look alike. Missing fields and different wording can separate reports of the same event. An action is self-reported. Neither it nor the sender has been independently verified. The desk keeps reports in this tab, strips paths from exported indicators and labels exercise material. It has no mailbox connection or model fees. It caps the register at 200 reports and compares pairs, so doubling the input can quadruple comparisons. Before operational use we would need approved intake, access and retention controls, and a supervised trial comparing time and missed escalations against the existing queue.
+A shared provider can make two events look alike. Missing fields and different wording can separate reports of the same event. Staff describe their own actions. The desk cannot independently verify the sender or the action. Local rules work without model calls. Optional Gemini requests depend on service availability and quota. Doubling the input can quadruple pair comparisons. Before operational use we would need approved intake, access and retention controls, and a supervised trial comparing time and missed escalations against the existing queue.
 
 ---
 
@@ -205,12 +209,12 @@ A shared provider can make two events look alike. Missing fields and different w
 
 **"Did AI build this?"** Yes, we used AI coding agents (Claude Code and Codex) to write the code, under our direction, and they reviewed each other's work through pull requests. Say so; the guide allows it.
 
-**"Is there AI in the product?"** No language model runs in any of the three tools. Everything the screen calls "the machine" is a small set of written rules, and that is a design choice we can defend:
+**"Is there AI in the product?"** Yes. Each desk runs its own TypeScript rules in the browser. Cases stay separate. On request, the shared server passes the relevant material to Google Gemini. We use public or fictional records only. The API key stays on the server.
 
-- A rule can always show the exact words it matched. A model cannot always explain itself.
-- It gives the same answer every time and runs with the Wi-Fi off.
-- It cannot be talked into anything by text hidden in a report.
-- The cost: rules miss things a model might catch, and they are tuned to English. We say this in the limits.
+- **Registry** asks Gemini to suggest claims and links. In the analyst chat, it also sends the question, eligible records, findings and recent context. The server checks quoted words against the cited records. That check cannot prove the conclusion. The model has no permission to approve a brief or file a report.
+- **Check** uses Gemini to read media and assess retrieved results. The server extracts text from links and text-based PDFs. A named source can be invented, and a search can miss a real one.
+- **Response** asks Gemini to review a selected file against the other reports. A person must choose whether to use a suggestion. Approval is local and sends no warning.
+- The evaluation figures describe the **rules**. We have no measured accuracy for Gemini or human speed improvement.
 
 **The rules in Registry, in order:**
 
@@ -226,7 +230,7 @@ A shared provider can make two events look alike. Missing fields and different w
 
 | Question | Answer |
 | --- | --- |
-| Why no AI model? | See above: explainable, repeatable, offline, cannot be manipulated by its input. A model could draft the brief later, and the design already has a place for a "machine draft" stamp. |
+| What if the model is wrong? | Open the source and check the wording. Leave the suggestion out if the evidence falls short. The local rules still run when Gemini is unavailable. |
 | How do you know two reports are independent? | We do not claim to. We count what the record shows: stated references, and first-hand records. Everything else is shown as unresolved. |
 | What if the first article is itself a copy? | It probably is. That is the empty slip: `[earlier source not established]`. We call it "earliest item found", never "the origin". |
 | Does this scale beyond 24 items? | Tracing is cheap arithmetic. The real work at scale is getting clean input (addresses, timestamps, sender data). We have not tested large volumes. |

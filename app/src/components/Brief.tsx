@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { dtg } from '../engine/dtg'
 import { checkCitations, citationPattern } from '../state/log'
+import { downloadBrief } from '../state/handover'
 import type { Echo } from '../state/useEcho'
 
 interface BriefProps {
@@ -114,6 +115,9 @@ export function Brief({ echo, onSelect }: BriefProps) {
             onClick={() => sheet.current?.querySelector<HTMLElement>('#action-paragraph')?.focus()}>Jump to next action</button>
           <button type="button" className="link" disabled={!!editing}
             onClick={() => window.print()}>Print brief</button>
+          <button type="button" className="link" disabled={!!editing}
+            title="Includes all records and the analyst log as a text file"
+            onClick={() => downloadBrief(echo.active.name, current, echo.entries)}>Download brief and evidence</button>
         </div>
       </div>
       {brief.map((p, i) => {

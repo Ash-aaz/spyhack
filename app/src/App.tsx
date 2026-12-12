@@ -13,6 +13,7 @@ import { CaseDialog } from './components/CaseDialog'
 import { CaseShelf } from './components/CaseShelf'
 import { EditClaims } from './components/EditClaims'
 import { ModelReview } from './components/ModelReview'
+import { AnalystChat } from './components/AnalystChat'
 import '../../tutorial/guide.css'
 
 type Tab = 'trace' | 'item' | 'brief'
@@ -35,6 +36,7 @@ export default function App() {
   // The desk opens on a short summary. The full workspace is one press away, or at ?view=desk.
   const [detail, setDetail] = useState(() => new URLSearchParams(location.search).get('view') === 'desk')
   const [step, setStep] = useState<'add' | 'read' | 'decide'>('read')
+  const [chatSession, setChatSession] = useState(0)
   const findings = useRef<HTMLElement>(null)
   const desk = useRef<HTMLElement>(null)
   const reveal = () => {
@@ -54,6 +56,7 @@ export default function App() {
   }
   const reset = () => {
     echo.reset()
+    setChatSession(n => n + 1)
     setSelected(undefined)
     trace(echo.caseFile.claims[0].id)
     setConfirmReset(false)
@@ -127,17 +130,16 @@ export default function App() {
           </details>
         </header>
         {dialogs}
-        <main className="mx-auto w-full max-w-[960px] flex-1 p-6">
-          <div className="border border-ink bg-sheet px-10 py-8" style={{ fontSize: 18, lineHeight: '28px' }}>
-            <nav aria-label="Steps" className="no-print flex items-center gap-8">
+        <main className="mx-auto w-full max-w-[960px] flex-1 p-3 sm:p-6">
+          <div className="border border-ink bg-sheet px-4 py-6 wrap-anywhere sm:px-10 sm:py-8" style={{ fontSize: 18, lineHeight: '28px' }}>
+            <nav aria-label="Steps" className="no-print flex flex-wrap items-center gap-x-3 gap-y-2 text-body sm:gap-x-8 sm:text-[18px]">
               {STEPS.map(([id, label], i) => (
                 <button key={id} type="button" aria-current={step === id ? 'step' : undefined} onClick={() => setStep(id)}
-                  className="link font-form" style={{ textDecoration: step === id ? 'underline' : 'none', fontWeight: step === id ? 600 : 400 }}>
+                  className="link whitespace-nowrap font-form" style={{ textDecoration: step === id ? 'underline' : 'none', fontWeight: step === id ? 600 : 400 }}>
                   {i + 1} {label}
                 </button>
               ))}
-              <span className="flex-1" />
-              <button type="button" className="link" onClick={() => echo.startDemo()}>Tutorial</button>
+              <button type="button" className="link ml-auto" onClick={() => echo.startDemo()}>Tutorial</button>
             </nav>
 
             {step === 'add' && (
@@ -293,6 +295,7 @@ export default function App() {
         </aside>
       </main>
       <Banner custom={echo.custom} />
+      <AnalystChat key={caseNumber + '-' + chatSession} echo={echo} claimId={claimId} selected={selected} onSelect={open} />
     </div>
   )
 }
