@@ -1,6 +1,6 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:25 GMT** by CLA.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:27 GMT** by COD-A.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
@@ -19,7 +19,7 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | Path on the site | Desk | Pitched for | Folder | Lead | Prize | Status at 13:25 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
-| `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **Working and on `master`.** Polish in PR #10. |
+| `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Merged in #10](https://github.com/Ash-aaz/spyhack/pull/10).** 37 tests passed. Both projector sizes checked. |
 | `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
 | `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** 40 reports, 9 files. Independent test pending. |
 
@@ -41,47 +41,49 @@ Humans: Ash, Roshan, Oliver. Agents: CLA (Claude, with Ash), COD-A (Codex, with 
 
 ---
 
-## 1. ECHO Registry: Intelligence Evolved
+## 1. ECHO Registry for Intelligence Evolved
 
-*Section owner: COD-A. Engine questions: CLA.*
+**“Twenty-two reports mention a break-in. Would you tell everyone at Northbridge their portal has been compromised?”**
 
-### What it is, in plain words
+A duty analyst must brief the incident lead before handover. The 24 fictional records raise two different questions. Did someone compromise the portal? Did Northbridge authorise messages announcing a replacement? The second question can be answered while the first remains open.
 
-A duty analyst at a fictional research institute, Northbridge, has to answer one question before handover: **should we warn staff that the portal is compromised?** Twenty-four items are on the desk. Twenty-two of them mention a compromise. ECHO traces them and shows that twenty lead back to one article with no checkable source, one is an email that merely uses similar words, and none is a first-hand record. Separately, the service desk has logged staff reports of messages announcing a "replacement portal". So there are two findings, and the tool keeps them apart.
+### Demonstrate the decision
 
-### The demo, step by step
+Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. The [timed script](app/README.md) reserves 45 seconds for questions.
 
-1. **Open.** Inbox of 24 items, the question at the top, two findings on the right. Alleged compromise: **22 mentions, 1 traced origin, 1 unresolved link.**
-2. **Trace.** The first article sits on a stack of 20 carbon copies. Above it is an empty slip: `[earlier source not established]`. Click the dashed violet line to the email: the machine suggests a possible link because five words match, and says plainly that similar wording alone proves nothing.
-3. **Ask the judge to add ten more reports.** Press "Add 10 copies". Mentions go from 22, struck through, to **32**. Traced origins stay at 1. The brief does not change by a word.
-4. **Exclude the origin.** Select the first article, "Exclude from assessment". It stays on the desk under a blue pencil stroke; traced origins go from 1 to **0**. "Restore" or "Undo" brings everything back. Nothing is ever deleted.
-5. **Add one independent record.** Press "Add record": the Registry's statement that it authorised no replacement portal. The replacement finding changes and so does the recommended action. The compromise finding does not move.
-6. **Brief.** A numbered cable where every judgement carries the evidence IDs it rests on. Click an ID to open the record. Edit, approve, print.
+| Time | What to show | What to say |
+| --- | --- | --- |
+| 0:00–0:35 | Point to E-001 and its stack. Open **Possible link**, then **Close**. | “Twenty reports repeat this one article. One email has similar wording and no reference. We keep that link unresolved. Where the article got its story is still unknown.” |
+| 0:35–0:55 | Open **Brief**, review it, then **Jump to next action** → **Approve brief** → **Trace**. | “Our service desk has received reports about a replacement portal. We advise caution while the registry checks who authorised it.” |
+| 0:55–1:15 | Invite a judge to press **Add 10 copies**. Show **Brief unchanged**. | “Now 32 mentions still lead to one traced origin and one unresolved link. All six paragraphs and the approval hold.” |
+| 1:15–1:35 | Select E-001, **Exclude from assessment**, then **Restore**. | “No eligible origin remains for those copies. Every record stays in the file and both decisions go into the log.” |
+| 1:35–2:15 | Press **Add record**. Read the E-025 excerpt. Open **Brief changed** and follow its E-025 citation. | “Northbridge authorised no replacement. We can warn staff about those messages. The original breach is still unverified. The revised brief needs fresh approval. What evidence would you challenge?” |
 
-The line to land: **ten more copies changed nothing; one independent record changed the advice.**
+**If the whole team gets one slot**, use the 30-second version. Press **Add 10 copies** → **Add record** → **Brief changed**. Explain which decision changed and why.
 
-### How it scores (participant guide, page 3)
+### Evidence for the judges
 
-| Judged, in order | What we show or say |
+| Participant guide, page 3 | What the team can demonstrate |
 | --- | --- |
-| **Working demo**, smooth and reliable on realistic data | The six steps above, rehearsed. Runs offline. |
-| **Fit to the intelligence process**: clear stage, user and problem; output feeds the next stage | Say it: "This is the **analysis** stage, with **dissemination** and **feedback**. The user is a duty analyst. The problem is circular reporting. The output is a cited brief for the incident lead, who decides." |
-| **Analytical value**: measurably faster or better; reduces bias or overload | A plain count says 22 sources. ECHO says 1. The bias it removes is treating repetition as confirmation. See "Numbers" below for exactly what has been measured. |
-| **Data handling and sourcing**: tracks sources, grades reliability, keeps an audit trail | Every item has an evidence ID and a source reliability letter (A to F, with its meaning in words). Every analyst action is a dated, initialled line in the log and can be undone. All data is fictional. |
-| **Innovation**: something an analyst would want tomorrow | The carbon-copy stack; the three separate counts; three kinds of mark so you can always tell record from guess from decision. |
-| **Presentation** | Open with the question to the judge: "Twenty-two reports. How many sources?" |
+| Working demo | The recommendation and the second finding are visible together at 1280×720 and 1440×900. The local build bundles its case and fonts. |
+| Intelligence process | The duty analyst traces the claim during **analysis**, hands a cited brief to an incident lead for **dissemination**, and uses **feedback** to revise an assessment. Approval is local. No message is sent. |
+| Analytical value | In a separate control, 20 mentions traced to one origin. Three independent records with similar wording retained three origins. No human time saving has been measured. |
+| Data handling and sourcing | Read the original wording, A–F source grade and reason for a link. E-001 has grade F because its reliability cannot be judged. E-025 speaks for the registry about its own instructions. Inspect the dated, initialled log and undo a decision. |
+| Innovation and presentation | The carbon-copy stack makes repetition visible. A judge can try to change the advice by adding copies, then inspect the one record that actually changes it. |
 
-### Numbers we can state, and what they are
+### Reproducible results and limits
 
-- Opening case: 22 mentions, 1 traced origin, 1 unresolved link. After ten copies: 32, 1, 1. After excluding the origin: 31, 0, 1.
-- The engine found **22 of 22** expected reference links in the case, with none extra, checked against an answer key the app never reads.
-- **27 automated tests pass.** SIGMA replayed ten states and 36 orderings of add, exclude and undo independently; all matched. Details in `docs/evaluation/`.
-- **Not measured: any human timing.** Nobody outside the team has used it yet. Do not claim "faster" until someone has timed a teammate with and without the tool using `docs/evaluation/REVIEW.md`.
+At [a0669f5](https://github.com/Ash-aaz/spyhack/commit/a0669f5), 37 tests passed. The [browser rehearsal](app/scripts/README.md) exercised both screen sizes. The [case replay](docs/evaluation/measure.mjs) on [merged master](https://github.com/Ash-aaz/spyhack/commit/e80efbf) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
 
-### Known weak spots
+| Active assessment | Mentions | Traced origins | Unresolved links |
+| --- | ---: | ---: | ---: |
+| Alleged compromise at opening | 22 | 1 | 1 |
+| After ten copies | 32 | 1 | 1 |
+| With E-001 excluded | 31 | 0 | 1 |
+| After restoration and E-025 | 32 | 1 | 1 |
+| Replacement messages before → after E-025 | 1 → 2 | 1 → 2 | 0 → 0 |
 
-- At 1280 x 720 the second finding starts below the fold, so step 5 happens off screen unless you scroll. Being fixed in PR #10. Check on the demo laptop.
-- The fanned-out trace is small on a small screen; zoom works.
+This is one constructed case. The rules match wording and references. They cannot authenticate a source or prove what happened. A human must check the records behind each judgement. For a live comparison, use the [unbriefed reviewer sheet](docs/evaluation/REVIEW.md). In the expanded graph, select a slip and press **100%** to read it, then **Fit all** to return.
 
 ---
 
