@@ -5,7 +5,7 @@ const built = new Set((import.meta.env.VITE_DESKS ?? 'registry,check,response').
 const desks = [
   { id: 'response', name: 'Response', purpose: 'Choose which staff reports to investigate first.' },
   { id: 'registry', name: 'Registry', purpose: 'Trace a claim to its sources and write a brief.' },
-  { id: 'check', name: 'Check', purpose: 'See who a news report cites for each claim.' },
+  { id: 'check', name: 'Check', purpose: 'Check the sources behind text, links, images or clips.' },
 ]
 const demo = built.has('registry') ? 'registry' : desks.find(d => built.has(d.id))?.id
 
@@ -67,6 +67,7 @@ export default function Home() {
             <p><strong>Black ink</strong> shows what the original records say. <span className="cover-machine">Violet</span> marks a suggestion. <em>Blue pencil</em> records an analyst’s decision.</p>
             <p>Guided demos use fictional data and leave your work untouched. Each desk keeps separate cases in this browser. Choose <strong>New case</strong> to try public or fictional records and <strong>Open cases</strong> to switch back.</p>
             <p>In Registry, you can send records to Google’s Gemini for suggested claims and links. Check the quoted words before accepting anything. A match can’t prove a story is true.</p>
+            <p>Check can use Gemini to read media and look for a named source in public headlines and Wikipedia. Review what it finds before repeating a claim.</p>
           </details>
           <TeamPhotos variant="stamp" />
         </footer>
