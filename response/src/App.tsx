@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { apply, decisive, start, total, type Action } from './desk'
+import { apply, start, total, type Action, type Decision } from './desk'
 import { Evidence, ReportSheet } from './Evidence'
 import { requestsEncore } from './encore'
 import { EncoreDialog } from './EncoreDialog'
 import { exercise } from './exercise'
-import { alternatives } from './files'
-import { DecisionForm, Dialog, EditForm, Intake, type Decision } from './Forms'
+import { alternatives, orderFiles } from './files'
+import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
 import { Guide, SideGuide } from './Guide'
 import { Findings, Queue } from './panels'
 import { capacity } from './records'
@@ -56,8 +56,10 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const tabs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({})
   const panel = useRef<HTMLDivElement>(null)
-  const file = desk.files.find(item => item.id === desk.selected)!
-  const report = file.reports.find(r => r.id === record) ?? decisive(file)
+  const orders = useMemo(() => orderFiles(desk.files), [desk.files])
+  const selected = orders.urgency.find(row => row.file.id === desk.selected)!
+  const { file, reason } = selected
+  const report = file.reports.find(r => r.id === record) ?? reason.report
   const links = useMemo(() => alternatives(file, desk.files), [file, desk.files])
 
   function show(next: View, id = '') {
@@ -112,7 +114,7 @@ export default function App() {
       </header>
       <main>
         <div className="queue-column" key={resetCount}>
-          <Queue desk={desk} choose={choose} />
+          <Queue orders={orders} desk={desk} choose={choose} />
           <SideGuide file={file} reportId={report.id} read={() => followStep('Report')}
             compare={() => followStep('Evidence')} review={() => followStep('Staff warning')} />
         </div>
@@ -129,8 +131,8 @@ export default function App() {
               edit={() => setModal({ kind: 'edit' })} approve={() => commit({ kind: 'approve' })} />}
           </div>
         </section>
-        <Findings file={file} choose={choose} desk={desk} inspect={inspect}
-          adjust={() => setModal({ kind: 'rank' })} undo={() => commit({ kind: 'undo' })} />
+        <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
+          adjust={() => setModal({ kind: 'rank', level: file.override?.level })} undo={() => commit({ kind: 'undo' })} />
       </main>
       <footer className="banner stamp">Fictional exercise</footer>
       <div className="sr-only" role="status">{notice}</div>

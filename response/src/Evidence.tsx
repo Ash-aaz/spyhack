@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { type CaseFile, type Link, titleOf } from './files'
 import { impacts, type Report } from './records'
+import { ReportRefs } from './ReportRefs'
 import { compare, labels, signals, type Mark } from './rules'
 
 interface FileView {
@@ -10,22 +11,21 @@ interface FileView {
 }
 
 const fallback = '[not given]'
-const columns: Mark[] = ['sender', 'destination', 'wording']
-const names = { sender: 'Sender', destination: 'Host', wording: 'Wording' }
-
-function matchValue(report: Report, key: Mark) {
-  return key === 'wording' ? (report.subject || report.text) : signals(report)[key]
-}
+const columns = [
+  { key: 'sender', name: 'Sender', hint: 'The mailbox must match exactly, apart from capital letters in the domain.' },
+  { key: 'destination', name: 'Host', hint: 'Only the host name has to match. The rest of the address is ignored.' },
+  { key: 'wording', name: 'Wording', hint: 'At least three words must match and account for two thirds of the distinct words in both reports combined.' },
+] as const
 
 function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
-  const [column, setColumn] = useState<Mark>('destination')
+  const [column, setColumn] = useState<typeof columns[number]>(columns[1])
   const [anchor, ...rest] = file.reports
   const base = signals(anchor)
-  const pairs = rest.map(report => ({ report, marks: compare(base, signals(report)) }))
-  const same = pairs.filter(pair => pair.marks.includes(column))
-  const value = matchValue(anchor, column)
-  const eligible = compare(base, base).includes(column)
-  const difference = pairs.filter(pair => !pair.marks.includes(column))
+  const available = compare(base, base)
+  const pairs = rest.map(report => ({ id: report.id, marks: compare(base, signals(report)) }))
+  const matches = (key: Mark) => pairs.filter(pair => pair.marks.includes(key))
+  const eligible = available.includes(column.key)
+  const value = column.key === 'wording' ? anchor.subject || anchor.text : base[column.key]
   return (
     <section className="proof">
       <div className="row">
@@ -33,11 +33,11 @@ function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
         <span className="label">Compare with <button className="link typed" onClick={() => inspect(anchor.id)}>{anchor.id}</button></span>
       </div>
       <div className="marks" role="group" aria-label="Compare a field">
-        {columns.map(key => {
-          const count = compare(base, base).includes(key) ? 1 + pairs.filter(p => p.marks.includes(key)).length : 0
+        {columns.map(field => {
+          const count = available.includes(field.key) ? 1 + matches(field.key).length : 0
           return (
-            <button key={key} aria-pressed={column === key} onClick={() => setColumn(key)}>
-              <span>{names[key]}</span>
+            <button key={field.key} aria-pressed={column === field} onClick={() => setColumn(field)}>
+              <span>{field.name}</span>
               <span className="number">{count}<span> / {file.reports.length}</span></span>
             </button>
           )
@@ -45,28 +45,19 @@ function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
       </div>
       <div className="match-strip">
         <div className="strip-value typed" dir="auto">{value || '[no recognised value]'}</div>
-        <p className="machine">{!eligible
-          ? `${anchor.id} has no comparable ${names[column].toLowerCase()}.`
-          : column === 'wording'
-            ? 'At least three words must match and account for two thirds of the distinct words in both reports combined.'
-            : column === 'destination'
-              ? 'Only the host name has to match. The rest of the address is ignored.'
-              : 'The mailbox must match exactly, apart from capital letters in the domain.'}</p>
-        {eligible && same.length > 0 && <div className="refs">
-          <span className="label">Matches</span>
-          {same.map(({ report }) => <button className="link typed" key={report.id} onClick={() => inspect(report.id)}>{report.id}</button>)}
-        </div>}
-        {eligible && difference.length > 0 && <div className="refs">
-          <span className="label">Different or missing</span>
-          {difference.map(({ report }) => <button className="link typed" key={report.id} onClick={() => inspect(report.id)}>{report.id}</button>)}
-        </div>}
+        <p className="machine">{eligible ? column.hint : `${anchor.id} has no comparable ${column.name.toLowerCase()}.`}</p>
+        {eligible && <>
+          <ReportRefs label="Matches" inspect={inspect} ids={matches(column.key).map(p => p.id)} />
+          <ReportRefs label="Different or missing" inspect={inspect}
+            ids={pairs.filter(p => !p.marks.includes(column.key)).map(p => p.id)} />
+        </>}
       </div>
     </section>
   )
 }
 
 export function Evidence({ file, inspect, links, merge, review, split }: FileView & {
-  links: Link[], merge: (id?: string) => void, review: () => void
+  links: Link[], merge: (id: string) => void, review: () => void
 }) {
   const n = file.reports.length
   const [first] = file.reports
@@ -106,7 +97,7 @@ export function Evidence({ file, inspect, links, merge, review, split }: FileVie
         </div>}
       </div>
       <div className="actions">
-        {links.length > 0 && <button className="btn" onClick={() => merge()}>Merge files</button>}
+        {links.length > 0 && <button className="btn" onClick={() => merge(links[0].file.id)}>Merge files</button>}
         <button className="btn primary" onClick={review}>Review warning</button>
       </div>
     </article>
@@ -117,9 +108,7 @@ export function ReportSheet({ file, report, inspect, split }: FileView & { repor
   const keys = signals(report)
   return (
     <article className="content">
-      <div className="refs ruled">
-        {file.reports.map(r => <button key={r.id} className="link typed" aria-current={report === r || undefined} onClick={() => inspect(r.id)}>{r.id}</button>)}
-      </div>
+      <ReportRefs ids={file.reports.map(r => r.id)} current={report.id} inspect={inspect} />
       <div className="row">
         <h2 className="typed">{report.id} / {report.channel}</h2>
         <span className="typed">{report.time}</span>

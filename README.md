@@ -13,6 +13,6 @@ npm test          # runs each desk's tests
 | `/` | `home/` | Cover page |
 | `/registry/` | `app/` | ECHO Registry |
 | `/check/` | `check/` | ECHO Check |
-| `/response/` | `response/` (or `triage/` until moved) | ECHO Response |
+| `/response/` | `response/` | ECHO Response |
 
 Each folder is a self-contained Vite app with its own dependencies. Nothing is imported across folders. Vercel: one project, Root Directory = repository root.
