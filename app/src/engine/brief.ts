@@ -1,5 +1,5 @@
 import type { Assessment, CaseFile, Item } from './types'
-import { list, plural } from './assess'
+import { list } from './assess'
 import { RELIABILITY_WORDS } from './dtg'
 
 export interface Paragraph {
@@ -33,27 +33,28 @@ export function draftBrief(caseFile: CaseFile, items: Item[], a: Assessment): Pa
     const parts: string[] = []
     const reported = f.origins.filter((o) => o.counted && !o.firstHand)
     const firstHand = f.origins.filter((o) => o.counted && o.firstHand)
-    if (reported.length) parts.push(`The repeated reports trace to ${plural(reported.length, 'observed origin')}: ${reported.map((o) => describe(o.id)).join(', ')}.`)
-    if (firstHand.length) parts.push(`First-hand ${firstHand.length === 1 ? 'record' : 'records'}: ${firstHand.map((o) => describe(o.id)).join(', ')}.`)
-    for (const o of f.origins) if (!o.counted) parts.push(`${o.id} is excluded from the assessment${o.copies.length ? '; the mentions that trace to it have no eligible origin' : ''}.`)
+    if (reported.length) parts.push(`We traced the reports to ${reported.map((o) => describe(o.id)).join(', ')}.`)
+    const copied = reported.filter(o => o.copies.length).map(o => o.id)
+    if (copied.length) parts.push(`We counted ${list(copied)} once because the copies refer back to ${copied.length === 1 ? 'that report' : 'those reports'}.`)
+    if (firstHand.length) parts.push(`We have first-hand evidence from ${firstHand.map((o) => describe(o.id)).join(', ')}.`)
+    for (const o of f.origins) if (!o.counted) parts.push(`${o.id} is excluded from the assessment${o.copies.length ? ', so we cannot count reports that depend on it as separate sources' : ''}.`)
     if (f.tracedOrigins === 0) parts.push('No traced origin remains in the assessment.')
-    for (const l of f.unresolved) parts.push(`${l.from} gives no reference; possible link to ${l.to} unresolved.`)
-    if (reported.some((o) => o.copies.length)) parts.push('Repetition shows reach, not corroboration.')
+    for (const l of f.unresolved) parts.push(`${l.from} gives no reference, so we cannot confirm its link to ${l.to}.`)
     for (const g of f.gaps) if (!g.open) parts.push(`${stop(g.text)}${cite(g.ids)}.`)
-    return `${f.short}: ${parts.join(' ')}`
+    return `${f.short} / ${parts.join(' ')}`
   })
 
   const evidenceAgainst = a.findings.map((f) =>
-    f.against.length ? `${f.short}: ${list(f.against)} ${f.against.length === 1 ? 'does' : 'do'} not support the claim.` : `${f.short}: [no conflicting record found]`,
+    f.against.length ? `${f.short} / ${list(f.against)} ${f.against.length === 1 ? 'does' : 'do'} not support the claim.` : `${f.short} / [no conflicting record found]`,
   )
 
   const confidence = a.findings.map(
-    (f) => `${f.short}: ${f.confidence.level} (${f.confidence.by === 'analyst' ? 'set by the analyst' : 'suggested by the machine, not yet set by the analyst'}). ${f.confidence.reasons.join(' ')}`,
+    (f) => `${f.short} / ${f.confidence.level} (${f.confidence.by === 'analyst' ? 'set by the analyst' : 'machine suggestion awaiting analyst review'}). ${f.confidence.reasons.join(' ')}`,
   )
 
   const gaps = a.findings.map((f) => {
     const open = f.gaps.filter((g) => g.open)
-    return `${f.short}: ${open.length ? open.map((g) => `${g.text}${cite(g.ids)}`).join(' ') : '[no open gap recorded]'}`
+    return `${f.short} / ${open.length ? open.map((g) => `${g.text}${cite(g.ids)}`).join(' ') : '[no open gap recorded]'}`
   })
 
   return [

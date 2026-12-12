@@ -24,8 +24,8 @@ function ParagraphEditor({ paragraph, base, stale, echo, close }: {
   const { text } = pending
   const { missing, excluded, unverified } = checkCitations(echo.current.derived, [{ key: paragraph.key, text, template: base }])
   const error = !text.trim() ? 'Enter a paragraph or use the template.'
-    : missing.length ? 'Check missing records in the inbox — ' + missing.join(', ')
-    : excluded.length ? 'Restore or remove excluded citations — ' + excluded.join(', ')
+    : missing.length ? 'Check the ID for ' + missing.join(', ') + ' in the inbox.'
+    : excluded.length ? 'Restore ' + excluded.join(', ') + ' or remove the citation.'
     : unverified.length ? 'Review ' + unverified.join(', ') + ' in Item, or cite it in Gaps while unverified.' : ''
 
   return (
@@ -47,7 +47,7 @@ function ParagraphEditor({ paragraph, base, stale, echo, close }: {
           onKeyDown={e => { if (e.key === 'Escape') close() }} />
       </label>
       <p id="edit-hint" className="label" role="status">
-        {error || 'Keep evidence IDs in the text. This draft survives tab changes until you save or cancel.'}
+        {error || 'Keep evidence IDs in the text. You can switch tabs while editing, but save before leaving this desk.'}
       </p>
       <div className="cable-controls">
         <button type="submit" className="btn btn-primary" disabled={!!error}>
