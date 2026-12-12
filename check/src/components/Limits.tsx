@@ -21,7 +21,7 @@ function Measured() {
   return (
     <>
       <p>
-        We ran the engine on the {evaluation.corpusSize} labelled items in check/corpus/corpus.json ({fakes} fake and {reals} real) on {evaluation.date.slice(0, 10)}, and counted a report as passing if it came out as Corroborated in the text or Single named source and as flagged if it came out as
+        These numbers are for the rules alone, without the model. We ran the rules on the {evaluation.corpusSize} labelled items in check/corpus/corpus.json ({fakes} fake and {reals} real) on {evaluation.date.slice(0, 10)}, and counted a report as passing if it came out as Corroborated in the text or Single named source and as flagged if it came out as
         any of the other three standings.
       </p>
       <table className="typed mt-1 border border-ink">
@@ -59,8 +59,18 @@ export function Limits() {
     <div className="mx-auto flex max-w-[80ch] flex-col gap-3 p-3">
       <Box label="What it reads">
         <p>
-          ECHO Check reads the words on the page and works out which claims name a source and what kind of source it is, but it doesn't read images, video or audio and it doesn't check whether anything is true. For an image or a clip, we'd suggest pasting the caption and the claimed context, since the tool can
-          then check how that claim is sourced even though it can't look at the pixels.
+          ECHO Check's rules read the words of a report and work out which claims name a source and what kind of source it is, and they don't decide whether anything is true. Alongside the rules, we use Google's Gemini model through our own server in two places: it reads a link, an image or a clip
+          and gives us its text and a description, and when the analyst asks, it searches the web for the named sources and the main claim. The rules then read that text exactly as they read pasted text.
+        </p>
+      </Box>
+      <Box label="The model">
+        <p>
+          The model can be wrong or miss things, both when it reads a page, image or clip and when it searches the web, so everything it produces is shown in violet, dashed and labelled as a suggestion, and none of it changes the rule-based marks or the standing. The web check can lower the handling to hold
+          and can turn the decision to rebut when the claim comes back disputed, but we'd always read the linked pages before acting on it.
+        </p>
+        <p className="mt-1">
+          When you use a link, an image, a clip or the web check, the report or the file is sent to Google to be processed, but text pasted into the box and read by the rules alone stays in this browser. We don't detect edited or generated images or clips, and the model is asked to describe what is visibly
+          shown without naming anyone from their face. Text inside a report or an image could try to instruct the model, which is another reason its output is only ever shown as a suggestion beside the rules' reading.
         </p>
       </Box>
       <Box label="False positives">

@@ -1,4 +1,6 @@
 import type { Level, Mark, Report } from '../engine/types.ts'
+import type { VerifyResult } from '../lib/model.ts'
+import type { Verification } from '../engine/decision.ts'
 import { CLS_WORDS } from '../engine/types.ts'
 import { analyseStory, remarkKey, type Remark, type Story } from '../engine/analyse.ts'
 
@@ -9,6 +11,7 @@ export type Act =
   | { kind: 'exclude'; reportId: string }
   | { kind: 'restore'; reportId: string }
   | { kind: 'confidence'; level: Level; reportId?: string }
+  | { kind: 'verify'; reportId: string; claim: string; model: string; result: VerifyResult }
   | { kind: 'undo'; target: number }
 
 export interface Entry {
@@ -26,6 +29,8 @@ export interface Derived {
   remarks: Record<string, Remark>
   /** Analyst confidence per report. Set only by entries that name a report. */
   confidence: Record<string, { level: Level; at: string; initials: string }>
+  /** The latest web check per report. */
+  verifications: Record<string, Verification>
   undone: Set<number>
 }
 
@@ -33,7 +38,7 @@ export interface Derived {
 export function derive(entries: Entry[]): Derived {
   const undone = new Set<number>()
   for (const e of entries) if (e.act.kind === 'undo') undone.add(e.act.target)
-  const d: Derived = { reports: [], excluded: new Set(), exclusions: {}, remarks: {}, confidence: {}, undone }
+  const d: Derived = { reports: [], excluded: new Set(), exclusions: {}, remarks: {}, confidence: {}, verifications: {}, undone }
   for (const e of entries) {
     if (undone.has(e.id)) continue
     const a = e.act
@@ -58,6 +63,9 @@ export function derive(entries: Entry[]): Derived {
       case 'confidence':
         // An entry from before confidence was kept per report names no report, so it applies to none.
         if (a.reportId) d.confidence[a.reportId] = { level: a.level, at: e.at, initials: e.initials }
+        break
+      case 'verify':
+        d.verifications[a.reportId] = { reportId: a.reportId, claim: a.claim, model: a.model, result: a.result, at: e.at, initials: e.initials }
         break
       case 'undo':
         break
@@ -98,6 +106,8 @@ export function describe(act: Act, entries: Entry[]): string {
       return `Restored ${act.reportId} to the check.`
     case 'confidence':
       return act.reportId ? `Set confidence in ${act.reportId} to ${act.level}.` : `Set confidence to ${act.level}, which applies to no report since the entry predates per-report confidence.`
+    case 'verify':
+      return `Checked the named sources in ${act.reportId} on the web with the model.`
     case 'undo': {
       const target = entries.find((e) => e.id === act.target)
       return target ? `Undid: ${describe(target.act, entries)}` : 'Undid an earlier action.'
