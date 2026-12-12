@@ -6,6 +6,7 @@ import { EncoreDialog } from './EncoreDialog'
 import { exercise } from './exercise'
 import { alternatives, orderFiles } from './files'
 import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
+import { Guide, SideGuide } from './Guide'
 import { Findings, Queue } from './panels'
 import { capacity } from './records'
 import { Warning } from './WarningSheet'
@@ -44,26 +45,6 @@ function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
   )
 }
 
-function Guide() {
-  return (
-    <div className="guide">
-      <h3>Decide who needs a warning first</h3>
-      <p>Northbridge’s security desk has 40 fictional staff reports. Each file is a possible campaign. Open a report to read the original, then challenge the grouping or review a staff warning.</p>
-      <h3>Read the marks</h3>
-      <p className="typed">Ink records what staff reported.</p>
-      <p className="machine grouping">Dashed violet marks show rules and draft wording. No language model runs here.</p>
-      <p className="pencil">Blue pencil records your decisions under exercise initials AJ.</p>
-      <h3>Test a suggestion</h3>
-      <p>Reports need two matching fields against every member of one file. The desk compares sender, destination host and wording. Wording uses the subject or the first 40 terms of the text if no subject is given.</p>
-      <p>A shared service can join unrelated reports. Missing details can keep related reports apart. Split a report or merge two files with a reason.</p>
-      <h3>Separate urgency from volume</h3>
-      <p>Reported disclosure or payment suggests Immediate. Opening a file or link, or a sensitive phrase, suggests Priority. Other reports start at Routine. A match may be wrong. Absence of a cue does not establish safety.</p>
-      <h3>Keep it local</h3>
-      <p>Use fictional data only. No lookup, sending or blocking. The latest 50 changes can be undone. Resetting or reloading clears this session. Printed and copied text leaves this tab at your request.</p>
-    </div>
-  )
-}
-
 export default function App() {
   const [resetCount, setResetCount] = useState(0)
   const [desk, setDesk] = useState(() => start(exercise))
@@ -73,6 +54,7 @@ export default function App() {
   const [encore, setEncore] = useState(false)
   const closeEncore = useCallback(() => setEncore(false), [])
   const [notice, setNotice] = useState('')
+  const tabs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({})
   const panel = useRef<HTMLDivElement>(null)
   const orders = useMemo(() => orderFiles(desk.files), [desk.files])
   const selected = orders.urgency.find(row => row.file.id === desk.selected)!
@@ -84,6 +66,12 @@ export default function App() {
     setView(next)
     setRecord(id)
     if (panel.current) panel.current.scrollTop = 0
+  }
+  function followStep(next: View) {
+    show(next, report.id)
+    const tab = tabs.current[next]
+    tab?.focus({ preventScroll: true })
+    tab?.scrollIntoView({ block: 'start' })
   }
   function choose(id: string) {
     setDesk(apply(desk, { kind: 'select', id }, new Date()))
@@ -112,24 +100,32 @@ export default function App() {
 
   return (
     <div className="shell">
-      <div className="banner stamp">Fictional exercise</div>
-      <header className="masthead">
-        <DeskNav confirmLeave={desk.log.length ? href => setModal({ kind: 'leave', href }) : undefined} />
-        <h1>Which reports need a warning first?</h1>
-        <div className="cluster">
-          <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
-          <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>
-          <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
+      <header>
+        <div className="banner stamp">Fictional exercise</div>
+        <div className="masthead">
+          <DeskNav confirmLeave={desk.log.length ? href => setModal({ kind: 'leave', href }) : undefined} />
+          <h1>Review staff reports by urgency</h1>
+          <div className="cluster">
+            <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
+            <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>
+            <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
+          </div>
         </div>
       </header>
       <main>
-        <Queue key={resetCount} orders={orders} desk={desk} choose={choose} />
+        <div className="queue-column" key={resetCount}>
+          <Queue orders={orders} desk={desk} choose={choose} />
+          <SideGuide file={file} reportId={report.id} read={() => followStep('Report')}
+            compare={() => followStep('Evidence')} review={() => followStep('Staff warning')} />
+        </div>
         <section className="folder" aria-label="Selected file">
           <nav className="tabs" aria-label="File views">
-            {views.map(tab => <button key={tab} aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
+            {views.map(tab => <button key={tab} ref={node => { tabs.current[tab] = node }}
+              aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
           </nav>
           <div className="paper panel scroll" key={file.id + view} ref={panel}>
             {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
+              keptApart={desk.keptApart} separate={fileId => commit({ kind: 'keep-apart', fileId })}
               merge={fileId => setModal({ kind: 'merge', fileId })} review={() => show('Staff warning')} />}
             {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
             {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
@@ -139,7 +135,7 @@ export default function App() {
         <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
           adjust={() => setModal({ kind: 'rank', level: file.override?.level })} undo={() => commit({ kind: 'undo' })} />
       </main>
-      <div className="banner stamp">Fictional exercise</div>
+      <footer className="banner stamp">Fictional exercise</footer>
       <div className="sr-only" role="status">{notice}</div>
       {encore && <EncoreDialog close={closeEncore} />}
       {modal && <Dialog title={titles[modal.kind]} close={() => setModal(undefined)}>
@@ -147,11 +143,11 @@ export default function App() {
         {modal.kind === 'edit' && <EditForm file={file} commit={commit} />}
         {modal.kind === 'help' && <Guide />}
         {modal.kind === 'leave' && <>
-          <p>This tab has local changes. Leaving will clear the reports you added, your decisions and the log.</p>
+          <p>Leaving will clear the reports you added and the decisions in your analyst log.</p>
           <a className="btn primary" href={modal.href}>Leave Response</a>
         </>}
         {modal.kind === 'reset' && <>
-          <p>Restore the 40 exercise reports and clear all local changes, drafts and log entries?</p>
+          <p>Resetting restores the 40 exercise reports. You will lose the changes and drafts in this tab, and the analyst log will be cleared.</p>
           <button className="btn primary" onClick={reset}>Reset exercise</button>
         </>}
         {(modal.kind === 'merge' || modal.kind === 'split' || modal.kind === 'rank')

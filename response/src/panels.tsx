@@ -92,7 +92,7 @@ export function Findings({ selected, orders, choose, desk, inspect, adjust, undo
             <p><button className="link typed" onClick={() => inspect(decision.report.id)}>{decision.report.id}</button>
               {' '}{decision.text}. {decision.cue}.</p>
           </div>
-          <p className="label">Report count never raises urgency. No sender or message has been verified.</p>
+          <p className="label">More reports do not raise urgency. The desk cannot verify the sender or the message.</p>
         </div>
       </section>
       <section className="paper log">

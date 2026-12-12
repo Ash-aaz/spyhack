@@ -32,11 +32,11 @@ export function indicators(file: CaseFile): Indicator[] {
 export function template(file: CaseFile): string {
   const { report } = assess(file.reports)
   const host = destination(report.destination)
-  const clue = host ? `A reported message refers to ${defang(host)}.` : 'A message has been referred for review.'
+  const clue = host ? `A member of staff reported a message referring to ${defang(host)}.` : 'A member of staff reported a message for review.'
   const action = report.impact === 'paid' || report.impact === 'shared'
-    ? 'If you sent money or shared details, contact the service desk immediately using the staff directory.'
-    : 'If you have already acted on it, contact the service desk using the staff directory.'
-  return `${clue} Its authenticity is unverified.\n\nPause before acting. Check with the named team through a known contact route. ${action}`
+    ? 'If you sent money or shared details, contact the service desk immediately.'
+    : 'If you have already acted on the message, contact the service desk.'
+  return `${clue} We have not confirmed that the message is genuine.\n\nBefore you act, contact the team named in the message using the staff directory. ${action}`
 }
 
 export function warningText(file: CaseFile) {

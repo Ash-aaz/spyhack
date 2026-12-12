@@ -1,5 +1,5 @@
 import { serial, type Report, type Submission } from './records'
-import { assess, batchMatcher, priorities, type Mark, type Priority } from './rules'
+import { assess, batchMatcher, labels, mailbox, priorities, type Mark, type Priority } from './rules'
 
 export interface CaseFile {
   id: string
@@ -82,16 +82,34 @@ export interface Link {
   from: Report
   to: Report
   marks: Mark[]
+  senderDomain?: string
+}
+
+export function linkReason(link: Link) {
+  const reasons = link.marks.map(mark => labels[mark])
+  if (link.senderDomain) reasons.push('Different mailboxes at ' + link.senderDomain)
+  return reasons.join(', ') || 'No matching fields'
+}
+
+// A decision applies in both directions, only while the two memberships are unchanged.
+export function linkKey(a: CaseFile, b: CaseFile) {
+  return [a, b].map(f => f.reports.map(r => r.id).join(',')).sort().join('|')
 }
 
 // A link is an invitation to inspect two individual reports. It does not
 // establish that a whole file belongs with another one.
-function connection(selected: CaseFile, file: CaseFile, match: ReturnType<typeof batchMatcher>): Link {
+function connection(selected: CaseFile, file: CaseFile, match: ReturnType<typeof batchMatcher>,
+  domains: Map<Report, string | undefined>): Link {
   let best: Link | undefined
   for (const from of selected.reports) {
     for (const to of file.reports) {
       const marks = match(from, to)
-      if (!best || marks.length > best.marks.length) best = { file, from, to, marks }
+      const domain = domains.get(from)
+      const senderDomain = !marks.includes('sender') && domain === domains.get(to) ? domain : undefined
+      if (!best || marks.length > best.marks.length
+        || (marks.length === best.marks.length && senderDomain && !best.senderDomain)) {
+        best = { file, from, to, marks, senderDomain }
+      }
     }
   }
   if (!best) throw new Error('A file needs at least one report.')
@@ -100,7 +118,10 @@ function connection(selected: CaseFile, file: CaseFile, match: ReturnType<typeof
 
 export function alternatives(selected: CaseFile, files: CaseFile[]): Link[] {
   const match = batchMatcher()
+  // A shared mail provider can prompt human review but never counts towards an automatic join.
+  const domains = new Map(files.flatMap(f => f.reports.map(r => [r, mailbox(r.sender).split('@')[1]] as const)))
   return files.filter(file => file.id !== selected.id)
-    .map(file => connection(selected, file, match))
-    .sort((a, b) => b.marks.length - a.marks.length || a.file.id.localeCompare(b.file.id))
+    .map(file => connection(selected, file, match, domains))
+    .sort((a, b) => b.marks.length - a.marks.length
+      || Number(!!b.senderDomain) - Number(!!a.senderDomain) || a.file.id.localeCompare(b.file.id))
 }

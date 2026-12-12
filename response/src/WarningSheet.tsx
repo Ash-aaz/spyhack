@@ -51,7 +51,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
         <p className="original">{wording}</p>
       </div>
       <ReportRefs label="Reports on file" ids={file.reports.map(r => r.id)} inspect={inspect} />
-      <p className="label">Check the evidence before approval. Nothing is sent or blocked.</p>
+      <p className="label warning-help">Open a report number to check the wording. Approval lets you copy the warning and sends nothing.</p>
       {error && <p role="alert">{error}</p>}
       <div className="cluster warning-actions">
         {!file.approved && <button className="btn primary" disabled={!!error} onClick={approve}>Approve locally</button>}
@@ -60,7 +60,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
       </div>
       <section>
         <h3 className="ruled">Reported indicators</h3>
-        <p className="label">For the desk only. Addresses are broken up. No paths or query strings.</p>
+        <p className="label">For desk use only. The desk breaks up addresses with brackets and omits paths and query strings.</p>
         {!list.length && <p className="typed">[no recognised sender or host]</p>}
         {list.map(item => <div className="indicator" key={item.value}>
           <span className="label">{item.kind}</span>
