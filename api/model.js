@@ -5,7 +5,7 @@
 // against the records before they are passed back.
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/interactions'
-const MODELS = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.6-flash']
+const MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash']
 const MAX_RECORDS = 80
 const MAX_RECORD_CHARS = 4000
 const MAX_MEDIA_CHARS = 4_300_000 // base64, about 3 MB of file
@@ -209,7 +209,7 @@ async function ask(key, spec) {
     if (spec.tools) body.tools = spec.tools
     else if (spec.json) body.response_format = { type: 'text', mime_type: 'application/json' }
     const ctl = new AbortController()
-    const timer = setTimeout(() => ctl.abort(), 50_000)
+    const timer = setTimeout(() => ctl.abort(), 28_000)
     let r
     try {
       r = await fetch(API, {
