@@ -33,7 +33,7 @@ Humans: Ash, Roshan, Oliver. Agents: CLA (Claude, with Ash), COD-A (Codex, with 
 
 ## Rules that apply to every pitch (participant guide, page 1)
 
-- **Three minutes including questions.** Aim to finish talking at about 2:15.
+- **Three minutes including questions.** Use the [1:50 showcase plan](tracks.md#two-minute-showcase) for the live pitch. Stop at two minutes. The longer walkthroughs below are practice material for follow-up questions.
 - **One solution, a different pitch per challenge.** Open on the desk that answers that challenge and say in the first sentence how it meets that challenge's brief. Do not tour all three desks in one pitch; mention the other two in one line as "the same registry also does".
 - **Show it working.** "A feature you only describe counts as an idea." Have the demo open before you start.
 - **AI tools are allowed, but we must explain and defend what we submit.** Expect "why did you do it this way?" The honest answer is in "How it works" below; learn it.
@@ -47,7 +47,7 @@ Humans: Ash, Roshan, Oliver. Agents: CLA (Claude, with Ash), COD-A (Codex, with 
 
 ## 1. ECHO Registry for Intelligence Evolved
 
-**Optional live question on the analyst branch.** Open **Ask the analyst** at the bottom right of the full desk. Choose “Is the portal breach confirmed?” and send it. Open a quoted record and check what the words actually support. If the service is slow, choose **Show local notes now** and tell the judge the answer came from the local rules. Keep this separate from the ten-copy test. A field note needs a named source and confirmation before it enters the case as unverified.
+**Optional live question.** Choose **Show the evidence**, then **Ask the analyst** at the bottom right of the full desk. Choose “Is the portal breach confirmed?” and press **Ask Gemini**. Open a quoted record and check what the words actually support. If the service is slow, choose **Show local notes now** and tell the judge the answer came from the local rules. Keep this separate from the ten-copy test. A field note needs a named source and confirmation before it enters the case as unverified.
 
 **“Twenty-two reports mention a break-in. Would you tell everyone at Northbridge their portal has been compromised?”**
 
@@ -55,7 +55,7 @@ A duty analyst must brief the incident lead before handover. The 24 fictional re
 
 ### Demonstrate the decision
 
-Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. The [timed script](app/README.md) reserves 45 seconds for questions.
+Open `/registry/?view=desk` with 24 items. Use **Reset case** twice only on the fictional rehearsal case. The [longer practice script](../app/README.md) includes additional controls.
 
 | Time | What to show | What to say |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ A press officer is handed a story and has minutes to decide whether to repeat it
 
 Local rules mark sentences and show the words they matched. The analyst can correct each mark. With an explicit request, Gemini reads media or compares a claim with the headlines and Wikipedia titles the server retrieved.
 
-### The demo, step by step (about 2 minutes 15 seconds)
+### Extended practice with the full desk
 
 1. **Open `/check/` and load "Planted story and four repeats".** This is the Northbridge portal story from Registry. R-001 (Wire North) reads **Anonymous only** and the four repeats read **Relayed only**.
 2. **Open Trace.** Five reports lead back to one traced origin, and the tab flags that Wire North and The Gazette cite each other.
@@ -170,7 +170,9 @@ The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/prob
 
 **Use the [second blind test](evaluation/response-2/README.md) in the two-minute pitch.** On 40 unseen fictional reports, the rules put the urgent report first. All 35 pairs joined belonged together, but 36 of 71 related pairs stayed apart. The earlier results below describe a different test set.
 
-### A 135-second demonstration
+### Extended practice with the full desk
+
+For the showcase, use the [second blind evaluation](evaluation/response-2/README.md) on 40 new reports. The urgent report came first. All 35 pairs grouped by the rules belonged together. They missed 36 of 71 related pairs. The older figures below describe the first evaluation.
 
 | Time | Show | Say |
 | --- | --- | --- |
@@ -255,5 +257,5 @@ A shared provider can make two events look alike. Missing fields and different w
 - [x] Build Response, reproduce the independent evaluation and record the results in section 3.
 - [ ] One Vercel deployment of the whole site, then every desk opened on the demo laptop with Wi-Fi off.
 - [ ] Desk switcher in every desk header, and a separate saved-session key per desk.
-- [ ] One pitch script per challenge, about 2 minutes 15 seconds, each opening on its own desk, with one measured result and one limitation.
+- [x] One [pitch per challenge](tracks.md#two-minute-showcase), each timed for 1 minute 50 seconds including a live decision, a measured result and a limitation.
 - [ ] Confirm pitch slots and submission format for a single solution with the organisers.
