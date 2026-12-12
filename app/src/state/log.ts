@@ -28,7 +28,7 @@ export interface Derived {
   exclusions: Record<string, { at: string; initials: string }>
   analystConfidence: Record<string, Level>
   edits: Record<string, { text: string; base: string }>
-  approval?: { at: string; initials: string; signature: string }
+  approval?: { at: string; initials: string; signature: string; bases: Record<string, string> }
   undone: Set<number>
 }
 
@@ -67,7 +67,11 @@ export function derive(caseFile: CaseFile, entries: Entry[]): Derived {
         delete d.edits[a.key]
         break
       case 'approve':
-        d.approval = { at: e.at, initials: e.initials, signature: a.signature }
+        // Reconstruct the templates reviewed at approval from saved edits alone.
+        d.approval = {
+          at: e.at, initials: e.initials, signature: a.signature,
+          bases: Object.fromEntries(Object.entries(d.edits).map(([key, edit]) => [key, edit.base])),
+        }
         break
       case 'undo':
         break
@@ -84,7 +88,26 @@ export interface View {
   /** The brief as it stands: analyst edits replace template paragraphs. */
   brief: (Paragraph & { edited: boolean; stale: boolean })[]
   signature: string
+  review: { required: boolean; missing: string[]; excluded: string[] }
   approved: boolean
+}
+
+export const citationPattern = /(\bE-\d{3,}\b)/g
+
+/** Test the editor and the saved brief against exactly the same record set. */
+export function checkCitations(derived: Derived, paragraphs: { text: string; template: string }[]) {
+  const ids = new Set(derived.items.map(item => item.id))
+  const missing = new Set<string>()
+  const excluded = new Set<string>()
+  for (const { text, template } of paragraphs) {
+    for (const id of text.match(citationPattern) ?? []) if (!ids.has(id)) missing.add(id)
+    if (!derived.excluded.size || text === template) continue
+    // The template itself explains exclusions. Check only the analyst's additions,
+    // including a second citation to an ID already mentioned in that explanation.
+    const additions = template.split('\n').reduce((rest, line) => rest.replace(line, ' '), text)
+    for (const id of additions.match(citationPattern) ?? []) if (derived.excluded.has(id)) excluded.add(id)
+  }
+  return { missing: [...missing], excluded: [...excluded] }
 }
 
 export function view(caseFile: CaseFile, entries: Entry[]): View {
@@ -96,7 +119,12 @@ export function view(caseFile: CaseFile, entries: Entry[]): View {
     return edit ? { ...p, text: edit.text, edited: true, stale: edit.base !== p.text } : { ...p, edited: false, stale: false }
   })
   const signature = brief.map((p) => p.text).join('\n\n')
-  return { derived, assessment, draft, brief, signature, approved: derived.approval?.signature === signature }
+  const issues = checkCitations(derived, brief.map((p, i) => ({ text: p.text, template: draft[i].text })))
+  const required = brief.some(p => p.stale) || issues.missing.length > 0 || issues.excluded.length > 0
+  const { approval, edits } = derived
+  const approved = !required && approval?.signature === signature
+    && brief.every(p => approval.bases[p.key] === edits[p.key]?.base)
+  return { derived, assessment, draft, brief, signature, review: { ...issues, required }, approved }
 }
 
 /** The view before the most recent entry, for strike-and-retype change marks. */

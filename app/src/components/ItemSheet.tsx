@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react'
+import { reviewFields } from '../case'
 import { matchClaims } from '../engine/assess'
 import { dtg, RELIABILITY_WORDS, TYPE_WORDS } from '../engine/dtg'
 import { extractReferences } from '../engine/references'
@@ -51,6 +52,8 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
   const possible = [...new Map(findings.flatMap(f => f.unresolved)
     .filter(l => l.from === itemId || l.to === itemId).map(l => [l.id, l])).values()]
   const matches = matchClaims(item, echo.caseFile.claims)
+  const reviews = item.review === undefined ? [] : reviewFields(echo.caseFile, item)
+  const held = reviews.length > 0 && reviews.every(({ choice }) => choice.value === 'unverified')
   const exclusion = exclusions[itemId]
   const circular = outgoing.filter(l => l.circular)
   const dependent = findings.some(f => f.dependOnExcluded.includes(itemId))
@@ -71,6 +74,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
       <div className="registry-bar">
         <p className={exclusion || dependent ? 'pencil' : 'label'} role="status">{exclusion
           ? 'Excluded by ' + exclusion.initials + ' / ' + dtg(exclusion.at)
+          : held ? 'On file. No verified claim in this record.'
           : dependent ? 'This report depends on an excluded source.' : 'Included in assessment'}</p>
         <button type="button" className="btn" onClick={() => echo.act({ kind: exclusion ? 'restore' : 'exclude', itemId })}>
           {exclusion ? 'Restore' : 'Exclude from assessment'}
@@ -88,6 +92,16 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
         <p className="typed record-text">{recordText(item.text, outgoing, onSelect)}</p>
         {item.url && <p className="label">Filed address / {item.url}</p>}
       </section>
+      {reviews.length > 0 && (
+        <section className="registry-section">
+          <h3 className="heading">Analyst review</h3>
+          {reviews.map(({ claim, choice }) => (
+            <p className="pencil" key={claim.id}>{claim.short} — {choice.label}
+              {choice.value === 'unverified' && ' (held out of findings)'}
+            </p>
+          ))}
+        </section>
+      )}
       <section className="registry-section">
         <h3 className="heading">Recorded references</h3>
         {outgoing.length === 0 && <p className="typed">[no explicit reference found]</p>}

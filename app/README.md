@@ -42,6 +42,8 @@ On the combined ECHO site, open `/registry/`. Use the top row to return to the c
 
 ## What the result means
 
+- **What if someone types a new report?** Open **Type a record**. For an internal report or official statement, each matched question starts as **Unverified**. The analyst decides what the source directly supports or contradicts. A report of receiving a message alone cannot settle who authorised it. The fixture's pre-classified service desk and registry records still work as shown above.
+- **What if a citation changes?** An excluded or missing record cited in an analyst edit triggers review. The desk preserves unsaved wording across tabs in the same session. Save before leaving the desk. Printing uses saved text only.
 - **How do we trace a report?** The [engine](src/engine/) follows references such as a named outlet or a quoted address. Circular references count once. Similar wording only suggests a link. Case-specific rules generate the draft locally.
 - **Can we trust the source?** The [case](src/case/echo-case.json) supplies grades. E-001 has grade F, meaning reliability cannot be judged. E-025 has grade A for the Registry's own statement. An analyst still has to check authenticity and what the statement actually establishes.
 - **What happens on approval?** An analyst can edit, approve and print the brief. Approval is local and sends nothing. The [log](src/state/log.ts) records reversals and uses browser storage when available. Use fictional data only.

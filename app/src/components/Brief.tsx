@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { dtg } from '../engine/dtg'
+import { checkCitations, citationPattern } from '../state/log'
 import type { Echo } from '../state/useEcho'
 
 interface BriefProps {
@@ -8,19 +9,23 @@ interface BriefProps {
 }
 
 type Section = Echo['current']['brief'][number]
-const evidencePattern = /\bE-\d{3,}\b/g
 
-function ParagraphEditor({ paragraph, base, echo, close }: {
+function ParagraphEditor({ paragraph, base, stale, echo, close }: {
   paragraph: Section
   base: string
+  stale: boolean
   echo: Echo
   close: () => void
 }) {
-  const [text, setText] = useState(paragraph.text)
-  const missing = [...new Set(text.match(evidencePattern))].filter(id =>
-    !echo.current.derived.items.some(item => item.id === id))
+  const field = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => { field.current?.focus() }, [])
+  const pending = echo.pendingEdit
+  if (!pending) return null
+  const { text } = pending
+  const { missing, excluded } = checkCitations(echo.current.derived, [{ text, template: base }])
   const error = !text.trim() ? 'Enter a paragraph or use the template.'
-    : missing.length ? 'Check missing records in the inbox — ' + missing.join(', ') : ''
+    : missing.length ? 'Check missing records in the inbox — ' + missing.join(', ')
+    : excluded.length ? 'Restore or remove excluded citations — ' + excluded.join(', ') : ''
 
   return (
     <form className="no-print cable-editor" onSubmit={event => {
@@ -36,16 +41,16 @@ function ParagraphEditor({ paragraph, base, echo, close }: {
     }}>
       <label className="field">
         <span>Analyst wording / {paragraph.heading}</span>
-        <textarea value={text} onChange={e => setText(e.target.value)} rows={5}
+        <textarea ref={field} value={text} onChange={e => echo.setPendingEdit({ ...pending, text: e.target.value })} rows={5}
           aria-invalid={!!error} aria-describedby="edit-hint"
           onKeyDown={e => { if (e.key === 'Escape') close() }} />
       </label>
       <p id="edit-hint" className="label" role="status">
-        {error || 'Keep evidence IDs in the text. Save before following a citation or leaving this tab.'}
+        {error || 'Keep evidence IDs in the text. This draft survives tab changes until you save or cancel.'}
       </p>
       <div className="cable-controls">
         <button type="submit" className="btn btn-primary" disabled={!!error}>
-          {paragraph.stale ? 'Confirm revised wording' : 'Save edit'}
+          {stale ? 'Confirm revised wording' : 'Save edit'}
         </button>
         <button type="button" className="btn" onClick={close}>Cancel</button>
       </div>
@@ -54,36 +59,32 @@ function ParagraphEditor({ paragraph, base, echo, close }: {
 }
 
 export function Brief({ echo, onSelect }: BriefProps) {
-  const { caseFile, current } = echo
-  const { brief, draft, signature, derived } = current
+  const { caseFile, current, pendingEdit, setPendingEdit } = echo
+  const { brief, draft, signature, derived, review } = current
   const { approval, items } = derived
-  const [editing, setEditing] = useState<string>()
+  const editing = pendingEdit?.key
   const sheet = useRef<HTMLElement>(null)
-  const stale = brief.some(p => p.stale)
   const records = new Map(items.map(i => [i.id, i]))
-  const missing = brief.some(p => p.text.match(evidencePattern)?.some(id => !records.has(id)))
-  const needsReview = stale || missing
-  const approved = current.approved && !needsReview
+  const approved = current.approved && !editing
   const date = approved && approval ? approval.at : echo.entries.at(-1)?.at ?? items.at(-1)?.time
 
-  function citations(text: string) {
-    return text.split(/(\bE-\d{3,}\b)/g).map((part, index) => {
+  function citations(text: string, edited = false) {
+    return text.split(citationPattern).map((part, index) => {
       if (index % 2 === 0) return part
       const item = records.get(part)
       if (!item) return <strong key={index}>{part} [not in file]</strong>
-      const label = part + ' / ' + item.source.name + (derived.excluded.has(part) ? ' / excluded' : '')
+      const excluded = derived.excluded.has(part)
+      const label = part + ' / ' + item.source.name + (excluded ? ' / excluded' : '')
       return <button key={index} type="button" className="link" title={label}
-        aria-label={'Open ' + label} disabled={!!editing} onClick={() => onSelect(part)}>{part}</button>
+        aria-label={'Open ' + label} onClick={() => onSelect(part)}>
+        {part}{edited && excluded ? ' [excluded]' : ''}
+      </button>
     })
   }
 
-  function edit(key?: string) {
-    const buttonId = 'edit-' + (key ?? editing)
-    setEditing(key)
-    requestAnimationFrame(() => {
-      if (key) sheet.current?.querySelector('textarea')?.focus()
-      else document.getElementById(buttonId)?.focus()
-    })
+  function close() {
+    setPendingEdit(undefined)
+    requestAnimationFrame(() => document.getElementById('edit-' + editing)?.focus())
   }
 
   return (
@@ -101,7 +102,8 @@ export function Brief({ echo, onSelect }: BriefProps) {
       </header>
       <div className="registry-bar review-line" role="status">
         <span className="pencil">
-          {needsReview ? 'Review required. Check the marked paragraphs before approval.'
+          {editing ? 'Edit in progress. Only the saved wording appears in print.'
+            : review.required ? 'Review required. Check the marked paragraphs before approval.'
             : approved && approval ? 'Approved by ' + approval.initials + ' / ' + dtg(approval.at)
             : approval ? 'Changed since approval. Review the revised brief.' : 'Awaiting analyst review'}
         </span>
@@ -114,7 +116,8 @@ export function Brief({ echo, onSelect }: BriefProps) {
       </div>
       {brief.map((p, i) => {
         const base = draft[i].text
-        const active = editing === p.key
+        const active = pendingEdit?.key === p.key
+        const stale = p.stale || (active && pendingEdit.base !== base)
         return (
           <section className="registry-section" key={p.key}>
             <div className="registry-bar">
@@ -126,10 +129,11 @@ export function Brief({ echo, onSelect }: BriefProps) {
                   Use template
                 </button>}
                 {!active && <button type="button" className="btn btn-small" id={'edit-' + p.key}
-                  aria-label={'Edit ' + p.heading} disabled={!!editing} onClick={() => edit(p.key)}>Edit</button>}
+                  aria-label={'Edit ' + p.heading} disabled={!!editing}
+                  onClick={() => setPendingEdit({ key: p.key, text: p.text, base })}>Edit</button>}
               </div>
             </div>
-            {p.stale && (
+            {stale && (
               <div className="cable-difference">
                 <strong>Evidence changed since this edit</strong>
                 <p>Review your wording against the current template below.</p>
@@ -137,22 +141,23 @@ export function Brief({ echo, onSelect }: BriefProps) {
               </div>
             )}
             {p.edited && <span className="pencil">Analyst edit</span>}
-            {active && <ParagraphEditor key={base} paragraph={p} base={base} echo={echo} close={() => edit()} />}
+            {active && <ParagraphEditor paragraph={p} base={base} stale={stale} echo={echo} close={close} />}
             <div className={'record-text ' + (active ? 'print-only ' : '') + (p.edited ? 'pencil' : 'typed')}>
               {p.text.split('\n').map((line, j) => {
                 const confidence = p.key === 'confidence' && !p.edited ? current.assessment.findings[j]?.confidence : undefined
-                return <p key={j} className={confidence ? confidence.by === 'analyst' ? 'pencil' : 'machine' : ''}>{citations(line)}</p>
+                return <p key={j} className={confidence ? confidence.by === 'analyst' ? 'pencil' : 'machine' : ''}>{citations(line, p.edited)}</p>
               })}
             </div>
           </section>
         )
       })}
       <footer className="registry-section">
-        {missing && <p role="alert">A cited record is missing. Correct its ID or restore the template before approval.</p>}
+        {review.missing.length > 0 && <p role="alert">A cited record is missing. Correct its ID or restore the template before approval.</p>}
+        {review.excluded.length > 0 && <p role="alert">Restore the excluded records or remove their citations before approval.</p>}
         {approved && approval
           ? <p className="pencil">Approved by {approval.initials} / {dtg(approval.at)}</p>
           : <div className="registry-bar no-print">
-              <button type="button" className="btn btn-primary" disabled={needsReview || !!editing}
+              <button type="button" className="btn btn-primary" disabled={review.required || !!editing}
                 onClick={() => echo.act({ kind: 'approve', signature })}>Approve brief</button>
               <span className="label">Approval is local. Nothing is sent.</span>
             </div>}

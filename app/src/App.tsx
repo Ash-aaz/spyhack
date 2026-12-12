@@ -49,7 +49,7 @@ export default function App() {
         <h1 className="flex-1 font-form text-question font-semibold">{echo.caseFile.question}</h1>
         {confirmReset ? (
           <span className="flex items-center gap-2">
-            <span className="label">Clear the log and return to the opening case?</span>
+            <span className="label">{echo.pendingEdit ? 'Discard the unsaved edit and clear the log?' : 'Clear the log and return to the opening case?'}</span>
             <button type="button" className="btn btn-small btn-primary" onClick={reset}>
               Reset case
             </button>
@@ -74,10 +74,24 @@ export default function App() {
         <section className="flex min-h-0 flex-col">
           <div role="tablist" aria-label="Registry desk" className="no-print flex">
             {TABS.map((t) => (
-              <button key={t.id} id={'tab-' + t.id} type="button" role="tab" aria-controls="desk-page" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)}>
+              <button key={t.id} id={'tab-' + t.id} type="button" role="tab" aria-controls="desk-page"
+                aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} className="tab"
+                aria-describedby={t.id === 'brief' && echo.pendingEdit ? 'pending-edit' : undefined}
+                onClick={() => setTab(t.id)}
+                onKeyDown={e => {
+                  const i = TABS.indexOf(t)
+                  const next = e.key === 'ArrowLeft' ? (i + TABS.length - 1) % TABS.length
+                    : e.key === 'ArrowRight' ? (i + 1) % TABS.length
+                    : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1
+                  if (next < 0) return
+                  e.preventDefault()
+                  setTab(TABS[next].id)
+                  document.getElementById('tab-' + TABS[next].id)?.focus()
+                }}>
                 {t.label}
               </button>
             ))}
+            {echo.pendingEdit && <span id="pending-edit" className="label self-center pl-3 text-sheet" role="status">Unsaved brief edit</span>}
           </div>
           <div key={tab === 'item' ? 'item-' + selected : tab} role="tabpanel" id="desk-page" aria-labelledby={'tab-' + tab} className={`print-flow min-h-0 flex-1 border border-ink bg-folder ${tab !== 'trace' ? 'overflow-y-auto' : ''}`}>
             {tab === 'trace' && <Trace echo={echo} claimId={claimId} onClaim={trace} selected={selected} onSelect={setSelected} onOpen={open} />}
