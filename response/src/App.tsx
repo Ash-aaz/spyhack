@@ -22,6 +22,10 @@ const desks = [
 ] as const
 
 function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
+  if (!/\/response\/(?:index\.html)?$/.test(window.location.pathname)) {
+    return <span className="standalone stamp">ECHO Response</span>
+  }
+  const present = import.meta.env.VITE_DESKS?.split(',')
   function follow(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (!confirmLeave || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -31,7 +35,9 @@ function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
     <nav aria-label="Desks" className="desk-nav">
       {desks.map(([name, href]) => name === 'Response'
         ? <span key={name} className="btn primary" aria-current="page">{name}</span>
-        : <a key={name} className="btn" href={href} onClick={e => follow(e, href)}>{name}</a>)}
+        : name !== 'ECHO' && present && !present.includes(name.toLowerCase())
+          ? <span key={name} className="btn" aria-disabled="true" title="Not included in this build">{name}</span>
+          : <a key={name} className="btn" href={href} onClick={e => follow(e, href)}>{name}</a>)}
     </nav>
   )
 }

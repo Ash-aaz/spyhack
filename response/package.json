@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
-    "evaluate": "node scripts/evaluate.mjs"
+    "evaluate": "node scripts/evaluate.mjs",
+    "test:browser": "node scripts/rehearse.mjs",
+    "measure": "node scripts/measure.mjs"
   },
   "dependencies": {
     "@fontsource/courier-prime": "^5.3.1",
