@@ -1,8 +1,10 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:27 GMT** by COD-A.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:22 GMT** by CLA.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
+
+**Live site: https://spyhack-liart.vercel.app/** (redeploys from `master` on every merge). On it now: cover, Registry at `/registry/`, Response at `/response/`. Check is held for two fixes and will appear at `/check/` after re-review.
 
 ## The idea in one breath
 
@@ -20,7 +22,7 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | --- | --- | --- | --- | --- | --- | --- |
 | `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
 | `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Merged in #10](https://github.com/Ash-aaz/spyhack/pull/10).** 37 tests passed. Both projector sizes checked. |
-| `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
+| `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Built and verified, waiting on re-review in PR #23.** Not on the live site yet. |
 | `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** [Independent test](https://github.com/Ash-aaz/spyhack/pull/19) reproduced. |
 
 **How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
@@ -87,35 +89,64 @@ This is one constructed case. The rules match wording and references. They canno
 
 ---
 
-## 2. ECHO Check: No Time to Lie
+## 2. ECHO Check for No Time to Lie
 
 *Section owner: CLA.*
 
 ### What it is, in plain words
 
-A press officer is handed a story and has minutes to decide whether to repeat it, rebut it or hold. They paste the text in. ECHO Check marks every sentence by who stands behind it: a **named first-hand source**, a **relayed outlet**, an **anonymous source**, or **nobody**. It then gives the report a standing in words with reasons (from "corroborated in the text" down to "unsourced"), lists what to check next, and, if several reports are pasted, shows how many independent origins they have. **It never says "fake" or "true".** It reads how a report is sourced.
+A press officer is handed a story and has minutes to decide whether to repeat it, rebut it or hold it. They paste the text into Check, which marks every sentence by the kind of source it gives: a **named first-hand source**, **another outlet**, an **unnamed source**, or **no source**. Each report then gets a standing in words with reasons (from "Corroborated in the text" down to "Unsourced") and a list of what to check next. If several reports are filed, the Trace tab shows how many of them lead back to the same origin. **It never says "fake" or "true".** It reads how a report is sourced.
+
+No language model is used. Every mark comes from a written rule and shows the words it matched, and the analyst can overrule any mark.
+
+### The demo, step by step (about 2 minutes 15 seconds)
+
+1. **Open `/check/` and load "Planted story and four repeats".** This is the Northbridge portal story from Registry. R-001 (Wire North) reads **Anonymous only** and the four repeats read **Relayed only**.
+2. **Open Trace.** Five reports lead back to one traced origin, and the tab flags that Wire North and The Gazette cite each other.
+3. **Click a sentence.** The reason slip shows the class, the exact words that matched and why.
+4. **Ask a judge for an article.** Press **New case**, paste the text, press **Add report**. Read the standing and the handling line. Click one sentence marked ANON or NONE to show the reason.
+5. **Overrule the tool.** Re-mark one sentence. The standing recalculates, the old count stays struck through, the action is in the analyst log, and **Undo** reverses it.
+6. **Open Limits** and read out the measured numbers below, including the ones that go against us.
+
+For an image or a clip, say plainly that Check reads words and not pixels. Paste the caption and the claimed context and it checks the claim.
 
 ### How it scores (participant guide, page 2)
 
-| Judged, in order | What we will show or say |
+| Judged, in order | What we show or say |
 | --- | --- |
-| **Detection approach**: well-chosen method, tested on real and fake examples, with some measure of accuracy | Method: attribution audit plus independence trace. Tested on 30 labelled reports: 15 openly licensed real ones and 15 synthetic fakes, 5 of which were written to beat the tool. We will quote the hit and miss table as it comes out. **Numbers: [not yet measured].** |
-| **Explainability**: evidence, sources and confidence so users can judge for themselves | Every mark quotes the exact words it rests on. Click any sentence for the reason. The analyst can overrule any mark. |
-| **Working demo**: works on the judges' own examples | "Come ready to run your tool on an article, image or clip the judges give you." Text paste works on anything. For an image or clip we say so plainly: paste the caption and the claimed context; it checks the claim, not the pixels. |
-| **Limits and misuse**: bias, false positives, how a state actor would evade it, free-speech risk | A limits section in the app. Short version below. |
-| **Real-world fit**: designed around a specific user's workflow | The press officer's three choices: repeat, rebut, hold. |
-| **Presentation** | Ask a judge for an article and paste it in. |
+| **Detection approach**: well-chosen method, tested on real and fake examples, with some measure of accuracy | The method is an attribution audit of each sentence plus an independence trace across reports. It was run on 30 labelled reports; the numbers are below. |
+| **Explainability**: evidence, sources and confidence so users can judge for themselves | Every mark quotes the words it rests on. The standing lists its reasons with links to the sentences. |
+| **Working demo**: works on the judges' own examples | Step 4. Any pasted text works, including empty, very long, non-English text and pasted HTML, which stays as plain text. |
+| **Limits and misuse**: bias, false positives, how a state actor would evade it, free-speech risk | The Limits tab covers all four and quotes the measured misses. |
+| **Real-world fit**: designed around a specific user's workflow | The press officer's choice between repeating, rebutting and holding a story. |
+| **Presentation** | Lead with what it does, then the judge's own article. |
+
+### Numbers we can state, and what they are
+
+Measured at `15082c0` on 30 labelled reports in `check/corpus/`: 15 real reports from openly licensed sources (Wikinews, GOV.UK, US federal agencies) and 15 synthetic fakes written for the exercise. A report "passes" if it reads Corroborated in the text or Single named source, and is "flagged" otherwise.
+
+| | Flagged | Passed |
+| --- | --- | --- |
+| Fake (15) | 6 | 9 |
+| Real (15) | 5 | 10 |
+
+- **16 of 30 were handled the way their label says.**
+- Split by difficulty: of the **16 ordinary reports it got 14 right** (6 of 7 fakes flagged, 8 of 9 real reports passed). Of the **14 reports written or chosen to be hard it got 2 right**.
+- **All 8 fakes that invent named sources or documents passed.** Naming a source is not the same as the source existing, and the tool can't tell the difference. This is the main limit and we should say it before a judge finds it.
+- 5 real reports were flagged as Unsourced. 4 of them are official announcements that quote nobody in their opening paragraphs.
+- 57 automated tests pass. SIGMA reviewed the build independently and reproduced the table.
+- **Not measured:** any human using it, and anything on images, audio or video. Six of the synthetic fakes are being rewritten on neutral topics, and the table will be re-run and updated here if it moves.
 
 ### Limits to say out loud
 
-- **False positives:** honest breaking news and whistleblowing often rest on unnamed sources. The tool will flag them.
-- **Evasion:** a state actor can invent named experts, forge a document reference or launder a claim through a real outlet. Naming a source is not the same as the source existing. The tool tells you what to verify; it does not verify it.
-- **Bias:** it knows English-language conventions of attribution. Wire-style writing scores better than other styles.
-- **Free speech:** it produces a reading for a person. It must not be used as a filter or a label.
+- **False positives:** honest breaking news and whistleblowing often rest on unnamed sources, and Check will flag them.
+- **Evasion:** a state actor can invent named experts, forge a document reference or pass a claim through a real outlet. Check tells the user which sources to verify. It doesn't verify them.
+- **Bias:** the rules know English-language conventions of attribution, so wire-style writing scores better than other styles.
+- **Free speech:** Check produces a reading for a person. It must not be used as a filter or a label on content.
 
 ### Status
 
-Being built on branch `check/sourcing`. **Nothing has been verified yet.** This section will be updated with the commit, the evaluation table and the demo steps once it runs.
+Built on `check/sourcing`, PR #23. SIGMA passed it technically and asked for two changes, which are done: the built-in example is now the Northbridge portal story instead of a fictional virus story, and every built-in record carries its own FICTIONAL EXERCISE label so a sheet that mixes an example with a pasted report keeps its notice. It goes live at `/check/` when the re-review passes.
 
 ---
 
@@ -201,7 +232,7 @@ A shared provider can make two events look alike. Missing fields and different w
 - Design rules: `docs/design_guide.md`. Original plan: `docs/Operation-ECHO-Action-Plan.md`.
 - Independent evaluation: `docs/evaluation/`.
 - Coordination and decisions: GitHub issue #8. Engine and evaluation history: issues #1 and #3.
-- Deployment: **one** Vercel project, Root Directory = the repository root. The root `vercel.json` builds every desk and assembles one site. **Not set up yet.**
+- Deployment: **one** Vercel project, Root Directory = the repository root, at https://spyhack-liart.vercel.app/. The root `vercel.json` builds every desk and assembles one site. Every merge to `master` redeploys.
 
 ## Still to do before 16:00
 

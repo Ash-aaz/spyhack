@@ -19,4 +19,6 @@ node scripts/registry-smoke.mjs
 
 The script serves one snapshot of `dist/` on a temporary loopback port. It runs the Northbridge case in fresh browser contexts at 1280×720 and 1440×900. Both runs must print `PASS`. A failed assertion, browser error or external page request makes the command fail.
 
-The checks cover the copy stack, possible link, exclusion and restoration, unchanged approved brief after ten copies, E-025 reveal without scrolling, linked records, rejected citations, approval after reload, undo and reset. They measure the scripted case only. They do not measure reading speed or real-world detection accuracy.
+The checks cover the copy stack, possible links, exclusion and restoration, the unchanged approved brief after ten copies, the E-025 reveal without scrolling, linked records, approval after reload, undo and reset. They also check manual evidence decisions, a pre-review saved record, excluded analyst citations in print, and unsaved text across tab and confidence changes.
+
+The 1280×720 run uses the combined site's `/registry/` path. The 1440×900 run uses the standalone root. If the root build set `VITE_DESKS` for a partial site, supply the same comma-separated value when running this script. The checks measure the scripted case only. Human reading speed and real-world detection accuracy remain unmeasured.

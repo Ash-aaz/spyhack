@@ -1,7 +1,7 @@
 {
   "title": "Operation ECHO",
   "organisation": "Northbridge",
-  "question": "Should we warn staff that the portal is compromised?",
+  "question": "We need to decide whether to warn staff about a portal breach.",
   "urgency": "PRIORITY",
   "from": "DUTY ANALYST",
   "to": "INCIDENT LEAD",
@@ -10,7 +10,7 @@
     {
       "id": "C1",
       "short": "Alleged portal compromise",
-      "claim": "Has the Northbridge staff portal been compromised?",
+      "claim": "We are checking reports of a breach of the Northbridge staff portal.",
       "supportPatterns": [
         "\\bcompromised?\\b",
         "\\bbreach(ed)?\\b",
@@ -38,7 +38,7 @@
     {
       "id": "C2",
       "short": "Replacement messages",
-      "claim": "Reports mention a replacement staff portal. Did Northbridge authorise it?",
+      "claim": "We are checking whether Northbridge authorised a replacement portal.",
       "supportPatterns": [
         "replacement (staff )?portal",
         "announcing a replacement"

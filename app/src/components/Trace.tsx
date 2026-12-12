@@ -301,7 +301,7 @@ function ReasonSlip({ edge, x, y, onClose, onOpen }: { edge: TraceEdge; x: numbe
           <p className="heading mt-1">
             <IdLink id={edge.ghostFor!} onSelect={onOpen} /> is the earliest item found
           </p>
-          <p className="mt-1">It gives no reference that can be checked. An earlier source may exist. The first item we found may itself be a copy.</p>
+          <p className="mt-1">We cannot trace this item any further because it gives no reference we can check. It may have copied an earlier report.</p>
         </>
       )}
     </div>

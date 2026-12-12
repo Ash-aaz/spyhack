@@ -1,13 +1,29 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ANALYST_INITIALS, echoCase } from '../case'
 import { describe, issuedIds, previousView, view, type Act, type Entry } from './log'
 
 const STORE = 'echo-log-v1'
 
+interface PendingEdit {
+  key: string
+  text: string
+  base: string
+}
+
 function load(): Entry[] {
   try {
     const raw = localStorage.getItem(STORE)
-    return raw ? (JSON.parse(raw) as Entry[]) : []
+    const entries = raw ? (JSON.parse(raw) as Entry[]) : []
+    if (!Array.isArray(entries)) return []
+    // Earlier desks persisted typed records without an analyst's evidence decision.
+    // Keep their text and IDs. Never infer confirmation from a document type on reload.
+    for (const { act } of entries) {
+      if (act.kind !== 'add' || !act.label.startsWith('a typed ')) continue
+      for (const item of act.items) {
+        if (item.type === 'internal' || item.type === 'statement') item.review ??= {}
+      }
+    }
+    return entries
   } catch {
     return []
   }
@@ -24,6 +40,18 @@ function save(entries: Entry[]) {
 /** The whole session: the case file plus the analyst log. Everything on screen is derived from these two. */
 export function useEcho() {
   const [entries, setEntries] = useState<Entry[]>(load)
+  // Leaving a desk unmounts the whole app. Only saved wording belongs in the case log.
+  const [pendingEdit, setPendingEdit] = useState<PendingEdit>()
+  const editing = !!pendingEdit
+  useEffect(() => {
+    if (!editing) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [editing])
 
   const act = useCallback((a: Act) => {
     setEntries((prev) => {
@@ -35,6 +63,7 @@ export function useEcho() {
 
   const reset = useCallback(() => {
     save([])
+    setPendingEdit(undefined)
     setEntries([])
   }, [])
 
@@ -53,7 +82,7 @@ export function useEcho() {
 
   const issued = useMemo(() => issuedIds(entries), [entries])
 
-  return { caseFile: echoCase, entries, lines, current, previous, issued, act, reset }
+  return { caseFile: echoCase, entries, lines, current, previous, issued, act, reset, pendingEdit, setPendingEdit }
 }
 
 export type Echo = ReturnType<typeof useEcho>

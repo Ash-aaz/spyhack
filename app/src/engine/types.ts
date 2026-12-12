@@ -4,6 +4,7 @@ export type ItemType = 'article' | 'social' | 'email' | 'internal' | 'statement'
 export type Reliability = 'A' | 'B' | 'C' | 'D' | 'E' | 'F'
 export type Level = 'low' | 'moderate' | 'high'
 export type Urgency = 'ROUTINE' | 'PRIORITY' | 'IMMEDIATE' | 'FLASH'
+export type ReviewDecision = 'unverified' | 'direct' | 'against' | 'denial'
 
 export interface Source {
   name: string
@@ -25,6 +26,9 @@ export interface Item {
   handle?: string
   /** True when the analyst added the item during the session. */
   added?: boolean
+  /** Typed first-hand records have one decision per claim. A missing key means unverified.
+   * Case material and programmatic controls omit the map and use the original case rules. */
+  review?: Partial<Record<string, ReviewDecision>>
 }
 
 /** A relationship between two items. Explicit links are stated in the record. Possible links are machine suggestions. */
