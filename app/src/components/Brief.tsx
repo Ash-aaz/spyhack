@@ -54,7 +54,7 @@ function ParagraphEditor({ paragraph, base, stale, echo, close }: {
         <button type="submit" className="btn btn-primary" disabled={!!error}>
           {stale ? 'Confirm revised wording' : 'Save edit'}
         </button>
-        <button type="button" className="btn" onClick={close}>Cancel</button>
+        <button type="button" className="btn border-0 bg-transparent underline underline-offset-4" onClick={close}>Cancel</button>
       </div>
     </form>
   )
@@ -91,13 +91,13 @@ export function Brief({ echo, onSelect }: BriefProps) {
   }
 
   return (
-    <article className="registry-sheet box cable" ref={sheet} aria-label="Intelligence brief">
+    <article className="registry-sheet box cable border-0" ref={sheet} aria-label="Intelligence brief">
       <header>
         <div className="registry-bar">
           <h2 className="stamp">{echo.custom ? echo.active.name : 'Fictional exercise'}</h2>
           <span>Template brief</span>
         </div>
-        <div className="typed cable-routing">
+        <div className="typed cable-routing border-desk print:border-ink">
           <div className="registry-bar"><strong>{caseFile.urgency}</strong>{date && <time dateTime={date}>{dtg(date)}</time>}</div>
           <div>FROM {caseFile.from} / TO {caseFile.to}</div>
           <div>SUBJECT {caseFile.subject}</div>
@@ -110,7 +110,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
             : approved && approval ? 'Approved by ' + approval.initials + ' / ' + dtg(approval.at)
             : approval ? 'Changed since approval. Review the revised brief.' : 'Awaiting analyst review'}
         </span>
-        <div className="cable-controls no-print">
+        <div className="cable-controls no-print gap-x-5 gap-y-2">
           <button type="button" className="link" disabled={!!editing}
             onClick={() => sheet.current?.querySelector<HTMLElement>('#action-paragraph')?.focus()}>Jump to next action</button>
           <button type="button" className="link" disabled={!!editing}
@@ -125,7 +125,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
         const active = pendingEdit?.key === p.key
         const stale = p.stale || (active && pendingEdit.base !== base)
         return (
-          <section className="registry-section" key={p.key}>
+          <section className="registry-section border-desk print:border-ink" key={p.key}>
             <div className="registry-bar">
               <h3 id={p.key + '-paragraph'} tabIndex={-1} className="heading">{i + 1}. {p.heading}</h3>
               <div className="cable-controls no-print">
@@ -134,7 +134,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
                   onClick={() => echo.act({ kind: 'discard-edit', key: p.key, heading: p.heading })}>
                   Use template
                 </button>}
-                {!active && <button type="button" className="btn btn-small" id={'edit-' + p.key}
+                {!active && <button type="button" className="btn btn-small border-0 bg-transparent text-body underline-offset-4 enabled:underline disabled:text-desk" id={'edit-' + p.key}
                   aria-label={'Edit ' + p.heading} disabled={!!editing}
                   onClick={() => setPendingEdit({ key: p.key, text: p.text, base })}>Edit</button>}
               </div>
@@ -157,7 +157,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
           </section>
         )
       })}
-      <footer className="registry-section">
+      <footer className="registry-section border-desk print:border-ink">
         {review.missing.length > 0 && <p role="alert">A cited record is missing. Correct its ID or restore the template before approval.</p>}
         {review.excluded.length > 0 && <p role="alert">Restore the excluded records or remove their citations before approval.</p>}
         {review.unverified.length > 0 && <p role="alert">Review {review.unverified.join(', ')} in Item or move unverified citations to Gaps before approval.</p>}

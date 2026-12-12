@@ -16,13 +16,13 @@ export function Judgement({ echo, onBrief }: { echo: Echo; onBrief: () => void }
     : last === 'add' && previous ? (current.signature === previous.signature ? 'Brief unchanged' : 'Brief changed')
     : current.approved ? 'Approved brief' : 'Review brief'
   return (
-    <section className="box px-3 py-2" aria-label="Suggested action" aria-live="polite" aria-atomic="true">
-      <div className="label flex items-baseline justify-between gap-2">
-        <span className="stamp">Suggested action</span>
+    <section className="box border-0 px-4 py-3" aria-label="Suggested action" aria-live="polite" aria-atomic="true">
+      <div className="registry-bar">
+        <span>Suggested action</span>
         <button type="button" className="link" onClick={onBrief}>{state}</button>
       </div>
       {oldAction && oldAction !== action && <p className="label struck mt-1">{oldAction}</p>}
-      <p className="mt-1 font-semibold">{action}</p>
+      <p className="heading mt-1">{action}</p>
     </section>
   )
 }
@@ -31,9 +31,9 @@ export function Judgement({ echo, onBrief }: { echo: Echo; onBrief: () => void }
 function Count({ label, now, before }: { label: string; now: number; before?: number }) {
   const changed = before !== undefined && before !== now
   return (
-    <div className="flex-1 border-l border-ink px-2 first:border-l-0 first:pl-0">
-      <div className="label">{label}</div>
-      <div className="font-typed text-count font-bold">
+    <div className="flex min-w-0 flex-col justify-between">
+      <div className="label font-medium">{label}</div>
+      <div className="text-count font-semibold tabular-nums">
         {changed && <span className="struck mr-2 font-normal">{before}</span>}
         {now}
       </div>
@@ -67,26 +67,34 @@ function FindingBox({
   const openGaps = f.gaps.filter(g => g.open).length
 
   return (
-    <section aria-label={`Finding ${n}`} className={`box px-3 py-2 ${active ? 'outline outline-2 -outline-offset-4 outline-ink' : ''}`}>
-      <div className="flex items-center gap-2">
-        <h3 className="heading flex-1"><span className="label mr-1">{n}.</span>{f.short}</h3>
-        <button type="button" className="btn btn-small shrink-0" aria-pressed={active} onClick={onTrace}>
+    <section aria-label={`Finding ${n}`} className={`box py-3 pr-4 ${active ? 'border-y-0 border-r-0 border-l-4 pl-3' : 'border-0 pl-4'}`}>
+      <div className="flex items-baseline gap-2">
+        <h3 className="heading min-w-0 flex-1"><span className="mr-1">{n}.</span>{f.short}</h3>
+        <button type="button" className="link shrink-0" aria-pressed={active} onClick={onTrace}>
           {active && tracing ? 'In trace' : 'Show trace'}
         </button>
       </div>
-      {active && <p className="label">{f.claim}</p>}
+      {active && <p className="mt-1">{f.claim}</p>}
 
-      <div className="mt-2 flex border-t border-ink pt-1">
+      <div className="mt-3 grid grid-cols-[0.85fr_1.1fr_1.25fr] gap-2">
         <Count label="Mentions" now={f.mentions.length} before={before?.mentions.length} />
         <Count label="Traced origins" now={f.tracedOrigins} before={before?.tracedOrigins} />
         <Count label="Unresolved links" now={f.unresolvedLinks} before={before?.unresolvedLinks} />
       </div>
-      <div className="label flex flex-wrap items-baseline gap-x-2 border-t border-ink pt-1">
-        <span>Origins <IdList ids={f.origins.filter(o => o.counted).map(o => o.id)} onSelect={onSelect} empty="[none]" /></span>
-        {f.unresolved.length > 0 && <span>Unresolved <IdList ids={f.unresolved.map(l => l.from)} onSelect={onSelect} empty="" /></span>}
-        <span>Against <IdList ids={f.against} onSelect={onSelect} empty="[none]" /></span>
-        {f.excluded.length > 0 && <span className="pencil">Excluded <IdList ids={f.excluded} onSelect={onSelect} empty="" /></span>}
-        {f.dependOnExcluded.length > 0 && <span className="pencil">{f.dependOnExcluded.length} depend on an excluded source</span>}
+      <div className="mt-2 grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-3">
+        <span>Origins</span>
+        <IdList ids={f.origins.filter(o => o.counted).map(o => o.id)} onSelect={onSelect} empty="[none]" />
+        {f.unresolved.length > 0 && <>
+          <span>Unresolved</span>
+          <IdList ids={f.unresolved.map(l => l.from)} onSelect={onSelect} empty="" />
+        </>}
+        <span>Against</span>
+        <IdList ids={f.against} onSelect={onSelect} empty="[none]" />
+        {f.excluded.length > 0 && <>
+          <span className="pencil">Excluded</span>
+          <span className="pencil"><IdList ids={f.excluded} onSelect={onSelect} empty="" /></span>
+        </>}
+        {f.dependOnExcluded.length > 0 && <span className="pencil col-span-2">{f.dependOnExcluded.length} depend on an excluded source</span>}
       </div>
       {(removed.length > 0 || added.length > 0) && (
         <p className="label mt-1">
@@ -95,15 +103,14 @@ function FindingBox({
         </p>
       )}
       {active ? <>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="label">Set confidence</span>
-          <span className="flex-1" />
+        <div className="registry-bar mt-3">
+          <span>Set confidence</span>
           <span className="no-print flex items-center gap-1">
             {LEVELS.map((l) => (
               <button
                 key={l}
                 type="button"
-                className="btn btn-small"
+                className={`btn btn-small ${byAnalyst && f.confidence.level === l ? 'btn-primary' : ''}`}
                 aria-pressed={byAnalyst && f.confidence.level === l}
                 onClick={() => echo.act({ kind: 'confidence', claimId: f.claimId, claimShort: f.short, level: l })}
               >
@@ -112,7 +119,7 @@ function FindingBox({
             ))}
           </span>
         </div>
-        <p className="label mt-2">
+        <p className="mt-1">
           {confidenceChanged && (
             <span className="struck mr-2">
               {cap(before.confidence.level)}
@@ -124,21 +131,21 @@ function FindingBox({
               {cap(f.confidence.level)}. Set by the analyst.{f.suggested.level !== f.confidence.level && <span className="machine not-italic"> Machine suggests {f.suggested.level}.</span>}
             </span>
           ) : (
-            <span className="machine border border-dashed border-machine px-1">Machine suggests {f.suggested.level}.</span>
+            <span className="machine border-b border-dashed">Machine suggests {f.suggested.level}.</span>
           )}
         </p>
-        <details className="label mt-2">
+        <details className="mt-2">
           <summary className="cursor-pointer underline underline-offset-2">
             {openGaps ? 'Reasons and ' + openGaps + ' open ' + (openGaps === 1 ? 'gap' : 'gaps') : 'Reasons and resolved gaps'}
           </summary>
-          <ul className="mt-1 list-disc pl-4">
+          <ul className="mt-2 list-disc space-y-1 pl-4">
             {f.confidence.reasons.map((r) => (
               <li key={r}>
                 <Cited text={r} onSelect={onSelect} />
               </li>
             ))}
           </ul>
-          <p className="typed mt-1 leading-[20px]">
+          <p className="mt-2">
             {f.gaps.length === 0 && '[no open gap recorded]'}
             {f.gaps.map((g, i) => (
               <span key={i}>
@@ -155,7 +162,7 @@ function FindingBox({
           </p>
         </details>
       </> : (
-        <p className={`label mt-1 ${byAnalyst ? 'pencil' : 'machine'}`}>
+        <p className={`mt-2 ${byAnalyst ? 'pencil' : 'machine'}`}>
           {byAnalyst ? 'Analyst set' : 'Machine suggests'} {f.confidence.level} confidence.
         </p>
       )}
@@ -190,13 +197,13 @@ export function Findings({ echo, activeClaim, tracing, onSelect, onTrace }: { ec
 export function AnalystLog({ echo, onSelect }: { echo: Echo; onSelect: (id: string) => void }) {
   const lines = [...echo.lines].reverse()
   return (
-    <Box label="Analyst log">
+    <Box label="Analyst log" className="border-0">
       {lines.length === 0 && <p className="pencil">AJ. Case opened for review.</p>}
-      <ol className="flex flex-col gap-1">
+      <ol className="flex flex-col gap-3">
         {lines.map((l) => (
           <li key={l.entry.id} className="pencil flex items-start justify-between gap-2">
             <span>
-              <span className="font-typed not-italic">
+              <span className="label block not-italic">
                 {l.entry.initials} {dtg(l.entry.at)}
               </span>{' '}
               <span className={l.undone ? 'line-through' : ''}>
@@ -204,7 +211,7 @@ export function AnalystLog({ echo, onSelect }: { echo: Echo; onSelect: (id: stri
               </span>
             </span>
             {l.canUndo && (
-              <button type="button" className="btn btn-small no-print shrink-0 not-italic text-ink" onClick={() => echo.act({ kind: 'undo', target: l.entry.id })}>
+              <button type="button" className="link no-print shrink-0 not-italic text-ink" onClick={() => echo.act({ kind: 'undo', target: l.entry.id })}>
                 Undo
               </button>
             )}
