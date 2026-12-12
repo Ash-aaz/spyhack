@@ -138,11 +138,11 @@ export default function App() {
         {modal.kind === 'edit' && <EditForm file={file} commit={commit} />}
         {modal.kind === 'help' && <Guide />}
         {modal.kind === 'leave' && <>
-          <p>This tab has local changes. Leaving will clear the reports you added, your decisions and the log.</p>
+          <p>Leaving will clear the reports you added and the decisions in your analyst log.</p>
           <a className="btn primary" href={modal.href}>Leave Response</a>
         </>}
         {modal.kind === 'reset' && <>
-          <p>Restore the 40 exercise reports and clear all local changes, drafts and log entries?</p>
+          <p>Resetting restores the 40 exercise reports. You will lose the changes and drafts in this tab, and the analyst log will be cleared.</p>
           <button className="btn primary" onClick={reset}>Reset exercise</button>
         </>}
         {(modal.kind === 'merge' || modal.kind === 'split' || modal.kind === 'rank')

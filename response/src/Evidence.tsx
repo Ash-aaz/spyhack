@@ -29,7 +29,7 @@ function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
   return (
     <section className="proof">
       <div className="row">
-        <h3>Shared marks</h3>
+        <h3>Matching fields</h3>
         <span className="label">Compare with <button className="link typed" onClick={() => inspect(anchor.id)}>{anchor.id}</button></span>
       </div>
       <div className="marks" role="group" aria-label="Compare a field">
@@ -48,10 +48,10 @@ function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
         <p className="machine">{!eligible
           ? `${anchor.id} has no comparable ${names[column].toLowerCase()}.`
           : column === 'wording'
-            ? 'At least three shared terms covering two thirds of the combined vocabulary.'
+            ? 'At least three words must match and account for two thirds of the distinct words in both reports combined.'
             : column === 'destination'
-              ? 'Exact host after removing the scheme and path.'
-              : 'Same reported mailbox. The domain ignores case.'}</p>
+              ? 'Only the host name has to match. The rest of the address is ignored.'
+              : 'The mailbox must match exactly, apart from capital letters in the domain.'}</p>
         {eligible && same.length > 0 && <div className="refs">
           <span className="label">Matches</span>
           {same.map(({ report }) => <button className="link typed" key={report.id} onClick={() => inspect(report.id)}>{report.id}</button>)}
@@ -82,8 +82,8 @@ export function Evidence({ file, inspect, links, merge, review, split }: FileVie
         {file.grouping
           ? <p className="pencil grouping">Analyst grouping. {file.grouping}</p>
           : <p className="machine grouping">{n === 1
-            ? 'Held separately. No unique group was established.'
-            : 'Suggested group. Each pair shares at least two marks. A common origin remains unverified.'}</p>}
+            ? 'This report is in its own file. Check whether another file describes the same event.'
+            : 'Each pair of reports matches on at least two fields. Check that they describe the same event.'}</p>}
         {n > 1 && <Comparison file={file} inspect={inspect} />}
         <div className="register">
           <h3>Staff reports</h3>

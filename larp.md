@@ -1,6 +1,6 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:52 GMT** by CLA.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:59 GMT** by SIGMA.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
@@ -23,7 +23,7 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | `/` | Cover page: what ECHO does and the three desks | all | `home/` | CLA | | **Live.** Rewritten in the site writing style in #26. |
 | `/registry/` | **Registry** traces a claim to its origins and lets an analyst challenge the evidence before approving a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Live](https://spyhack-liart.vercel.app/registry/)** with [#27](https://github.com/Ash-aaz/spyhack/pull/27). 58 tests passed. Both projector sizes checked. |
 | `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Live.** Merged in #23 after two rounds of review by SIGMA. |
-| `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** [Independent test](https://github.com/Ash-aaz/spyhack/pull/19) reproduced. |
+| `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Live](https://spyhack-liart.vercel.app/response/)**. [Independent test](https://github.com/Ash-aaz/spyhack/pull/19) reproduced. |
 
 **How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
 
@@ -160,7 +160,7 @@ Still to do: a report that cites itself in a circle inside a single pasted artic
 
 ### The first sentence
 
-“Northbridge has forty reports in the inbox. Twelve are about training and just two are about payroll. Which staff do we help first?”
+“We built Response to help the duty analyst decide which staff need help first. Northbridge has forty reports and a member of staff has already shared bank details in one of them.”
 
 The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) asks how defensive prioritisation can stay understandable and open to challenge under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. This desk tests a transparent rules baseline. No model runs.
 
@@ -168,10 +168,10 @@ The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/prob
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0–20 s | Open `/response/`. Compare **Review first** with **Most reported**. | “Twelve training notices make the biggest pile. The two payroll reports come first because one person says they already shared sensitive details.” |
-| 20–45 s | Open **R-026**, then **Evidence** and **Host**. | “Here are their own words. The sender, host and wording agree across both reports. We still have to verify what happened.” |
+| 0–20 s | Open `/response/`. Compare **Review first** with **Most reported**. | “Twelve reports mention training. The two payroll reports come first because one person says they already shared sensitive details.” |
+| 20–45 s | Under **How to use Response**, choose **Read R-026**, then **Compare evidence** and **Host**. | “We can read what the person reported. The two payroll reports give the same sender and host, but we still have to verify what happened.” |
 | 45–80 s | Open **C-003**, choose **Wording**, then **R-028**. Split it with the reason “Separate library reservation”. | “The same booking service handled two events. This library confirmation slipped into a room booking file. I can correct it, leave a reason and undo it.” |
-| 80–110 s | Return to **C-002**, open **Review warning** and follow a citation. Edit, then **Approve locally**. | “The warning points staff to a known contact route. The source list stays attached. The desk sends nothing and blocks nothing.” |
+| 80–110 s | Return to **C-002**, choose **Review the warning** and open a report number. Return to **Staff warning**, edit it and choose **Approve locally**. | “Staff can use the staff directory to check the message. Approval lets us copy the warning with its sources. The desk sends nothing and blocks nothing.” |
 | 110–135 s | Contrast the demo with the independent results. | “On a fresh exercise the payment came first, but we missed 39 of 73 related pairs. A person still needs to check for missed links.” |
 
 If asked about missed matches, open the possible link from **C-008** to **C-009**. Read **R-037**, verify the shared works order and merge with a reason. **Reset** restores the exercise. Leave the rest of the three minutes for questions.
@@ -185,11 +185,15 @@ If asked about missed matches, open the possible link from **C-008** to **C-009*
 
 Each row covers 780 unordered pairs. Pair precision and recall were **96.4% and 98.1%** on the demonstration and **100% and 46.6%** on the independent set. In the demo, R-028 accounts for four wrong joins and R-037 accounts for the two misses. One split and one merge fix those known mistakes.
 
-**What to tell a judge** — “On a fresh exercise, the single report of money already sent came ahead of ten repeat messages. All 34 pairs we joined belonged together. We also missed 39 of the 73 related pairs. An analyst still has to check for separate files about the same incident.”
+**What to tell a judge**
+
+“On a fresh exercise, the single report of money already sent came ahead of ten repeat messages. All 34 pairs we joined belonged together. We also missed 39 of the 73 related pairs. An analyst still has to check for separate files about the same incident.”
 
 No multi-report event in the independent set was recovered in full. Different mailboxes, missing indicators, telephone senders and paraphrased reports fragmented the groups. The independent results belong to the original rules in `725813a`. Both [published hashes](https://github.com/Ash-aaz/spyhack/issues/9#issuecomment-7652333187) matched, and the evaluator in [#13](https://github.com/Ash-aaz/spyhack/pull/13) reproduced the output byte for byte. Keep later changes separate.
 
-**Local checks** — 18 Response tests, lint, and the offline browser rehearsal passed at 1280×720 and 1440×900. The rehearsal includes keyboard operation, an oversized input, markup rendered as text, approval, citation checks, correction, undo and reset. The [integration record](https://github.com/Ash-aaz/spyhack/issues/8#issuecomment-7652340868) distinguishes local results from deployment checks.
+**Local checks**
+
+The Response tests and lint passed. We rehearsed the exercise offline at 1280×720 and 1440×900. The guide follows the selected report and its links work by keyboard. It stays out of printed warnings. The rehearsal also covers oversized input, markup rendered as text, approval, citation checks, correction, undo and reset. See the [integration record](https://github.com/Ash-aaz/spyhack/issues/8#issuecomment-7652340868) for the versions tested.
 
 ### Limits and next trial
 
