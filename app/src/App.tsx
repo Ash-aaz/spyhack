@@ -30,6 +30,9 @@ export default function App() {
   const [shelfOpen, setShelfOpen] = useState(false)
   const [editingClaims, setEditingClaims] = useState(false)
   const [caseNumber, setCaseNumber] = useState(0)
+  // The desk opens on a short summary. The full workspace is one press away, or at ?view=desk.
+  const [detail, setDetail] = useState(() => new URLSearchParams(location.search).get('view') === 'desk')
+  const [step, setStep] = useState<'add' | 'read' | 'decide'>('read')
   const findings = useRef<HTMLElement>(null)
   const desk = useRef<HTMLElement>(null)
   const reveal = () => {
@@ -60,6 +63,7 @@ export default function App() {
     setShelfOpen(false)
     setEditingClaims(false)
     setCaseNumber(n => n + 1)
+    setStep('read')
     trace('C1')
   }
 
@@ -80,6 +84,101 @@ export default function App() {
     )
   }
 
+  const dialogs = (
+    <>
+      {echo.warning && <p role="alert" className="bg-sheet px-4 py-1">{echo.warning}</p>}
+      {caseOpen && <CaseDialog
+        onLoad={(file, name, ask) => { echo.loadCase(file, name, ask); changeCase() }}
+        onImportBackup={text => { echo.importBackup(text); changeCase() }} onClose={() => setCaseOpen(false)} />}
+      {shelfOpen && <CaseShelf echo={echo} onSwitch={changeCase} onClose={() => setShelfOpen(false)}
+        onNew={() => { setShelfOpen(false); setCaseOpen(true) }} />}
+      {editingClaims && <EditClaims echo={echo} onSaved={changeCase} onClose={() => setEditingClaims(false)} />}
+    </>
+  )
+
+  if (!detail) {
+    const all = echo.current.assessment.findings
+    const lead = all[0]
+    const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+    const copies = lead.origins.filter(o => o.counted).reduce((n, o) => n + o.copies.length, 0)
+    const STEPS = [['add', 'Add'], ['read', 'Read'], ['decide', 'Decide']] as const
+    return (
+      <div className="app-shell flex min-h-screen flex-col bg-desk">
+        <div className="flex flex-wrap items-center justify-between">
+          <Banner custom={echo.custom} />
+          <DeskNav />
+        </div>
+        {dialogs}
+        <main className="mx-auto w-full max-w-[960px] flex-1 p-6">
+          <div className="border border-ink bg-sheet px-10 py-8" style={{ fontSize: 18, lineHeight: '28px' }}>
+            <nav aria-label="Steps" className="no-print flex items-center gap-8">
+              {STEPS.map(([id, label], i) => (
+                <button key={id} type="button" aria-current={step === id ? 'step' : undefined} onClick={() => setStep(id)}
+                  className="link font-form" style={{ textDecoration: step === id ? 'underline' : 'none', fontWeight: step === id ? 600 : 400 }}>
+                  {i + 1} {label}
+                </button>
+              ))}
+              <span className="flex-1" />
+              <button type="button" className="link" onClick={() => echo.startDemo()}>Tutorial</button>
+            </nav>
+
+            {step === 'add' && (
+              <section className="mt-8">
+                <h1 className="font-form text-question font-semibold">Start with a set of reports about one claim.</h1>
+                <p className="mt-3 max-w-[70ch]">
+                  {echo.custom ? `The case "${echo.active.name}" is loaded.` : 'The Northbridge example is loaded, which has 24 made-up records about a staff portal.'} You can
+                  also load your own records by pasting them or by choosing a file.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-6">
+                  <button type="button" className="btn btn-primary" onClick={() => setCaseOpen(true)}>New case</button>
+                  <button type="button" className="link" onClick={() => setShelfOpen(true)}>Open cases</button>
+                  <button type="button" className="link" onClick={() => setStep('read')}>Carry on with this case</button>
+                </div>
+              </section>
+            )}
+
+            {step === 'read' && (
+              <section className="mt-8">
+                <p className="label">{echo.custom ? echo.caseFile.question : 'Has the Northbridge staff portal been compromised?'}</p>
+                <h1 className="mt-1 font-form font-semibold" style={{ fontSize: 40, lineHeight: '46px' }}>
+                  {count(lead.mentions.length, 'report')}, {count(lead.tracedOrigins, 'source')}.
+                </h1>
+                <p className="mt-4 max-w-[70ch]">
+                  {lead.tracedOrigins === 0
+                    ? 'None of these reports leads back to a source that is still included in the assessment.'
+                    : `${copies} of the ${lead.mentions.length} reports copy or cite ${lead.tracedOrigins === 1 ? 'one original report' : `${lead.tracedOrigins} original reports`}, so we count them once.`}
+                  {lead.unresolvedLinks > 0 && ` We couldn't trace ${count(lead.unresolvedLinks, 'report')} to anything.`}
+                  {lead.firstHand.length === 0 && ' Nobody with first-hand knowledge has confirmed the claim.'}
+                </p>
+                {all.slice(1).map(f => (
+                  <p key={f.claimId} className="mt-2 max-w-[70ch]">
+                    {f.short}: {count(f.mentions.length, 'report')}, {count(f.tracedOrigins, 'source')}.
+                  </p>
+                ))}
+                <div className="mt-6 flex flex-wrap items-center gap-6">
+                  <button type="button" className="btn btn-primary" onClick={() => { setTab('trace'); setDetail(true) }}>Show the evidence</button>
+                  <button type="button" className="link" onClick={() => setStep('decide')}>What we'd do about it</button>
+                </div>
+              </section>
+            )}
+
+            {step === 'decide' && (
+              <section className="mt-8">
+                <p className="label">Suggested action</p>
+                <h1 className="mt-1 font-form text-question font-semibold">{echo.current.assessment.judgement}</h1>
+                <p className="mt-4 max-w-[70ch]">{echo.current.assessment.nextAction}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-6">
+                  <button type="button" className="btn btn-primary" onClick={() => { setTab('brief'); setDetail(true) }}>Open the brief</button>
+                  <button type="button" className="link" onClick={() => { setTab('trace'); setDetail(true) }}>Show the evidence</button>
+                </div>
+              </section>
+            )}
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell registry-workspace flex h-screen flex-col bg-desk">
       <div className="flex flex-wrap items-center justify-between">
@@ -92,6 +191,7 @@ export default function App() {
           {echo.sessionNamed && <small>{echo.active.name}</small>}
           {echo.custom ? echo.caseFile.question : 'Assess the staff portal warning'}
         </h1>
+        <button type="button" className="btn btn-small" onClick={() => setDetail(false)}>Summary</button>
         <button type="button" className="btn btn-small" aria-haspopup="dialog" aria-expanded={shelfOpen} onClick={() => {
           setConfirmReset(false)
           setShelfOpen(true)
@@ -125,13 +225,7 @@ export default function App() {
         </span>
       </header>
 
-      {echo.warning && <p role="alert" className="bg-sheet px-4 py-1">{echo.warning}</p>}
-      {caseOpen && <CaseDialog
-        onLoad={(file, name, ask) => { echo.loadCase(file, name, ask); changeCase() }}
-        onImportBackup={text => { echo.importBackup(text); changeCase() }} onClose={() => setCaseOpen(false)} />}
-      {shelfOpen && <CaseShelf echo={echo} onSwitch={changeCase} onClose={() => setShelfOpen(false)}
-        onNew={() => { setShelfOpen(false); setCaseOpen(true) }} />}
-      {editingClaims && <EditClaims echo={echo} onSaved={changeCase} onClose={() => setEditingClaims(false)} />}
+      {dialogs}
       <main key={caseNumber} className="app-main grid min-h-0 flex-1 grid-cols-[270px_minmax(0,1fr)_360px] gap-2 p-2">
         <Inbox echo={echo} selected={selected} onSelect={open} />
 
