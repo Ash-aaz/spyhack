@@ -23,7 +23,7 @@ function Slip({ data }: NodeProps) {
           <b>{d.item.id}</b>
           <span>{shortDtg(d.item.time)}</span>
         </div>
-        <div className="label truncate font-medium">{d.item.source.name === '[unknown]' ? d.item.text : d.item.source.name}</div>
+        <div className="truncate font-medium">{d.item.source.name === '[unknown]' ? d.item.text : d.item.source.name}</div>
         <div className="label">{d.roleText}</div>
         {d.copies > 0 && (
           <button type="button" className="nodrag nopan typed relative z-10 cursor-pointer font-bold underline"
@@ -202,17 +202,17 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-ink bg-sheet p-2">
+      <div className="cable-controls border-b border-ink bg-sheet px-3 py-2">
         <span className="label">Trace for</span>
         {assessment.findings.map((f) => (
-          <button key={f.claimId} type="button" className={`btn btn-small ${f.claimId === finding.claimId ? 'btn-primary' : ''}`} aria-pressed={f.claimId === finding.claimId} onClick={() => { onClaim(f.claimId); setReason(undefined) }}>
+          <button key={f.claimId} type="button" className="min-h-6 text-left wrap-anywhere aria-pressed:font-semibold aria-pressed:underline aria-pressed:decoration-2 aria-pressed:underline-offset-4" aria-pressed={f.claimId === finding.claimId} onClick={() => { onClaim(f.claimId); setReason(undefined) }}>
             {f.short}
           </button>
         ))}
         <span className="flex-1" />
-        {echo.custom && <button type="button" className="btn btn-small" onClick={onEditClaims}>Edit claims</button>}
+        {echo.custom && <button type="button" className="link min-h-6" onClick={onEditClaims}>Edit claims</button>}
         {hasCopies && (
-          <button type="button" className="btn btn-small" aria-pressed={allOpen} onClick={() => {
+          <button type="button" className="link min-h-6" aria-pressed={allOpen} onClick={() => {
             focusStack.current = allOpen ? undefined : stacks[0]
             setExpanded(new Set(allOpen ? [] : stacks))
             setReason(undefined)
@@ -255,7 +255,7 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
         {reason && layout.edges.some(edge => edge.id === reason.edge.id) && <ReasonSlip edge={reason.edge} x={reason.x} y={reason.y} onClose={() => setReason(undefined)} onOpen={onOpen} />}
       </div>
 
-      {layout.edges.length > 0 && <div className="label flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink bg-sheet px-2 py-1">
+      {layout.edges.length > 0 && <div className="label flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink bg-sheet px-3 pt-2">
         {layout.edges.some(e => e.kind === 'explicit' && !e.ghostFor) && <span className="flex items-center gap-2">
           <svg width="36" height="4" aria-hidden="true"><line x1="0" y1="2" x2="36" y2="2" stroke="var(--color-ink)" strokeWidth="1.5" /></svg>
           Recorded reference
@@ -266,9 +266,9 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
           Possible link, machine suggestion
         </span>}
         {fanned && hasCopies && (
-          <span className="ml-auto flex gap-1">
-            <button type="button" className="btn btn-small" onClick={() => void flow.fitView(fitOptions)}>Fit all</button>
-            <button type="button" className="btn btn-small" onClick={() => {
+          <span className="ml-auto flex gap-4 text-body">
+            <button type="button" className="link min-h-6" onClick={() => void flow.fitView(fitOptions)}>Fit all</button>
+            <button type="button" className="link min-h-6" onClick={() => {
               const target = layout.nodes.find(n => n.id === item?.id) ?? layout.nodes.find(n => n.kind === 'slip')
               if (target) void flow.setCenter(target.x + W / 2, target.y + H / 2, { zoom: 1 })
             }}>100%</button>
@@ -277,20 +277,20 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
       </div>}
 
       {item && inTrace && (
-        <div className="border-t border-ink bg-sheet px-2 py-1">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="bg-sheet px-3 pt-2">
+          <div className="cable-controls">
             <span className="typed min-w-0 flex-1 truncate">
               <b>{item.id}</b> {item.source.name}
             </span>
-            <button type="button" className="btn btn-small" onClick={() => onOpen(item.id)}>
+            <button type="button" className="link min-h-6" onClick={() => onOpen(item.id)}>
               Open item
             </button>
             {derived.excluded.has(item.id) ? (
-              <button type="button" className="btn btn-small" onClick={() => echo.act({ kind: 'restore', itemId: item.id })}>
+              <button type="button" className="link min-h-6" onClick={() => echo.act({ kind: 'restore', itemId: item.id })}>
                 Restore
               </button>
             ) : (
-              <button type="button" className="btn btn-small" onClick={() => echo.act({ kind: 'exclude', itemId: item.id })}>
+              <button type="button" className="link min-h-6" onClick={() => echo.act({ kind: 'exclude', itemId: item.id })}>
                 Exclude from assessment
               </button>
             )}
@@ -298,8 +298,8 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
           <p className="typed line-clamp-2 wrap-anywhere">{item.text.replace(/^Statement\s*\n+/, '')}</p>
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-ink bg-sheet p-2">
-        <span className="label min-w-28 flex-1">
+      <div className="cable-controls bg-sheet px-3 py-1.5">
+        <span className="min-w-28 flex-1">
           {fanned && layout.undrawn
             ? `Showing the first ${MAX_FANNED_COPIES} copies. The other ${layout.undrawn} are counted on the stack but not drawn, which keeps the page responsive.`
             : fanned ? 'Drag to pan. Select a copy to read it.' : echo.custom && !finding.links.length
@@ -307,12 +307,12 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
             : layout.edges.length ? 'Select a slip or line to inspect it.' : 'Separate records have no recorded link.'}
         </span>
         {copiesPreset && (
-          <button type="button" className={`btn btn-small ${copiesAdded ? '' : 'btn-primary'}`} onClick={() => add('copies')}>
+          <button type="button" className={copiesAdded ? 'link' : 'btn btn-primary'} onClick={() => add('copies')}>
             {copiesAdded ? 'Add 10 more copies' : copiesPreset.label}
           </button>
         )}
         {recordPreset && (
-          <button type="button" className={`btn btn-small ${copiesAdded && !recordFiled ? 'btn-primary' : ''}`} disabled={recordFiled} onClick={() => add(recordPreset.id)}>
+          <button type="button" className={copiesAdded && !recordFiled ? 'btn btn-primary' : 'link disabled:no-underline'} disabled={recordFiled} onClick={() => add(recordPreset.id)}>
             {recordFiled ? `${recordPreset.fixedId} on file` : recordPreset.label}
           </button>
         )}
@@ -328,8 +328,8 @@ function ReasonSlip({ edge, x, y, onClose, onOpen }: { edge: TraceEdge; x: numbe
   return (
     <div className={`absolute w-[340px] max-w-[calc(100%-16px)] max-h-[90%] overflow-auto border bg-sheet p-3 ${possible ? 'border-dashed border-machine' : 'border-ink'}`} style={{ left: x, top: y, outline: '3px solid var(--color-folder)' }} role="dialog" aria-label="Reason for this line">
       <div className="flex items-start justify-between gap-2">
-        {possible ? <span className="stamp machine border border-dashed border-machine px-1">Possible link</span> : <span className="label">{edge.kind === 'analyst' ? 'Analyst link' : 'Recorded reference'}</span>}
-        <button type="button" className="btn btn-small" onClick={onClose}>
+        {possible ? <span className="machine font-semibold">Possible link</span> : <span className={edge.kind === 'analyst' ? 'pencil' : 'label'}>{edge.kind === 'analyst' ? 'Analyst link' : 'Recorded reference'}</span>}
+        <button type="button" className="link min-h-6" onClick={onClose}>
           Close
         </button>
       </div>
