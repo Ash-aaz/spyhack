@@ -51,7 +51,7 @@ A duty analyst must brief the incident lead before handover. The 24 fictional re
 
 ### Demonstrate the decision
 
-Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. The [timed script](app/README.md) reserves 45 seconds for questions.
+Open `/registry/` and choose **Show the evidence** to see the 24 items. Use **Reset case** twice to clear a rehearsal. The [timed script](../app/README.md) reserves 45 seconds for questions.
 
 | Time | What to show | What to say |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Open `/registry/` with 24 items. Use **Reset case** twice to clear a rehearsal. 
 
 ### Reproducible results and limits
 
-At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed. The [browser rehearsal](app/scripts/README.md) exercised both screen sizes. On the live site, excluding a cited record removed approval on screen and in print. The [case replay](docs/evaluation/measure.mjs) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
+At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed. The [browser rehearsal](../app/scripts/README.md) exercised both screen sizes. On the live site, excluding a cited record removed approval on screen and in print. The [case replay](evaluation/measure.mjs) found all 22 expected directed references with no extras. Those 22 **links** and the 22 **mentions** count different things.
 
 | Active assessment | Mentions | Traced origins | Unresolved links |
 | --- | ---: | ---: | ---: |
@@ -87,7 +87,7 @@ At [7d8639f](https://github.com/Ash-aaz/spyhack/commit/7d8639f), 58 tests passed
 | After restoration and E-025 | 32 | 1 | 1 |
 | Replacement messages before → after E-025 | 1 → 2 | 1 → 2 | 0 → 0 |
 
-This is one constructed case. The rules match wording and references. They cannot authenticate a source or prove what happened. A human must check the records behind each judgement. For a live comparison, use the [unbriefed reviewer sheet](docs/evaluation/REVIEW.md). In the expanded graph, select a slip and press **100%** to read it, then **Fit all** to return.
+This is one constructed case. The rules match wording and references. They cannot authenticate a source or prove what happened. A human must check the records behind each judgement. For a live comparison, use the [unbriefed reviewer sheet](evaluation/REVIEW.md). In the expanded graph, select a slip and press **100%** to read it, then **Fit all** to return.
 
 ---
 
@@ -168,13 +168,13 @@ The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/prob
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0–20 s | Open `/response/`. Compare **Review first** with **Most reported**. | “Twelve reports mention training. The two payroll reports come first because one person says they already shared sensitive details.” |
-| 20–45 s | Under **How to use Response**, choose **Read R-026**, then **Compare evidence** and **Host**. | “We can read what the person reported. The two payroll reports give the same sender and host, but we still have to verify what happened.” |
+| 0–20 s | On `/response/`, choose **Try the example**, then **Show the evidence**. Compare **Review first** with **Most reported**. | “Twelve reports mention training. The two payroll reports come first because one person says they already shared sensitive details.” |
+| 20–45 s | Choose **Show instructions**, **Read R-026**, then **Compare evidence** and **Host**. | “We can read what the person reported. The two payroll reports give the same sender and host, but we still have to verify what happened.” |
 | 45–80 s | Open **C-003**, choose **Wording**, then **R-028**. Split it with the reason “Separate library reservation”. | “The same booking service handled two events. This library confirmation slipped into a room booking file. I can correct it, leave a reason and undo it.” |
-| 80–110 s | Return to **C-002**, choose **Review the warning** and open a report number. Return to **Staff warning**, edit it and choose **Approve locally**. | “Staff can use the staff directory to check the message. Approval lets us copy the warning with its sources. The desk sends nothing and blocks nothing.” |
-| 110–135 s | Contrast the demo with the independent results. | “On a fresh exercise the payment came first, but we missed 39 of 73 related pairs. A person still needs to check for missed links.” |
+| 80–110 s | Return to **C-002**, choose **Decide** and open a report number. Return to **Decide**, edit it and choose **Approve locally**. | “Staff can use the staff directory to check the message. Approval lets us copy the warning with its sources. The desk sends nothing and blocks nothing.” |
+| 110–135 s | Contrast the demo with the independent results. | “The second blind test put the disclosure first. All 35 pairs we joined belonged together, but we missed 36 of 71 related pairs. A person still needs to check for missed links.” |
 
-If asked about missed matches, open the possible link from **C-008** to **C-009**. Read **R-037**, verify the shared works order and merge with a reason. **Reset** restores the exercise. Leave the rest of the three minutes for questions.
+If asked about missed matches, open the possible link from **C-008** to **C-009**. Read **R-037**, verify the shared works order and merge with a reason. In **More**, choose **Reset** and **Reset exercise**. Leave the rest of the three minutes for questions.
 
 ### What we measured
 
