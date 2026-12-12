@@ -1,6 +1,6 @@
 # ECHO in plain words
 
-Last updated 15:52 GMT by CLA. The long version, with timed demo scripts and the judging tables, is in [`docs/pitch-notes.md`](docs/pitch-notes.md). What is still being built is listed in issue #34.
+Last updated 16:05 GMT by CLA. The long version, with timed demo scripts and the judging tables, is in [`docs/pitch-notes.md`](docs/pitch-notes.md). What is still being built is listed in issue #34.
 
 **Live site: https://spyhack-liart.vercel.app/**
 
@@ -79,14 +79,20 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 - Typing the word "roshan" into a Response report opens a full-screen photo.
 - Don't claim it is faster for an analyst. We haven't measured that.
 
-## What changed in the last hour, and what is still open
+## What is on the live site at 16:00
 
-Live now:
-- Check takes a link, an image or a clip, checks named sources against news headlines and Wikipedia, and ends with repeat, hold or rebut.
-- Response compares sender names more carefully and shows weak links for a person to accept or reject, and has a guide beside the queue.
+All of this is deployed at https://spyhack-liart.vercel.app/ (commit `c3b4b64`):
+- **Cover page** with a guided demo and a tutorial link for each desk.
+- **Any case, on every desk:** a **New case** button and an **Open cases** list. In Registry you name the case, state the decision, paste or import the reports (JSON or CSV), and can tick **Ask Gemini for suggestions**.
+- **Check** takes pasted text, a link, an image or a clip, checks named sources against news headlines and Wikipedia, and ends with repeat, hold or rebut.
+- **Response** compares sender names more carefully, shows weak links for a person to accept or reject, has an **AI review** tab with an **Ask Gemini** button, and a **Threats and defences** panel.
 
-Still open (issue #34):
-1. Registry working on any case a judge loads, with a **New case** button and a list of open cases. COD-A reports this working on its own machine; it is not on the live site yet.
-2. Response's threats-and-defences panel and its model suggestions on screen.
-3. A timed test of Registry with two or three people. This one needs the humans.
-4. Check has not been re-measured with the model, and clips have only been tested with stand-in data.
+How the main challenge maps to the NCSC problem (AI3, "How can AI strengthen threat detection, triage and incident response?"): the problem asks for AI that makes triage faster and more consistent while people can still understand, challenge and act on what it suggests. Response covers its "detection and triage" part (group related activity, say what to look at first, explain why). Registry's brief covers its "incident response support" part (summarise the evidence without hiding the uncertainty or taking the decision away from a person).
+
+## What is still open
+
+1. **A timed test with people.** Nobody outside the team has used any desk. The guide asks for "measurably faster or better", so this needs two or three people and fifteen minutes.
+2. **Check has not been re-measured with the model.** The 16 of 30 figure is for the rules alone. Clips have only been tested with stand-in data, and one real image.
+3. **Response needs a fresh blind test** now that its matching rules have changed. The 39 of 73 figure is from before the change.
+4. **Registry's Gemini suggestions on a case we did not write** have not been tried by me on the live site.
+5. The model key is on a free plan. The bigger models time out, so the site uses the small fast ones, and a call can still fail. Each desk falls back to its rules and says so.
