@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { manualItem } from '../case'
+import { manualItem, reviewFields } from '../case'
+import { isFirstHand } from '../engine/assess'
 import { shortDtg, TYPE_WORDS, RELIABILITY_WORDS } from '../engine/dtg'
-import type { ItemType, Reliability } from '../engine/types'
+import type { Item, ItemType, Reliability, ReviewDecision } from '../engine/types'
 import type { Echo } from '../state/useEcho'
 
 /** The register: one ruled line per item. */
@@ -50,7 +51,7 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
           )
         })}
       </ol>
-      <div className="border-t border-ink p-2">
+      <div className="min-h-0 overflow-y-auto border-t border-ink p-2">
         <button type="button" className="btn btn-small w-full" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Close the record form' : 'Type a record'}
         </button>
@@ -66,15 +67,28 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
   const [name, setName] = useState('')
   const [reliability, setReliability] = useState<Reliability>('F')
   const [text, setText] = useState('')
+  const [review, setReview] = useState<NonNullable<Item['review']>>({})
   const [error, setError] = useState('')
+  const questions = reviewFields(echo.caseFile, { type, text, review })
+
+  // A decision applies only to the exact wording and source the analyst read.
+  function resetReview() {
+    setReview({})
+    setError('')
+  }
 
   const submit = () => {
     if (!name.trim() || !text.trim()) {
       setError('Source and text are both needed. Fill them in and add the record again.')
       return
     }
-    const item = manualItem(echo.caseFile, { type, source: { name: name.trim(), reliability }, text: text.trim() }, echo.current.derived.items, new Date(), echo.issued)
-    echo.act({ kind: 'add', items: [item], label: `a typed ${TYPE_WORDS[type]}` })
+    const item = manualItem(echo.caseFile, {
+      type, source: { name: name.trim(), reliability }, text,
+      review: isFirstHand({ type }) ? review : undefined,
+    }, echo.current.derived.items, new Date(), echo.issued)
+    const decisions = questions.map(({ claim, choice }) => claim.short + ' — ' + choice.label)
+    const label = [`a typed ${TYPE_WORDS[type]}`, ...decisions].join('. ')
+    echo.act({ kind: 'add', items: [item], label })
     onDone()
   }
 
@@ -82,7 +96,7 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
     <div className="mt-2 flex flex-col gap-1">
       <label className="field">
         <span>Type</span>
-        <select value={type} onChange={(e) => setType(e.target.value as ItemType)}>
+        <select value={type} onChange={(e) => { setType(e.target.value as ItemType); resetReview() }}>
           {Object.entries(TYPE_WORDS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -92,11 +106,11 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
       </label>
       <label className="field">
         <span>Source</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} />
+        <input value={name} onChange={(e) => { setName(e.target.value); resetReview() }} />
       </label>
       <label className="field">
         <span>Source reliability</span>
-        <select value={reliability} onChange={(e) => setReliability(e.target.value as Reliability)}>
+        <select value={reliability} onChange={(e) => { setReliability(e.target.value as Reliability); resetReview() }}>
           {Object.entries(RELIABILITY_WORDS).map(([k, v]) => (
             <option key={k} value={k}>
               {k}, {v}
@@ -106,9 +120,21 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
       </label>
       <label className="field">
         <span>Text</span>
-        <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+        <textarea rows={3} value={text} onChange={(e) => { setText(e.target.value); resetReview() }} />
       </label>
-      {error && <p className="label bg-sheet p-1">{error}</p>}
+      {questions.length > 0 && (
+        <p id="review-help" className="label py-1">Unverified claims stay on file and do not affect findings. Choose what this source establishes.</p>
+      )}
+      {questions.map(({ claim, options, choice }) => (
+        <label key={claim.id} className="field bg-sheet">
+          <span>{claim.short}</span>
+          <select aria-label={claim.short} aria-describedby="review-help" value={choice.value}
+            onChange={event => setReview({ ...review, [claim.id]: event.target.value as ReviewDecision })}>
+            {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+      ))}
+      {error && <p role="alert" className="label bg-sheet p-1">{error}</p>}
       <button type="button" className="btn btn-primary" onClick={submit}>
         Add record
       </button>

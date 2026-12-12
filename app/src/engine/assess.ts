@@ -7,10 +7,10 @@ export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' :
 export const list = (ids: string[]) => ids.join(', ')
 
 /** A record made by the party itself, rather than a report of what others said. */
-export const isFirstHand = (item: Item) => item.type === 'internal' || item.type === 'statement'
+export const isFirstHand = (item: Pick<Item, 'type'>) => item.type === 'internal' || item.type === 'statement'
 
 /** Machine suggestion: which claims an item speaks to, and the words that matched. */
-export function matchClaims(item: Item, claims: ClaimDef[]): ClaimMatch[] {
+export function matchClaims(item: Pick<Item, 'text'>, claims: ClaimDef[]): ClaimMatch[] {
   const out: ClaimMatch[] = []
   for (const c of claims) {
     const find = (patterns: string[]) => {
@@ -28,6 +28,22 @@ export function matchClaims(item: Item, claims: ClaimDef[]): ClaimMatch[] {
     if (support) out.push({ claimId: c.id, stance: 'for', matched: support })
   }
   return out
+}
+
+/** Only offer an authorisation decision if the record contains the case's denial wording. */
+export function mentionsDenial(claim: ClaimDef, text: string) {
+  return claim.gaps.some(g => g.id === 'authorisation' && g.closedBy && new RegExp(g.closedBy, 'i').test(text))
+}
+
+/** A word match suggests a question. On typed first-hand records the analyst supplies its stance. */
+function reviewedStance(item: Item, claim: ClaimDef, match?: ClaimMatch) {
+  if (!match || item.review === undefined || !isFirstHand(item)) return match?.stance
+  switch (item.review[claim.id]) {
+    case 'against': return 'against'
+    case 'direct': return 'for'
+    case 'denial': return mentionsDenial(claim, item.text) ? 'for' : undefined
+    default: return undefined
+  }
 }
 
 /** Words of the item for comparison. Email headers are not part of the wording. */
@@ -84,11 +100,12 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
   const explicit = extractReferences(items)
   const byId = new Map(items.map((i) => [i.id, i]))
   const matches = new Map(items.map((i) => [i.id, matchClaims(i, caseFile.claims)]))
-  const stance = (id: string, claimId: string) => matches.get(id)?.find((m) => m.claimId === claimId)?.stance
+  const stance = (item: Item, claim: ClaimDef) =>
+    reviewedStance(item, claim, matches.get(item.id)?.find(m => m.claimId === claim.id))
 
   const findings = caseFile.claims.map((claim): Finding => {
-    const all = items.filter((i) => stance(i.id, claim.id) === 'for').sort(byTime)
-    const allAgainst = items.filter((i) => stance(i.id, claim.id) === 'against').sort(byTime)
+    const all = items.filter((i) => stance(i, claim) === 'for').sort(byTime)
+    const allAgainst = items.filter((i) => stance(i, claim) === 'against').sort(byTime)
     const ids = all.map((i) => i.id)
     const inClaim = new Set(ids)
     const included = (id: string) => !excluded.has(id)
@@ -96,7 +113,14 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
     // A claim can only be passed on by an item that carries it.
     const refs = explicit.filter((l) => inClaim.has(l.from) && inClaim.has(l.to))
     const out = new Map<string, string[]>()
-    for (const l of refs) out.set(l.from, [...(out.get(l.from) ?? []), l.to])
+    for (const l of refs) {
+      // A first-hand observation can cite the report it independently checked.
+      // Keep the link for inspection without treating the observation as a copy.
+      const source = byId.get(l.from)!
+      const review = source.review?.[claim.id]
+      if (isFirstHand(source) && (review === 'direct' || review === 'denial')) continue
+      out.set(l.from, [...(out.get(l.from) ?? []), l.to])
+    }
 
     const comps = components(ids, out)
     const compOf = new Map<string, number>()
@@ -179,8 +203,9 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
       if (g.closedWhenFirstHand) {
         if (firstHand.length === 0) gaps.push({ id: g.id, text: g.text, ids: [], open: true })
       } else if (g.closedBy) {
-        // Only a first-hand record can close a gap. A post repeating the words establishes nothing.
-        const closers = matching(g.closedBy, all.filter(isFirstHand))
+        // Observing receipt does not establish who authorised the message.
+        const closers = matching(g.closedBy, all.filter(i =>
+          isFirstHand(i) && (i.review === undefined || i.review[claim.id] === 'denial')))
         gaps.push(closers.length ? { id: g.id, text: g.closedText ?? '', ids: closers, open: false } : { id: g.id, text: g.text, ids: [], open: true })
       } else if (g.cite) {
         const cited = matching(g.cite, [...all, ...allAgainst])

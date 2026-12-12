@@ -11,7 +11,8 @@ export function Judgement({ echo, onBrief }: { echo: Echo; onBrief: () => void }
   const action = current.assessment.judgement
   const oldAction = previous?.assessment.judgement
   const last = echo.entries.at(-1)?.act.kind
-  const state = current.brief.some(p => p.stale) ? 'Review edits'
+  const state = echo.pendingEdit ? 'Resume edit'
+    : current.review.required ? 'Review edits'
     : last === 'add' && previous ? (current.signature === previous.signature ? 'Brief unchanged' : 'Brief changed')
     : current.approved ? 'Approved brief' : 'Review brief'
   return (
