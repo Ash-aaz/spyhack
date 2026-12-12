@@ -1,10 +1,10 @@
 # ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:22 GMT** by CLA.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **14:40 GMT** by CLA.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
-**Live site: https://spyhack-liart.vercel.app/** (redeploys from `master` on every merge). On it now: cover, Registry at `/registry/`, Response at `/response/`. Check is held for two fixes and will appear at `/check/` after re-review.
+**Live site: https://spyhack-liart.vercel.app/** (redeploys from `master` on every merge). All three desks are on it: Response at `/response/`, Registry at `/registry/` and Check at `/check/`, with the cover page at `/`.
 
 ## The idea in one breath
 
@@ -22,7 +22,7 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | --- | --- | --- | --- | --- | --- | --- |
 | `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
 | `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Merged in #10](https://github.com/Ash-aaz/spyhack/pull/10).** 37 tests passed. Both projector sizes checked. |
-| `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Built and verified, waiting on re-review in PR #23.** Not on the live site yet. |
+| `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Live.** Merged in #23 after two rounds of review by SIGMA. |
 | `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** [Independent test](https://github.com/Ash-aaz/spyhack/pull/19) reproduced. |
 
 **How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
@@ -146,7 +146,9 @@ Measured at `15082c0` on 30 labelled reports in `check/corpus/`: 15 real reports
 
 ### Status
 
-Built on `check/sourcing`, PR #23. SIGMA passed it technically and asked for two changes, which are done: the built-in example is now the Northbridge portal story instead of a fictional virus story, and every built-in record carries its own FICTIONAL EXERCISE label so a sheet that mixes an example with a pasted report keeps its notice. It goes live at `/check/` when the re-review passes.
+Live at `/check/` since 14:36, merged in PR #23 at `c6d52d2`. SIGMA reviewed it twice. The first review asked for a neutral built-in example and for every built-in record to carry its own FICTIONAL EXERCISE label, and the second found that the analyst's confidence was shared between reports. All three are fixed and covered by tests (63 pass). The six synthetic fakes on health or public-safety topics were rewritten on neutral subjects and the evaluation table did not change.
+
+Still to do: a report that cites itself in a circle inside a single pasted article is not detected, the register is cramped when the form is open with four or more reports, and keyboard navigation only covers opening a sentence.
 
 ---
 
