@@ -167,6 +167,30 @@ async function intake(page) {
   }
 }
 
+async function photo(page) {
+  const { click, dialog, queue } = controls(page)
+  const portrait = page.getByRole('img', { name: 'Roshan' })
+  for (const [name, field] of [['ROSHAN', /Report text/], ['rOsHaN', /Subject/]]) {
+    await click('Add report')
+    await dialog.getByLabel(/Report text/).fill('An ordinary reminder.')
+    await dialog.getByLabel(field).fill('A reminder for ' + name + '.')
+    assert.equal(await portrait.count(), 0)
+    await click('File report', dialog)
+    await portrait.waitFor()
+    assert.equal(await portrait.evaluate(async img => { await img.decode(); return img.naturalWidth }), 800)
+    const size = await portrait.boundingBox()
+    assert.equal(size.width, page.viewportSize().width)
+    assert.equal(size.height, page.viewportSize().height)
+    assert.equal(await page.locator('audio, video, iframe').count(), 0)
+    if (name === 'ROSHAN') await click('Close photo')
+    else await page.keyboard.press('Escape')
+    await portrait.waitFor({ state: 'detached' })
+    assert.match(await queue.innerText(), /41 reports/)
+    await click('Undo last')
+    assert.match(await queue.innerText(), /40 reports/)
+  }
+}
+
 const server = await preview({
   root, base: '/response/', configFile: false,
   preview: { host: '127.0.0.1', port: 0, open: false },
@@ -200,6 +224,7 @@ try {
       await context.setOffline(true)
       await decisions(page)
       await intake(page)
+      await photo(page)
       assert.deepEqual(errors, [])
       console.log('PASS', width + '×' + height, 'offline decisions, input handling, approvals, undo and reset')
     } finally {
