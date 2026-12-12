@@ -1,0 +1,5 @@
+shuffle seed 1 exit=0: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":27,"groupsB":27} byte-identical=yes
+shuffle seed 2 exit=0: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":27,"groupsB":27} byte-identical=yes
+shuffle seed 3 exit=0: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":27,"groupsB":27} byte-identical=yes
+shuffle seed 4 exit=0: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":27,"groupsB":27} byte-identical=yes
+shuffle seed 5 exit=0: {"samePartition":true,"sameOrder":true,"sameTop":true,"sameLevelsAndDecisive":true,"groupsA":27,"groupsB":27} byte-identical=yes

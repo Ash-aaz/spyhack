@@ -1,0 +1,362 @@
+[
+ {
+  "id": 303,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Limited offer",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Free e-books offer, wants my home email."
+ },
+ {
+  "id": 516,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Free e-books",
+  "sender": "Promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Junk: free e-books."
+ },
+ {
+  "id": 955,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Reactivate now",
+  "sender": "account@hplc-readers.example",
+  "destination": "hplc-readers.example/reactivate?u=staff",
+  "text": "Another reactivation notice, slightly different sender address."
+ },
+ {
+  "id": 898,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "December payslips available",
+  "sender": "hr@hplc.example",
+  "destination": "intranet.hplc.example/payslips",
+  "text": "Payslip email from HR, wanted to confirm it is real before I log in."
+ },
+ {
+  "id": 742,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Order 229 - LibCon 2027 registration payment due",
+  "sender": "events@libcon-registrations.example",
+  "destination": "libcon-pay.example/order/229",
+  "text": "Payment request for conference registration we never booked."
+ },
+ {
+  "id": 580,
+  "channel": "Other",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "",
+  "text": "A man without a badge followed me through the staff door at the central branch."
+ },
+ {
+  "id": 477,
+  "channel": "Chat",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "libcon-pay.example/order/229",
+  "text": "Manager forwarded the libcon-pay link in chat asking whether finance should pay it."
+ },
+ {
+  "id": 23,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Free e-books for staff!",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Free e-book giveaway spam."
+ },
+ {
+  "id": 494,
+  "channel": "Chat",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "hplc-readers.example/reactivate",
+  "text": "Someone in the branch chat posted hplc-readers.example/reactivate asking if we all have to do this."
+ },
+ {
+  "id": 5,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Please review and sign: Branch lease 2027",
+  "sender": "esign@paperless-sign.example",
+  "destination": "paperless-sign.example/s/9",
+  "text": "Please review and sign: Branch lease 2027. Review document."
+ },
+ {
+  "id": 906,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "07700 900321",
+  "destination": "hplc-fines.example/pay",
+  "text": "Got the overdue fine text too, from the same number written without the country code."
+ },
+ {
+  "id": 865,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your tax refund of 312.50 is ready",
+  "sender": "refunds@taxback-office.example",
+  "destination": "taxback-office.example/claim",
+  "text": "Your tax refund of 312.50 is ready. Claim it within 48 hours."
+ },
+ {
+  "id": 421,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Server maintenance Sunday",
+  "sender": "it@hplc.example",
+  "destination": "intranet.hplc.example/status",
+  "text": "IT maintenance notice for Sunday. Looks normal, just checking."
+ },
+ {
+  "id": 777,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "FYI spam",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "FYI e-book spam, fourth this week."
+ },
+ {
+  "id": 174,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your free e-book bundle",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "E-book bundle spam, reporting."
+ },
+ {
+  "id": 782,
+  "channel": "Other",
+  "impact": "shared",
+  "subject": "",
+  "sender": "+44 7700 900999",
+  "destination": "",
+  "text": "Someone phoned claiming to be IT support. I read them the six-digit code from my authenticator app before I realised. They now have access to my account."
+ },
+ {
+  "id": 363,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "New voicemail",
+  "sender": "voicemail@phonedesk-alerts.example",
+  "destination": "phonedesk-alerts.example/play",
+  "text": "Voicemail notification email, we do not have that phone system."
+ },
+ {
+  "id": 63,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Fwd: free ebooks",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Fwd: \"Claim your 20 free e-books today.\""
+ },
+ {
+  "id": 631,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+447700900321",
+  "destination": "",
+  "text": "A text demanding I pay a fine, link did not come through on my phone."
+ },
+ {
+  "id": 486,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900321",
+  "destination": "hplc-fines.example/pay",
+  "text": "SMS: \"Library fine of 3.40 outstanding, pay today to avoid account closure\" with a link."
+ },
+ {
+  "id": 197,
+  "channel": "Text",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "+44 7700 900321",
+  "destination": "http://hplc-fines.example/pay?id=8",
+  "text": "Text about an unpaid library fine, but I do not have any fines."
+ },
+ {
+  "id": 98,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your staff library account will be suspended",
+  "sender": "accounts@hplc-readers.example",
+  "destination": "hplc-readers.example/reactivate",
+  "text": "Email says my staff account will be suspended in 24 hours unless I reactivate it. Domain is not ours."
+ },
+ {
+  "id": 764,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "benefits survey?",
+  "sender": "benefit@staffperks-hplc.example",
+  "destination": "staffperks-hplc.example/survey",
+  "text": "Is this benefits survey real? HR did not mention it."
+ },
+ {
+  "id": 206,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "You have a new voicemail (0:42)",
+  "sender": "noreply@vm-notify.example",
+  "destination": "vm-notify.example/listen",
+  "text": "You have a new voicemail (0:42). Listen to your message here."
+ },
+ {
+  "id": 526,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "LibCon payment",
+  "sender": "EVENTS@libcon-registrations.example",
+  "destination": "libcon-pay.example/order/229",
+  "text": "Reminder for the same order 229, now with a late fee."
+ },
+ {
+  "id": 25,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your tax refund of 289.00 is ready",
+  "sender": "claims@refund-desk.example",
+  "destination": "refund-desk.example/start",
+  "text": "Your tax refund of 289.00 is ready. Claim it within 48 hours."
+ },
+ {
+  "id": 943,
+  "channel": "Email",
+  "impact": "opened",
+  "subject": "Staff perks",
+  "sender": "Benefits.Team@staffperks-hplc.example",
+  "destination": "staffperks-hplc.example/survey",
+  "text": "I started filling in the perks survey then stopped when it wanted my login."
+ },
+ {
+  "id": 604,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Free e-books for staff!",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "The free e-book email everyone got."
+ },
+ {
+  "id": 412,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Claim 20 free e-books",
+  "sender": "promo@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Another free e-book email."
+ },
+ {
+  "id": 473,
+  "channel": "Email",
+  "impact": "opened",
+  "subject": "FW: account suspension",
+  "sender": "ACCOUNTS@HPLC-READERS.EXAMPLE",
+  "destination": "https://hplc-readers.example/reactivate",
+  "text": "Forwarding: \"We have detected unusual activity and your account will be suspended.\" I clicked it and closed the page when it asked for my password."
+ },
+ {
+  "id": 148,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "ebooks again",
+  "sender": "offers@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Same free ebook junk from a different address."
+ },
+ {
+  "id": 26,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Winter reading newsletter",
+  "sender": "news@hplc.example",
+  "destination": "",
+  "text": "Our own newsletter but the formatting looked odd."
+ },
+ {
+  "id": 798,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "You have a new voicemail (0:42)",
+  "sender": "voicemail@phonedesk-alerts.example",
+  "destination": "phonedesk-alerts.example/play",
+  "text": "You have a new voicemail (0:42). Listen to your message here."
+ },
+ {
+  "id": 359,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "e-book giveaway",
+  "sender": "offers@ebook-bonanza.example",
+  "destination": "ebook-bonanza.example/free",
+  "text": "Giveaway email, did not click."
+ },
+ {
+  "id": 543,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "suspicious - account suspended??",
+  "sender": "Accounts@Hplc-Readers.example",
+  "destination": "hplc-readers.example/reactivate",
+  "text": "got something saying my account is being shut down, looks fake"
+ },
+ {
+  "id": 740,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Your tax refund of 312.50 is ready",
+  "sender": "service@refund-portal-gov.example",
+  "destination": "refund-portal-gov.example/claim",
+  "text": "Your tax refund of 312.50 is ready. Claim it within 48 hours."
+ },
+ {
+  "id": 265,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "FYI",
+  "sender": "benefits@staffperks-hplc.example",
+  "destination": "",
+  "text": "FYI suspicious message offering a voucher for a survey. Link stripped by filter."
+ },
+ {
+  "id": 923,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Please review and sign: Branch lease 2027",
+  "sender": "sign@quicksign-docs.example",
+  "destination": "quicksign-docs.example/env/71",
+  "text": "Please review and sign: Branch lease 2027. Review document."
+ },
+ {
+  "id": 781,
+  "channel": "Email",
+  "impact": "unknown",
+  "subject": "Complete your 2027 benefits survey for a 50 voucher",
+  "sender": "benefits@staffperks-hplc.example",
+  "destination": "staffperks-hplc.example/survey",
+  "text": "Survey invitation promising a voucher for staff who complete it. Asks for staff number and login."
+ },
+ {
+  "id": 756,
+  "channel": "Other",
+  "impact": "unknown",
+  "subject": "",
+  "sender": "",
+  "destination": "",
+  "text": "There is a QR code sticker on the car park pay machine pointing to a payment site."
+ }
+]

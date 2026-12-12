@@ -1,0 +1,162 @@
+{
+ "groups": [
+  [
+   98,
+   473,
+   543,
+   955,
+   494
+  ],
+  [
+   486,
+   197,
+   906,
+   631
+  ],
+  [
+   781,
+   764,
+   943,
+   265
+  ],
+  [
+   742,
+   526,
+   477
+  ],
+  [
+   23,
+   174,
+   412,
+   63,
+   148,
+   604,
+   303,
+   359,
+   516,
+   777
+  ],
+  [
+   782
+  ],
+  [
+   798,
+   363
+  ],
+  [
+   206
+  ],
+  [
+   865
+  ],
+  [
+   740
+  ],
+  [
+   25
+  ],
+  [
+   923
+  ],
+  [
+   5
+  ],
+  [
+   421
+  ],
+  [
+   898
+  ],
+  [
+   26
+  ],
+  [
+   580
+  ],
+  [
+   756
+  ]
+ ],
+ "top": [
+  782
+ ],
+ "notes": "Fictional Harrowgate Library Consortium. A account suspension (5: upper/mixed case sender, account@ vs accounts@, empty sender). B fine SMS (4: phone sender in three formats, one empty destination). C benefits survey (4: benefits@/benefit@/Benefits.Team@ on one host, one empty destination). D conference order (3: upper-case sender, empty sender). E flood of 10 e-book spam, impact unknown. F single impact=shared report (MFA code given to a fake IT caller), expected first. Templates that must not merge: voicemail (V1 pair vs V2), tax refund (R1, R2, R3 identical wording), e-signature (S1, S2 identical subject and text). N1-N5 unrelated singletons (N1-N3 legit internal hplc.example; N4, N5 empty sender and destination).",
+ "labels": {
+  "A": [
+   98,
+   473,
+   543,
+   955,
+   494
+  ],
+  "B": [
+   486,
+   197,
+   906,
+   631
+  ],
+  "C": [
+   781,
+   764,
+   943,
+   265
+  ],
+  "D": [
+   742,
+   526,
+   477
+  ],
+  "E": [
+   23,
+   174,
+   412,
+   63,
+   148,
+   604,
+   303,
+   359,
+   516,
+   777
+  ],
+  "F": [
+   782
+  ],
+  "V1": [
+   798,
+   363
+  ],
+  "V2": [
+   206
+  ],
+  "R1": [
+   865
+  ],
+  "R2": [
+   740
+  ],
+  "R3": [
+   25
+  ],
+  "S1": [
+   923
+  ],
+  "S2": [
+   5
+  ],
+  "N1": [
+   421
+  ],
+  "N2": [
+   898
+  ],
+  "N3": [
+   26
+  ],
+  "N4": [
+   580
+  ],
+  "N5": [
+   756
+  ]
+ }
+}
