@@ -37,7 +37,7 @@ export function Banner() {
 export function DeskNav() {
   if (!/\/registry\/(?:index\.html)?$/.test(window.location.pathname)) return null
   const present = import.meta.env.VITE_DESKS?.split(',')
-  const desks = [['Registry', 'registry'], ['Check', 'check'], ['Response', 'response']] as const
+  const desks = [['Response', 'response'], ['Registry', 'registry'], ['Check', 'check']] as const
   return (
     <nav aria-label="Desks" className="no-print flex items-center gap-1 pr-4">
       <a className="btn btn-small" href="../">ECHO</a>

@@ -190,8 +190,13 @@ try {
       assert.equal(await nav.count(), suite ? 1 : 0, 'Desk switcher only belongs on the combined site')
       if (suite) {
         assert.equal(await nav.locator('[aria-current=page]').innerText(), 'Registry')
-        const links = await nav.getByRole('link').evaluateAll(anchors => anchors.map(a => new URL(a.href).pathname))
-        assert.deepEqual(links, ['/', '/check/', '/response/'], 'Check the public desk paths on a complete build')
+        const desks = await nav.locator(':scope > *').evaluateAll(controls => controls.map(el => [
+          el.textContent, el.tagName === 'A' ? new URL(el.href).pathname : el.getAttribute('aria-current') || 'unavailable',
+        ]))
+        assert.deepEqual(desks.map(([name]) => name), ['ECHO', 'Response', 'Registry', 'Check'])
+        const available = process.env.VITE_DESKS?.split(',')
+        const route = desk => available && !available.includes(desk) ? 'unavailable' : '/' + desk + '/'
+        assert.deepEqual(desks.map(([, target]) => target), ['/', route('response'), 'page', route('check')])
       }
       await exercise(page)
     } finally {
