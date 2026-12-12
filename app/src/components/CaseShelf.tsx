@@ -3,6 +3,7 @@ import { encodeFolder, exampleId, type Folder } from '../state/caseShelf'
 import { derive } from '../state/log'
 import type { Echo } from '../state/useEcho'
 import { echoCase } from '../case'
+import { coldWarCase, coldWarName } from '../case/coldWar'
 import './shelf.css'
 
 function download(folder: Folder) {
@@ -40,6 +41,10 @@ export function CaseShelf({ echo, onClose, onSwitch, onNew }: ShelfProps) {
       </header>
       <p>Registry saves each case in this browser. Export a backup to take it to another device. Imported briefs need fresh approval.</p>
       <button className="btn btn-primary" type="button" onClick={onNew}>New case</button>
+      <button className="link mt-3 block text-left" type="button" onClick={() => {
+        echo.loadCase(coldWarCase(), coldWarName, false)
+        onSwitch()
+      }}>Start a fictional Cold War case at Linden Crossing, 1962</button>
       <ul>{echo.folders.map(folder => {
         const active = folder.id === echo.active.id
         const current = folder.id === exampleId

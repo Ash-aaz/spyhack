@@ -1,5 +1,7 @@
 # ECHO
 
+See [our SpyHack challenges, prizes and judging criteria](docs/tracks.md).
+
 FICTIONAL EXERCISE. SpyHack 2026. One site, three desks: **Response**, **Registry**, **Check**. Start with [`larp.md`](larp.md) for the short version and [`docs/pitch-notes.md`](docs/pitch-notes.md) for the demo scripts.
 
 ```sh

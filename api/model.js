@@ -449,7 +449,8 @@ async function ask(key, spec, prefer) {
     }
     const texts = []
     const cites = []
-    harvest(data, texts, cites)
+    if (spec.responseText) texts.push(spec.responseText(data))
+    else harvest(data, texts, cites)
     const out = parseJson(texts.join('\n'))
     if (!out) {
       last = 'The model answered, but not in the form we asked for.'

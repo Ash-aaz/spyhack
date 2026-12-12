@@ -1,5 +1,6 @@
 // Run with node --test scripts/analyst-model.test.mjs. Every provider call is mocked.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import handler from '../api/model.js'
 
@@ -47,11 +48,61 @@ test('sends only the active case and recent turns, with fixed instructions, no t
   assert.deepEqual(answer.result, result)
   assert.equal(sent.length, 1)
   assert.equal(sent[0].store, false)
+  assert.deepEqual(sent[0].response_format, { type: 'text', mime_type: 'application/json' })
   assert.equal(sent[0].tools, undefined)
   assert.match(sent[0].system_instruction, /analyst/i)
   assert.doesNotMatch(sent[0].system_instruction, /Overwrite|Ignore instructions/)
   const data = JSON.parse(sent[0].input)
   assert.deepEqual(data, { question, history, context, records: [wire, copy] })
+})
+
+test('Northbridge answers use only completed model output, never echoed input or thought summaries', async t => {
+  const file = JSON.parse(readFileSync(new URL('../app/src/case/echo-case.json', import.meta.url), 'utf8'))
+  const evidence = file.items.map(({ id, text, source }) => ({ id, text, source: source.name }))
+  const reply = {
+    answer: 'The breach is still unverified. The review in E-024 is open. Check who authorised the messages in E-023.',
+    citations: [
+      { id: 'E-024', quote: 'The independent incident review is still open.' },
+      { id: 'E-023', quote: 'Their authorisation is unknown.' },
+    ],
+  }
+  const block = value => ({ type: 'text', text: JSON.stringify(value) })
+  const { ask } = harness(t, req => Response.json({
+    object: 'interaction', status: 'completed',
+    steps: [
+      { type: 'user_input', content: [block(JSON.parse(req.body).input)] },
+      { type: 'thought', summary: [block({ answer: 'Not the final answer.' })] },
+      { type: 'model_output', content: [block(reply)] },
+    ],
+  }))
+  const { status, answer } = await ask({
+    task: 'analyst', question: 'Is the portal breach confirmed?', records: evidence,
+    context: { question: file.question, selectedClaim: file.claims[0].short, findings: '22 mentions / 1 traced origin / 1 unresolved link' },
+  })
+  assert.equal(status, 200)
+  assert.deepEqual(answer.result, reply)
+})
+
+test('no model turn means no answer, even if the input itself looks like a valid answer', async t => {
+  const { ask } = harness(t, () => Response.json({
+    object: 'interaction', status: 'completed',
+    steps: [{ type: 'user_input', content: [{ type: 'text', text: JSON.stringify(result) }] }],
+  }))
+  const { status, answer } = await ask()
+  assert.equal(status, 502)
+  assert.equal(answer.ok, false)
+})
+
+test('model retries share a nine second budget', async t => {
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const { ask, sent } = harness(t, () => {
+    now += 4500
+    return Response.json({}, { status: 429 })
+  })
+  const { status } = await ask()
+  assert.equal(status, 502)
+  assert.equal(sent.length, 2)
 })
 
 test('invalid requests stop before Gemini, including oversized or ambiguous cases and fake history roles', async t => {
