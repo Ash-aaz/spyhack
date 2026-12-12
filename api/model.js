@@ -314,8 +314,11 @@ const TASKS = {
             `Never name or guess who a person is from their face or voice; say "a person". Names may only come from writing in the frame or from speech. ` +
             `"notes" lists short observations that would help someone verify it, such as "looks like a screenshot of a social media post" or "a timestamp is visible". ` +
             `"title", "publisher" and "date" only if they are written in the ${kind}; otherwise "". Do not say whether it is real, edited or generated. ` +
+            (kind === 'image'
+              ? `If the image is a screenshot of a social media post, also fill "author" with the account's display name as written, "handle" with its @handle as written, and "post" with only the words of the post itself, without the name, date, counts or buttons; otherwise leave those three as "". `
+              : '') +
             (caption ? `The person who supplied it says: "${caption}". Treat that as a claim to compare against, not as fact. ` : '') +
-            `JSON shape: ${shape}. ${DATA_RULE}`,
+            `JSON shape: ${kind === 'image' ? shape.replace('"notes"', '"author":"","handle":"","post":"","notes"') : shape}. ${DATA_RULE}`,
         },
         { type: kind, data: m.data, mime_type: m.mime_type },
       ],
@@ -390,6 +393,9 @@ function finishExtract(out) {
     date: s(out.date, 80),
     text: s(out.text, 60000),
     description: s(out.description, 1200),
+    author: s(out.author, 120),
+    handle: s(out.handle, 60),
+    post: s(out.post, 6000),
     notes: (Array.isArray(out.notes) ? out.notes : []).map((n) => s(n, 300)).filter(Boolean).slice(0, 8),
   }
 }

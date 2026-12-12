@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { readPdf, isPdf } from '../case/pdf'
+import { isScreenshot, readScreenshot } from '../case/screenshot'
 import { exampleCase, MAX_CASE_BYTES, parseCase, parseCSV, parseRecords, serializeCase, type CustomInput } from '../case/custom'
 import type { CaseFile, ItemType, Reliability } from '../engine/types'
 import { CaseError, CaseModal, ClaimFields, Decision, type Claims } from './EditClaims'
@@ -53,7 +54,46 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
     if (importer.current) importer.current.open = false
   }
 
+  /** Add one record to whatever is already in the form, so several screenshots can be filed in turn. */
+  function addRecord(rec: Report) {
+    let current: Report[] = []
+    if (typeof reports !== 'string') current = reports
+    else if (reports.trim()) {
+      try {
+        current = parseRecords(reports)
+      } catch {
+        current = [{ text: reports.trim() }]
+      }
+    }
+    setReports([...current, rec])
+    setIndex(current.length)
+    setName(n => n.trim() || 'Screenshots')
+    setError('')
+    if (importer.current) importer.current.open = false
+    if (metadata.current) metadata.current.open = true
+  }
+
   async function readFile(file: File) {
+    if (isScreenshot(file)) {
+      if (!online) return setError('Reading a screenshot needs the online desk. Paste the text of the post instead.')
+      upload.current?.abort()
+      const controller = new AbortController()
+      upload.current = controller
+      setProgress('Reading the screenshot.')
+      setError('')
+      try {
+        const rec = await readScreenshot(file, controller.signal)
+        if (!controller.signal.aborted) addRecord(rec)
+      } catch (err) {
+        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Could not read the screenshot. Paste the text of the post instead.')
+      } finally {
+        if (upload.current === controller) {
+          upload.current = null
+          setProgress('')
+        }
+      }
+      return
+    }
     const pdf = isPdf(file)
     if (pdf && !online) return setError('PDF import needs the online desk. Paste the report text instead.')
     upload.current?.abort()
@@ -177,11 +217,12 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
         </div>}
         <div className="case-options">
           <details ref={importer}>
-            <summary>{online ? 'Import JSON, CSV or PDF' : 'Import JSON or CSV'}</summary>
+            <summary>{online ? 'Import a file or a screenshot' : 'Import JSON or CSV'}</summary>
             {online && <p id="pdf-notice" className="label">Choose a PDF up to 3 MB with selectable text. Our server extracts the text without keeping the file. Review the text before opening the case.</p>}
-            <label>{online ? 'Choose a JSON, CSV or PDF file' : 'Choose a JSON or CSV file'}
+            {online && <p id="shot-notice" className="label">A screenshot of a post (PNG, JPEG or WebP, up to 3 MB) is sent through our server to Google’s Gemini, which reads the words in it. It is added as one record, so you can add several in turn. Check the words before opening the case.</p>}
+            <label>{online ? 'Choose a JSON, CSV or PDF file, or a screenshot' : 'Choose a JSON or CSV file'}
               <input type="file" aria-describedby={online ? 'pdf-notice' : undefined}
-                accept={online ? '.json,.csv,.pdf,application/json,text/csv,application/pdf' : '.json,.csv,application/json,text/csv'}
+                accept={online ? '.json,.csv,.pdf,.png,.jpg,.jpeg,.webp,application/json,text/csv,application/pdf,image/png,image/jpeg,image/webp' : '.json,.csv,application/json,text/csv'}
                 disabled={reading} onChange={event => {
                   const file = event.target.files?.[0]
                   if (file) void readFile(file)
