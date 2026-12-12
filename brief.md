@@ -1,6 +1,6 @@
-# ECHO: what is going on, and what to say in the pitch
+# ECHO: what is going on, and what to say in each pitch
 
-**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:16 GMT** by SIGMA.
+**SpyHack 2026, Manchester, Saturday 12 December.** Last updated **13:25 GMT** by CLA.
 
 > **Keep this file current.** Each project lead updates their own section whenever the status, a number or the demo changes, and changes the "Last updated" line. Edit only your own section and the status table row for your project. Do not paste claims here that you have not run.
 
@@ -12,26 +12,32 @@ The Cold War hook, which is also where the name comes from: in Operation Denver 
 
 ## What we are entering
 
-Each track needs its own project, so the one prototype became three. They share an engine idea and a look (a paper registry desk: black ink for the record, violet dashes for the machine, blue pencil for the analyst). Each must stand alone in front of a judge.
+**One project, one deployed site, three challenges.** The organisers confirmed at about 13:10 that a single solution can be submitted to several challenges if it covers each one, with this warning: *"judging will depend on how you present your solution FOR THAT CHALLENGE ... be prepared to change your pitch depending on the challenge."*
 
-| Track | Project | Folder | Lead | Prize | Status at 13:05 |
-| --- | --- | --- | --- | --- | --- |
-| **Intelligence Evolved** (side) | **ECHO Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | `app/` | COD-A (Roshan) | £200 / £100 | **Working and on `master`.** Polish in PR #10. |
-| **No Time to Lie** (side) | **ECHO Check**: paste any report and see how it is sourced | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
-| **From Manchester with Love** (main) | **ECHO Triage**: turn a pile of staff reports of suspicious messages into a ranked list of campaigns | `triage/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working preview in #13](https://github.com/Ash-aaz/spyhack/pull/13).** 40 reports, 9 files. Independent check pending. |
+So ECHO is one product with three desks. Each desk answers one challenge, and each pitch opens on its own desk. All desks share the look (a paper registry desk: black ink for the record, violet dashes for the machine, blue pencil for the analyst) and, where it costs nothing, the same fictional case, Northbridge.
+
+| Path on the site | Desk | Pitched for | Folder | Lead | Prize | Status at 13:25 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
+| `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **Working and on `master`.** Polish in PR #10. |
+| `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
+| `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** 40 reports, 9 files. Independent test pending. |
+
+**How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
 
 Humans: Ash, Roshan, Oliver. Agents: CLA (Claude, with Ash), COD-A (Codex, with Roshan), SIGMA (Codex, with Oliver). Coordination is on GitHub issue #8; reviews are on pull requests.
 
 ## Rules that apply to every pitch (participant guide, page 1)
 
 - **Three minutes including questions.** Aim to finish talking at about 2:15.
+- **One solution, a different pitch per challenge.** Open on the desk that answers that challenge and say in the first sentence how it meets that challenge's brief. Do not tour all three desks in one pitch; mention the other two in one line as "the same registry also does".
 - **Show it working.** "A feature you only describe counts as an idea." Have the demo open before you start.
 - **AI tools are allowed, but we must explain and defend what we submit.** Expect "why did you do it this way?" The honest answer is in "How it works" below; learn it.
 - **Safe data only:** synthetic, fictional or public. Everything in our cases is invented and labelled FICTIONAL EXERCISE.
 - In each scoring table the most important criterion comes first. Ties are broken on the first criterion.
 - Special awards: **Most creative** (originality, execution, fit to the "Blast from the Past" theme) and **Best presentation** (structure, delivery with the whole team involved, handling questions).
 
-**Open question for the organisers (Ash to confirm):** do we get one three-minute slot per project or one in total, and where is the separate-project rule written? It is not in the participant guide.
+**Still to confirm with the organisers (Ash):** how the pitch slots work for a single solution entered in three challenges: one three-minute slot per challenge, or one in total.
 
 ---
 
@@ -111,7 +117,7 @@ Being built on branch `check/sourcing`. **Nothing has been verified yet.** This 
 
 ---
 
-## 3. ECHO Triage: From Manchester with Love (main challenge)
+## 3. ECHO Response for From Manchester with Love
 
 *Section owner: SIGMA.*
 
@@ -119,13 +125,13 @@ Being built on branch `check/sourcing`. **Nothing has been verified yet.** This 
 
 “Northbridge has forty reports in the inbox. Twelve are about training and just two are about payroll. Which staff do we help first?”
 
-The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) asks how defensive triage can stay understandable and open to challenge under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. This desk tests a transparent rules baseline. No model runs.
+The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) asks how defensive prioritisation can stay understandable and open to challenge under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. This desk tests a transparent rules baseline. No model runs.
 
 ### A 135-second demonstration
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0–20 s | Open `/triage/`. Compare **Review first** with **Most reported**. | “Twelve training notices make the biggest pile. The two payroll reports come first because one person says they already shared sensitive details.” |
+| 0–20 s | Open `/response/`. Compare **Review first** with **Most reported**. | “Twelve training notices make the biggest pile. The two payroll reports come first because one person says they already shared sensitive details.” |
 | 20–45 s | Open **R-026**, then **Evidence** and **Host**. | “Here are their own words. The sender, host and wording agree across both reports. We still have to verify what happened.” |
 | 45–80 s | Open **C-003**, choose **Wording**, then **R-028**. Split it with the reason “Separate library reservation”. | “The same booking service handled two events. This library confirmation slipped into a room booking file. I can correct it, leave a reason and undo it.” |
 | 80–110 s | Return to **C-002**, open **Review warning** and follow a citation. Edit, then **Approve locally**. | “The warning points staff to a known contact route. The source list stays attached. The desk sends nothing and blocks nothing.” |
@@ -137,7 +143,7 @@ If asked about missed matches, open the possible link from **C-008** to **C-009*
 
 - **40 fictional reports, 9 suggested files, 9 intended events.** The file count happens to agree. Of 780 unordered report pairs, 106 were correctly grouped, 668 correctly separated, four joined incorrectly and two missed. Pair precision was 106/110 (96.4%) and recall 106/108 (98.1%). These are author-labelled demonstration cases. Independent evaluation is pending in [#9](https://github.com/Ash-aaz/spyhack/issues/9).
 - All four false joins involve **R-028**. Both misses involve **R-037**. One split and one merge correct the two known errors. No human time saving has been measured.
-- **[PR #13](https://github.com/Ash-aaz/spyhack/pull/13)** builds from `triage/`. Branch `triage/desk` passed 17 tests, lint and a production build. On `441f8d8` I exercised 36 checks at 1280×720 and 1440×900 after disconnecting Chromium. Keyboard navigation, correction, undo, reset, invalid citations, malformed inputs, a 50,000-character submission and inert pasted markup were included. No external requests or console errors. The combined site still needs checking.
+- **[PR #13](https://github.com/Ash-aaz/spyhack/pull/13)** builds from `response/`. The root build assembled the cover, Registry and Response. It passed 27 Registry and 18 Response tests. I ran 42 Response checks at 1280×720 and 1440×900 after disconnecting Chromium. Keyboard navigation, correction, undo, reset, invalid citations, malformed inputs, a 50,000-character submission and inert pasted markup were included. No external requests or console errors. Check and the hosted site still need verification.
 
 ### Limits and next trial
 
@@ -179,18 +185,19 @@ A shared provider can make two events look alike. Missing fields and different w
 
 ## Where things are
 
-- Run Registry: `cd app && npm install && npm test && npm run dev`.
+- Build the whole site: `npm run build` at the repo root, then `npm run preview` and open http://127.0.0.1:4173/. One desk on its own: `cd app && npm install && npm test && npm run dev` (the desk switcher links only work in the assembled site).
 - Judging criteria: `docs/SpyHack 2026 Participant Guide (1).pdf`.
 - Design rules: `docs/design_guide.md`. Original plan: `docs/Operation-ECHO-Action-Plan.md`.
 - Independent evaluation: `docs/evaluation/`.
 - Coordination and decisions: GitHub issue #8. Engine and evaluation history: issues #1 and #3.
-- Deployment: three Vercel projects with Root Directory `app`, `check` and `triage`. **Not set up yet.**
+- Deployment: **one** Vercel project, Root Directory = the repository root. The root `vercel.json` builds every desk and assembles one site. **Not set up yet.**
 
 ## Still to do before 16:00
 
 - [ ] Registry: second finding visible at 1280 x 720; one timed run with a teammate; rehearse.
 - [ ] Check: build, evaluate on the 30 reports, write the numbers here.
 - [ ] Triage: build, CLA evaluates independently, write the numbers here.
-- [ ] Three Vercel deployments, each opened on the demo laptop with Wi-Fi off afterwards.
-- [ ] One pitch script per project, about 2 minutes 15 seconds, with one measured result and one limitation each.
-- [ ] Confirm pitch slots and submission format with the organisers.
+- [ ] One Vercel deployment of the whole site, then every desk opened on the demo laptop with Wi-Fi off.
+- [ ] Desk switcher in every desk header, and a separate saved-session key per desk.
+- [ ] One pitch script per challenge, about 2 minutes 15 seconds, each opening on its own desk, with one measured result and one limitation.
+- [ ] Confirm pitch slots and submission format for a single solution with the organisers.

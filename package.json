@@ -1,0 +1,12 @@
+{
+  "name": "echo-site",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "ECHO: one site, three desks. Each desk is a self-contained Vite app in its own folder.",
+  "scripts": {
+    "build": "node scripts/build-all.mjs",
+    "preview": "node scripts/serve.mjs",
+    "test": "node scripts/build-all.mjs --test-only"
+  }
+}
