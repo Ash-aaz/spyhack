@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type MouseEvent } from 'react'
 import { apply, decisive, start, total, type Action } from './desk'
 import { Evidence, ReportSheet } from './Evidence'
 import { exercise } from './exercise'
@@ -11,9 +11,29 @@ import { Warning } from './WarningSheet'
 const views = ['Evidence', 'Report', 'Staff warning'] as const
 type View = typeof views[number]
 type Modal = Decision | { kind: 'add' | 'edit' | 'help' | 'reset' }
+  | { kind: 'leave', href: string }
 const titles = {
   add: 'Add a staff report', split: 'Split a report', merge: 'Merge files', edit: 'Edit warning',
-  help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency',
+  help: 'How the desk works', reset: 'Reset exercise', rank: 'Change urgency', leave: 'Leave Triage?',
+}
+
+const desks = [
+  ['ECHO', '../'], ['Registry', '../registry/'], ['Check', '../check/'], ['Triage', '../triage/'],
+] as const
+
+function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
+  function follow(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (!confirmLeave || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    confirmLeave(href)
+  }
+  return (
+    <nav aria-label="Desks" className="desk-nav">
+      {desks.map(([name, href]) => name === 'Triage'
+        ? <span key={name} className="btn primary" aria-current="page">{name}</span>
+        : <a key={name} className="btn" href={href} onClick={e => follow(e, href)}>{name}</a>)}
+    </nav>
+  )
 }
 
 function Guide() {
@@ -37,6 +57,7 @@ function Guide() {
 }
 
 export default function App() {
+  const [resetCount, setResetCount] = useState(0)
   const [desk, setDesk] = useState(() => start(exercise))
   const [view, setView] = useState<View>('Evidence')
   const [record, setRecord] = useState('')
@@ -67,6 +88,7 @@ export default function App() {
     if (action.kind === 'approve' || action.kind === 'edit') show('Staff warning')
   }
   function reset() {
+    setResetCount(count => count + 1)
     setDesk(start(exercise))
     setModal(undefined)
     show('Evidence')
@@ -79,7 +101,7 @@ export default function App() {
     <div className="shell">
       <div className="banner stamp">Fictional exercise</div>
       <header className="masthead">
-        <div className="identity stamp"><b>ECHO</b> Triage</div>
+        <DeskNav confirmLeave={desk.log.length ? href => setModal({ kind: 'leave', href }) : undefined} />
         <h1>Which reports need a warning first?</h1>
         <div className="cluster">
           <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
@@ -88,7 +110,7 @@ export default function App() {
         </div>
       </header>
       <main>
-        <Queue desk={desk} choose={choose} />
+        <Queue key={resetCount} desk={desk} choose={choose} />
         <section className="folder" aria-label="Selected file">
           <nav className="tabs" aria-label="File views">
             {views.map(tab => <button key={tab} aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
@@ -110,6 +132,10 @@ export default function App() {
         {modal.kind === 'add' && <Intake files={desk.files} full={total(desk.files) >= capacity} commit={commit} />}
         {modal.kind === 'edit' && <EditForm file={file} commit={commit} />}
         {modal.kind === 'help' && <Guide />}
+        {modal.kind === 'leave' && <>
+          <p>This tab has local changes. Leaving will clear the reports you added, your decisions and the log.</p>
+          <a className="btn primary" href={modal.href}>Leave Triage</a>
+        </>}
         {modal.kind === 'reset' && <>
           <p>Restore the 40 exercise reports and clear all local changes, drafts and log entries?</p>
           <button className="btn primary" onClick={reset}>Reset exercise</button>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { checkNote, reasonLimit, type Action } from './desk'
 import { levelOf, placement, titleOf, type CaseFile, type Link } from './files'
 import { blank, capacity, channels, impacts, limits, makeReport, validate, type Submission } from './records'
@@ -7,15 +7,20 @@ import { checkWording, template, warningLimit } from './warning'
 
 export function Dialog({ title, children, close }: { title: string, children: ReactNode, close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current!
+    const trigger = document.activeElement
     node.showModal()
-    return () => node.close()
+    return () => {
+      node.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
   }, [])
   return (
     <dialog ref={ref} aria-labelledby="dialog-title" onCancel={close}>
       <header className="row">
         <h2 id="dialog-title">{title}</h2>
+        <span className="stamp">Fictional exercise</span>
         <button className="link" onClick={close}>Cancel</button>
       </header>
       <div className="content">{children}</div>
