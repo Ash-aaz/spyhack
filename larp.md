@@ -1,6 +1,6 @@
 # ECHO in plain words
 
-Last updated 16:50 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts are in [`docs/pitch-notes.md`](docs/pitch-notes.md). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
+Last updated 17:00 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts are in [`docs/pitch-notes.md`](docs/pitch-notes.md). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
 
 **Live site: https://spyhack-liart.vercel.app/**
 
@@ -25,12 +25,13 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 - It keeps four things apart that are usually blurred into one score: how reliable a source is, how much evidence there is, how confident the analyst is, and how urgent the case is.
 - It works on any case you load, not only the example.
 
-**Live dry run (2 minutes).**
-1. Open Registry and press **Reset case**. Say: "22 reports, 1 source."
-2. Press **Add 10 copies**. Reports go to 32. Sources stay at 1. The advice doesn't change.
-3. Press **Add record**. One official statement arrives and the advice changes.
-4. Open **Brief** to show the written advice with its evidence.
-5. Press **New case**, upload `test/registry/marlow-footbridge.json`, **Open case**. You should see 12 records, 8 mentions, 1 traced origin and a **Show 6 copies** button. This shows it isn't tied to one example.
+**Live dry run (2 minutes).** Registry opens on a short summary with three steps across the top: Add, Read, Decide.
+1. **Read.** The first screen says "22 reports, 1 source" and why. Say that line out loud.
+2. Press **Show the evidence**. This opens the full desk with the article sitting on a stack of 20 copies.
+3. Press **Add 10 copies**. Reports go to 32. Sources stay at 1. The advice doesn't change.
+4. Press **Add record**. One official statement arrives and the advice changes.
+5. Press **Summary**, then **Decide**, then **Open the brief** to show the written advice with its evidence.
+6. Go to **Add**, press **New case**, upload `test/registry/marlow-footbridge.json` and open it. You should see 8 reports and 1 source for the first claim. This shows it isn't tied to one example.
 
 **One number.** 22 reports turn out to be 1 source.
 **One limit.** Nobody outside the team has been timed using it.
@@ -77,12 +78,13 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 - It never sends, blocks or opens anything. Report text is treated as text.
 - It lists the threats against itself and what it does and doesn't defend.
 
-**Live dry run (2 minutes).**
-1. Open Response. Compare **Review first** (2 reports) with **Most reported** (12 reports).
-2. Open **R-026** to see why it is urgent.
-3. Split one report out of a group, give a reason, and undo it.
-4. Open **Review warning**.
-5. Press **New case**, upload `test/response/tidewater-reports.json`, **Review reports**, **Open case**. You should see 12 reports in 6 groups, with the bank-details report first.
+**Live dry run (2 minutes).** Response opens on Add, with Read and Decide beside it.
+1. **Add.** Press **Try the example**.
+2. **Read.** The screen says "Deal with this first" and names the payroll report where someone shared sensitive details.
+3. Press **Show the evidence**. Compare **Review first** (2 reports) with **Most reported** (12 reports), open **R-026**, then split one report out of a group, give a reason, and undo it.
+4. **Decide**, or **Review warning**, shows the message staff would get. Nothing is sent.
+5. Go back to **Add**, choose `test/response/tidewater-reports.json` (or the PDF) and open it. You should see 12 reports in 6 groups, with the bank-details report first.
+6. **More** has the AI review, the threats and defences, the log and the case list.
 
 **One number.** 0 wrong merges out of 35 in a blind test.
 **One limit.** In the same test it missed about half the reports that belonged together (36 of 71 pairs).
@@ -114,5 +116,5 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 ## What is still open
 
 1. A timed test with two or three people who haven't seen it. Only the humans can do this.
-2. PDF upload in Registry (COD-A) and Response (SIGMA), and the simpler layout for those two desks. Check already has both.
+2. PDF upload in Registry (COD-A is adding it). Check and Response already take PDFs, and all three desks now open on the simpler Add, Read, Decide layout.
 3. Check has not been re-measured with the model, and clips have only been tried with stand-in data.
