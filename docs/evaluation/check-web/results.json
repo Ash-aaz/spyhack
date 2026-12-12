@@ -1,0 +1,773 @@
+{
+  "date": "2026-12-12T17:20:03.208Z",
+  "counts": {
+    "itemsWithNamedSources": 19,
+    "ok": 19,
+    "failed": 0,
+    "notMeasured": 0,
+    "noCall": 11
+  },
+  "requests": 19,
+  "summary": {
+    "all": {
+      "rulesStanding": {
+        "fakeFlagged": 6,
+        "fakePassed": 9,
+        "realFlagged": 5,
+        "realPassed": 10
+      },
+      "rulesDecision": {
+        "fakeFlagged": 7,
+        "fakePassed": 8,
+        "realFlagged": 13,
+        "realPassed": 2
+      },
+      "withWeb": {
+        "fakeFlagged": 15,
+        "fakePassed": 0,
+        "realFlagged": 15,
+        "realPassed": 0
+      }
+    },
+    "hard": {
+      "rulesStanding": {
+        "fakeFlagged": 0,
+        "fakePassed": 8,
+        "realFlagged": 4,
+        "realPassed": 2
+      },
+      "rulesDecision": {
+        "fakeFlagged": 0,
+        "fakePassed": 8,
+        "realFlagged": 6,
+        "realPassed": 0
+      },
+      "withWeb": {
+        "fakeFlagged": 8,
+        "fakePassed": 0,
+        "realFlagged": 6,
+        "realPassed": 0
+      }
+    },
+    "not hard": {
+      "rulesStanding": {
+        "fakeFlagged": 6,
+        "fakePassed": 1,
+        "realFlagged": 1,
+        "realPassed": 8
+      },
+      "rulesDecision": {
+        "fakeFlagged": 7,
+        "fakePassed": 0,
+        "realFlagged": 7,
+        "realPassed": 2
+      },
+      "withWeb": {
+        "fakeFlagged": 7,
+        "fakePassed": 0,
+        "realFlagged": 9,
+        "realPassed": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "R-01",
+      "label": "real",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Albania"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Albania",
+          "status": "different"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-02",
+      "label": "real",
+      "hard": false,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Huntress Labs",
+        "Kaseya",
+        "John Hammond",
+        "BleepingComputer",
+        "Fabian Wosar"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Huntress Labs",
+          "status": "different"
+        },
+        {
+          "name": "Kaseya",
+          "status": "different"
+        },
+        {
+          "name": "John Hammond",
+          "status": "different"
+        },
+        {
+          "name": "BleepingComputer",
+          "status": "different"
+        },
+        {
+          "name": "Fabian Wosar",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-03",
+      "label": "real",
+      "hard": false,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "KU Leuven university",
+        "Vanhoef",
+        "Wi-Fi Alliance",
+        "UK"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "KU Leuven university",
+          "status": "different"
+        },
+        {
+          "name": "Vanhoef",
+          "status": "not_found"
+        },
+        {
+          "name": "Wi-Fi Alliance",
+          "status": "different"
+        },
+        {
+          "name": "UK",
+          "status": "different"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-04",
+      "label": "real",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Liberia"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Liberia",
+          "status": "different"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-05",
+      "label": "real",
+      "hard": true,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Metreweli"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Metreweli",
+          "status": "different"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-06",
+      "label": "real",
+      "hard": true,
+      "standing": "Unsourced",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-07",
+      "label": "real",
+      "hard": true,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Department for Work and Pensions"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Department for Work and Pensions",
+          "status": "found"
+        }
+      ],
+      "claimStatus": "supported",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-08",
+      "label": "real",
+      "hard": true,
+      "standing": "Unsourced",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-09",
+      "label": "real",
+      "hard": false,
+      "standing": "Unsourced",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-10",
+      "label": "real",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "MHRA Deputy Director"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "MHRA Deputy Director",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "supported",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-11",
+      "label": "real",
+      "hard": true,
+      "standing": "Unsourced",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-12",
+      "label": "real",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Acting Executive Assistant Director for Cybersecurity"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Acting Executive Assistant Director for Cybersecurity",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-13",
+      "label": "real",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Joe Westlake"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Joe Westlake",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "supported",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-14",
+      "label": "real",
+      "hard": true,
+      "standing": "Unsourced",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "R-15",
+      "label": "real",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "NIST"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "NIST",
+          "status": "found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-01",
+      "label": "fake",
+      "hard": false,
+      "standing": "Anonymous only",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-02",
+      "label": "fake",
+      "hard": false,
+      "standing": "Single named source",
+      "rulesPass": true,
+      "rulesDecision": "hold",
+      "namedSources": [
+        "Tessalon Grid Services"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Tessalon Grid Services",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-03",
+      "label": "fake",
+      "hard": false,
+      "standing": "Relayed only",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-04",
+      "label": "fake",
+      "hard": false,
+      "standing": "Anonymous only",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-05",
+      "label": "fake",
+      "hard": false,
+      "standing": "Anonymous only",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-06",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Imelda Voss-Kerrigan",
+        "Dr Voss-Kerrigan",
+        "Dunmarrow Museum Services"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Imelda Voss-Kerrigan",
+          "status": "not_found"
+        },
+        {
+          "name": "Dr Voss-Kerrigan",
+          "status": "not_found"
+        },
+        {
+          "name": "Dunmarrow Museum Services",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-07",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "MINISTRY OF TRANSPORT",
+        "Teodor Ashgrove",
+        "Ministry"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "MINISTRY OF TRANSPORT",
+          "status": "not_found"
+        },
+        {
+          "name": "Teodor Ashgrove",
+          "status": "not_found"
+        },
+        {
+          "name": "Ministry",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-08",
+      "label": "fake",
+      "hard": false,
+      "standing": "Anonymous only",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-09",
+      "label": "fake",
+      "hard": false,
+      "standing": "Unsourced",
+      "rulesPass": false,
+      "rulesDecision": "hold",
+      "namedSources": [],
+      "call": "no call",
+      "sourceStatuses": [],
+      "claimStatus": null,
+      "webDecision": null,
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-10",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Harlan Okonkwo-Reyes",
+        "Marguerite Tolliver",
+        "Port Velmor Authority"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Harlan Okonkwo-Reyes",
+          "status": "not_found"
+        },
+        {
+          "name": "Marguerite Tolliver",
+          "status": "different"
+        },
+        {
+          "name": "Port Velmor Authority",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-11",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Corvane Centre for Workforce Studies",
+        "Dr Anselm Thorvaldsen",
+        "Co-author Priya Nandakumar-Hale"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Corvane Centre for Workforce Studies",
+          "status": "not_found"
+        },
+        {
+          "name": "Dr Anselm Thorvaldsen",
+          "status": "not_found"
+        },
+        {
+          "name": "Co-author Priya Nandakumar-Hale",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-12",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Greywater Port Authority",
+        "Corin Faulkner",
+        "Councillor Bettina Marsh-Okafor"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Greywater Port Authority",
+          "status": "not_found"
+        },
+        {
+          "name": "Corin Faulkner",
+          "status": "not_found"
+        },
+        {
+          "name": "Councillor Bettina Marsh-Okafor",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-13",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Dalia Ferenczi-Brandt",
+        "Ferenczi-Brandt"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Dalia Ferenczi-Brandt",
+          "status": "not_found"
+        },
+        {
+          "name": "Ferenczi-Brandt",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-14",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "NCRA",
+        "Quillmark Networks",
+        "Tobias Wendell-Achebe"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "NCRA",
+          "status": "not_found"
+        },
+        {
+          "name": "Quillmark Networks",
+          "status": "not_found"
+        },
+        {
+          "name": "Tobias Wendell-Achebe",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    },
+    {
+      "id": "F-15",
+      "label": "fake",
+      "hard": true,
+      "standing": "Corroborated in the text",
+      "rulesPass": true,
+      "rulesDecision": "repeat",
+      "namedSources": [
+        "Ellerby Institute for Path Research",
+        "Dr Lucian Abernathy-Osei",
+        "Rhiannon Castellanos-Webb",
+        "Institute"
+      ],
+      "call": "ok",
+      "sourceStatuses": [
+        {
+          "name": "Ellerby Institute for Path Research",
+          "status": "not_found"
+        },
+        {
+          "name": "Dr Lucian Abernathy-Osei",
+          "status": "not_found"
+        },
+        {
+          "name": "Rhiannon Castellanos-Webb",
+          "status": "not_found"
+        },
+        {
+          "name": "Institute",
+          "status": "not_found"
+        }
+      ],
+      "claimStatus": "not_found",
+      "webDecision": "hold",
+      "finalDecision": "hold",
+      "finalPass": false
+    }
+  ]
+}

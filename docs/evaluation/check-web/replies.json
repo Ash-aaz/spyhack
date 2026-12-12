@@ -1,0 +1,1273 @@
+{
+  "endpoint": "https://spyhack-liart.vercel.app/api/model/",
+  "replies": {
+    "R-01": {
+      "payload": {
+        "task": "verify",
+        "claim": "On Saturday Albania's Interior Ministry blamed Iranian actors for a cyberattack on Friday evening which targeted the national police's computer systems.",
+        "sources": [
+          {
+            "name": "Albania",
+            "sentence": "Albania reported a previous attack in July."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Albania",
+                "status": "different",
+                "evidence": "Results show Albania exists but do not mention the Interior Ministry blaming Iranian actors for a cyberattack.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNOUZ6SnhpU0ZtYkFOVGZGM0ZzN3FZQWRTNWJHbjhsY0UwZUVkMG1IdmhSV3JpN0NWVWRaY2g2d0gwY3MwYnpER01Edlh0Uk95YzlQM20tV0t4MmxJRnd0OThvV0Y2NENWblc3RGt3ZVQtVXF0MG5UV2s4THpzakdacXFhSUhNVjJZZEtHOUdlX3F6M3lHcW1uRWZRVkc?oc=5",
+                    "title": "Student party ‘rises from ashes’ of protests to oust Trump ally - The Telegraph (The Telegraph)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1TQm9UOWZySVBhMHVhVDljMGJHRzI4YmNfTVhJZElETklNRHM5MTFxT3I2SEZQRkgtX1VnY0hKamRlbFpXNURNX1dWeHR3N2RfYk5CdmtBZzNud0hUQ21McHFvOHdGYWN5enpfbm5fRlpMM2ZOZ2xKd1ZKN1JKQQ?oc=5",
+                    "title": "Albania-Finland | UEFA Nations League 2027 - UEFA.com (UEFA.com)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9nZXo1T3FVa3BTY2N5TGRaMGhOdDUzWGRaTGVibURzQ3Nhb3RtSkpzTl8yNjY2NFRNRmJqQkpZYmxUWEt0SlYzNF9XNEZUczZMRmdVcVJSN184VFNVVEQ4bm1yclo2U3NxNkZVQWN0dWNWVlA2dzh4bw?oc=5",
+                    "title": "Albania claims best-ever Moneyval rating - IntelliNews (IntelliNews)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQTFpIZjJCWFlsa1o2S3RkdjR2NVFhMld6OXZhWWJDbTdQM1plUU9TeEs0UHFQaFFfS25fNThCTDhWUUlFTXRqQndKamFkYUlJcXBNUzlpOEdvV0ZLSnh1cVFRbGplbG5nS1hKUEhQY01YOG5rUHAwYzVES1BLQnhPS2ZaZVlGUVg4Y2FiZm5yc19GUTdoV29LYmVDVVl5YmxyZjg5MmlfODg3akxBeENzM2x0dHcwM0N3X2liRzZkOEcwWm1MOXpEcm8zZVhYSzZ0dVBXUjFMN2kxcWM?oc=5",
+                    "title": "Albania: Police punish protesters with reckless use of rubber bullets, tear gas and water cannons - Amnesty International (Amnesty International)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "The search results do not report that Albania's Interior Ministry blamed Iranian actors for a cyberattack.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNSk8zdi1IZ2EzaElobnUwMThBX2Rnem1KSjNkZy16MVc4UEktUzJ3LUl6OTAtb3I3Y1JEVjNlb3FYVERyZU9HMmFxUVBKOXhYRVNWQU9kUUlzaW1SM0F0RzY0OWFNQlNnVkJSdlpFYmZ3ZU9tX0dwSmhNRk9DMlpqR0NSNTlieHItTVduTzRKc3ZSQQ?oc=5",
+                  "title": "New Cyber-Attacks on Albania Cause Border Chaos - Balkan Insight (Balkan Insight)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 9,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:17:32.409Z"
+        }
+      ]
+    },
+    "R-02": {
+      "payload": {
+        "task": "verify",
+        "claim": "On Friday, a ransomware attack which initially targeted software company Kaseya spread to over 200 companies in the US through Kaseya's network management software.",
+        "sources": [
+          {
+            "name": "Huntress Labs",
+            "sentence": "Huntress Labs, a cybersecurity company, alleged the attack was carried out by REvil, a Russia-based ransomware group."
+          },
+          {
+            "name": "Kaseya",
+            "sentence": "Kaseya told its customers to stop using its services when it learned of the attack."
+          },
+          {
+            "name": "John Hammond",
+            "sentence": "John Hammond, a security researcher at Huntress Labs, said that \"It's reasonable to think this could potentially be impacting thousands of small businesses\"."
+          },
+          {
+            "name": "BleepingComputer",
+            "sentence": "BleepingComputer reported receiving a sample of the ransomware used in REvil's attacks and says that they demand USD five million for the ransomed files to be decrypted, though it is unknown if every victim received a demand for that same amount."
+          },
+          {
+            "name": "Fabian Wosar",
+            "sentence": "Fabian Wosar, Chief Technical Offier (CTO) at the Emsisoft security firm, said affected customers had received demands for USD 44,999."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Huntress Labs",
+                "status": "different",
+                "evidence": "Results show Huntress exists, but nothing matches the claim about REvil.",
+                "links": [
+                  {
+                    "url": "https://en.wikipedia.org/wiki/Huntress_Labs",
+                    "title": "Huntress Labs (Wikipedia)"
+                  }
+                ]
+              },
+              {
+                "name": "Kaseya",
+                "status": "different",
+                "evidence": "Results show Kaseya exists, but nothing mentions telling customers to stop using services.",
+                "links": [
+                  {
+                    "url": "https://en.wikipedia.org/wiki/Kaseya",
+                    "title": "Kaseya (Wikipedia)"
+                  }
+                ]
+              },
+              {
+                "name": "John Hammond",
+                "status": "different",
+                "evidence": "Results show various people named John Hammond exist, but none are security researchers quoted about small businesses.",
+                "links": [
+                  {
+                    "url": "https://en.wikipedia.org/wiki/John_Hammond_(Jurassic_Park)",
+                    "title": "John Hammond (Jurassic Park) (Wikipedia)"
+                  },
+                  {
+                    "url": "https://en.wikipedia.org/wiki/John_Hammond_(physiologist)",
+                    "title": "John Hammond (physiologist) (Wikipedia)"
+                  },
+                  {
+                    "url": "https://en.wikipedia.org/wiki/John_Hammond_(New_York_politician)",
+                    "title": "John Hammond (New York politician) (Wikipedia)"
+                  }
+                ]
+              },
+              {
+                "name": "BleepingComputer",
+                "status": "different",
+                "evidence": "Results show BleepingComputer exists, but none mention receiving a ransomware sample or a five million demand.",
+                "links": [
+                  {
+                    "url": "https://en.wikipedia.org/wiki/Bleeping_Computer",
+                    "title": "Bleeping Computer (Wikipedia)"
+                  }
+                ]
+              },
+              {
+                "name": "Fabian Wosar",
+                "status": "not_found",
+                "evidence": "No results are about Fabian Wosar.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "Fewer than two separate outlets report the claim.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9RQUV3WUNLd0FjdGJmdFdGeEIya0V3Sk9KcmFFTzc3RDg1elk5RjFMN1QzQkJMY1d3bTdrYklXalBvRDlyTklBMEpOV0NVRmJuNUt1TVc1eExZb3VKdGczNjFtVHVsa1Z4Y0hlRNIBfEFVX3lxTE5yWTBLWm8zTHEzTVQ4NEhzX1dlbFE1cnpvcXlzTUNWTlRMdUh3QjhndVR1OHAzS3hWVDBwWWp5c2lkNE4waFM4T2xyU2I4bEhRMlNVYjdpdGJ4WGFiMGJLZkdYRVRjZl9FX1Bpa1NCZEpEcWczczFFVXZzWWs?oc=5",
+                  "title": "Kaseya Ransomware: A Software Supply Chain Attack or Not? - Sonatype (Sonatype)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 43,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:17:40.067Z"
+        }
+      ]
+    },
+    "R-03": {
+      "payload": {
+        "task": "verify",
+        "claim": "On Monday, digital security researchers Mathy Vanhoef and Frank Piessens of Belgium's KU Leuven university publicly disclosed a security vulnerability in the WPA2 Wi-Fi (wireless local-area networking) protocol, which they called KRACK (for Key Reinstallation Attack).",
+        "sources": [
+          {
+            "name": "KU Leuven university",
+            "sentence": "On Monday, digital security researchers Mathy Vanhoef and Frank Piessens of Belgium's KU Leuven university publicly disclosed a security vulnerability in the WPA2 Wi-Fi (wireless local-area networking) protocol, which they called KRACK (for Key Reinstallation Attack)."
+          },
+          {
+            "name": "Vanhoef",
+            "sentence": "Vanhoef wrote, \"Attackers can use this novel attack technique to read information that was previously assumed to be safely encrypted."
+          },
+          {
+            "name": "Wi-Fi Alliance",
+            "sentence": "The Wi-Fi Alliance said it \"could be resolved through a straightforward software update.\""
+          },
+          {
+            "name": "UK",
+            "sentence": "Exploring the flaw which affected every device the researchers had tested, National Cyber Security Centre of the UK said \"the attacker would have to be physically close to the target\"."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "KU Leuven university",
+                "status": "different",
+                "evidence": "Results show the university exists, but none mention the KRACK vulnerability disclosure.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPcVVSOGxnc3JxZnNPTVp6NnJwMXcwYkJuRmx0bHFvTFlPQXpxbVd4LWRTNnVWLW9RQVpTeUhheUx0T0Q4UWdqNndKOFBOa29wdF83RlFjQ2hqVmFIWGs2QUlNNFU0RkpMRDRPaXRlWlpJZ1l3WjNBYTZnMXgtTkgxdlBpZ3pxS3oybkNTdE85ZTBjb3UxcUVBdlhfUkNfdDVaRk1lcVQwZzd4emFRS2ltcHZtMTU4eXpRaGJGdHhVdW1yczNC?oc=5",
+                    "title": "Belgian university rises to 'highest position ever achieved' in prestigious global ranking - The Brussels Times (The Brussels Times)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9RYVpJcTlOZFFGRWRxem1lYndEZDcxVC1TUHdfN3VEam40VzZEOTAtdi1zSEg0cFZKazJNT2NsQjRySVJrLXBvczNpQ1pTbldBaVNDV2lkMDdMTmJIdHhZelJuUDFlWUFPd0E?oc=5",
+                    "title": "Experience the university in Leuven - Visit Leuven (Visit Leuven)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQWlRmRHRIRXl3QmlDdnJUZzEwS2llMUh1VVRiV05ZNnhIaVExZGxGS2prTDdndU9fQ2dvcUZZREtPYl9oZzJGN2hDQ05DdldJMUhQNkVScVRhVE1rdlNSdHhGSDVIdlNrVUNTTnV4UGFPUkZnY3kyN3VvV01xMmt4Q29YOFpoc0hQaUNDSUtlWVJyaTJzME9QVXhVekI2Zw?oc=5",
+                    "title": "Prof. Diether Lambrechts (KU Leuven/VIB) receives the Francqui-Collen Prize 2026 - VIB Press (VIB Press)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNTjloaTRyd1ZSRHhzVHFKT21EeXpMX3VXVWJ1azVXa3RkWHFKYllKcXZhY0pQTzA2ZDl3T1pyUnBWNzFOZXFnaUNhdGhjX0NQUHRVUkpCOElOdWRFSUxnTnZXbHlRNHFPejBtTndMa0NsVmxnUEF0cnAyd0hFMGlpcUhLRG1VTUVGLTFlaEl0QnQxS3pYVUN6aUtxTE93X2U1QTNpUUxR?oc=5",
+                    "title": "Exhibitions celebrating KU Leuven's 600 years of history have attracted 38,000 visitors - KU Leuven (KU Leuven)"
+                  }
+                ]
+              },
+              {
+                "name": "Vanhoef",
+                "status": "not_found",
+                "evidence": "No search results are about Vanhoef making the quoted statement.",
+                "links": []
+              },
+              {
+                "name": "Wi-Fi Alliance",
+                "status": "different",
+                "evidence": "Results mention the Wi-Fi Alliance, but none report the statement about a software update.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1CWjVGM0dHVnpzeUxtM2diaFJaV0trQVpiRjEzdXowQ19UTnBYTUhUbmlXSnV3MEJnTGl2eEhwUlBUamdKa2YwWG5qM1M4WmJxYWMyTmloUy1oQkJRT1BpRWlvYnpIQQ?oc=5",
+                    "title": "What Does Wi-Fi Stand For? Nothing, and Here Is Why - Digital Boom (Digital Boom)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNZjRuLWxyZ0hFT2VyaVU1eDlfU3JjM1F0RXQ0U0xzeGxSUFhUY1VETEpyQmF4V0RvTFAwQW9JZm5VdmN3SWtrd0o3dHdkU3l0d1BjVXBRU0dobGRKcmtKcFR0ZXlJWGYwRXE2ZWxLZFVTLVNDNTNoTzdNTGQ5b0hubmJ2LVpOSTd4LUVzNzZTSG53T1BUeDM2T2dsU1FoTnR5V3I2WEFUcy1NQXRfYWJtTG5UTEtod0NOSEFXUEVGc2doRi15b1h0U3V6Yk16ZXR6SVhpWGlRZHd5ZTRGTjBJMXd2SHhpWjRqcFpJQ203R1ZpQQ?oc=5",
+                    "title": "Roundup: Wi-Fi Alliance & prpl Foundation, Cisco results, VIAVI's emulator, Google's Pixel Tag, & Sercomm revenue growth - Wi-Fi NOW Global (Wi-Fi NOW Global)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNY0Mzd1cxOXJQazR1SEhSTVVmTWRjYlJ4cUJQcVhhZDRuM2lYRVdtSFBqYTU3RWl2LU02a0NMb2V4aWRuMWp4a1F1TzYwcFRyY2R2Yjd1djgwSEhqSFU0VkJld2pqRy15bFVOS08xNEFQekpDMEJHYkFFYUo0N2NwTFhLdUdTVW9sTWZzLWU5ekRBcFNzLWZoMENfZnluV3R4NFFacktkaVluYnRESThWM21HUkE?oc=5",
+                    "title": "Wi-Fi Alliance and Bluetooth SIG Initiate Joint Work to Advance 6GHz Band Coexistence - audioXpress (audioXpress)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQS1VxVEcwM081QVctUFVvSGZiVWVtYWRld1dFTFAwckd3UlRXTU05R2d5MjlTaXVHeFFHQkRMblRZNlFZelhLb3UyNUxGSTk2OGdfTHlIQVJzeExpSExtRHVLNkJkRWVQaXpwRDZhemxrejA3WmhnanE2NzZ6VGNSMQ?oc=5",
+                    "title": "Sony CFI-Y2000 and CFI-Y2105 Appear in Wi-Fi Certification - GodisaGeek.com (GodisaGeek.com)"
+                  }
+                ]
+              },
+              {
+                "name": "UK",
+                "status": "different",
+                "evidence": "Results mention the UK, but none report the National Cyber Security Centre statement.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFB3cWhYWnp1ZzZzLTJLRFZNV3p2bnplVmdHQUdBbnpMNERiS0xOdmloamZpRV85Wi05YzF1cnM4aV9HM2lrUWhuWUVISW9rU0daZUJBUDh3MTY4Njg?oc=5",
+                    "title": "UK life expectancy at highest-ever level but north-south divide widens - BBC (BBC)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQb0xJVjl4NV9kYXVkeUJuVWFESS02eVdlR25KeGFhVVE2eXAxR1lmakJnN0dVMkVaaTBqNmM2NXpVNEtuVXlmYVFRZUxwZEVpZW9tYXM3M1Z5a1MyaWJ3OTJPM09EMWFWWXAtVU93aGVrQzBmQ3lMVXp4M1JVSHJUdTJiZXU0S3B6cWozWFJzV01LY1VYZm12dnQwTUNBQQ?oc=5",
+                    "title": "GDP monthly estimate, UK: October 2026 - Office for National Statistics (Office for National Statistics)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBuWmpxeW9fR0pBem9SM0dFdndQYlVfZ0hPb1ZXTmdFUGppQVlpMnFydU45NkhGM1UwbF9fM1R3VWhaZ0VjeWRDRGVTYjhMUFNIejRTdDZKVnJFcnM?oc=5",
+                    "title": "UK economy stalls in October but overall growth robust - BBC (BBC)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPOU8xa3VRcWR5VHdBNm1vazBfc2YxSVFMMjc4TTlvd3IwMG0xWkd1MVAzaU9EaDdiMGE2RllIa3o3cWtDaTdjMVhYdS1WZ3YzWFA0Y3RKbDlVMDlnNWo0a01CYkxsVGRaUEkzdUU2TUlJRTlHcUN0dVZxYWRmTUY2YVh0aVZkVXdSOVZkcHFDeWZlOWU5SVE?oc=5",
+                    "title": "UK economy unexpectedly flatlines with no growth recorded in October - Sky News (Sky News)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "Only one result mentions a Wi-Fi flaw, which is fewer than two separate outlets needed for support.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOTVQtZFdNZnN4MUhROWxXQTBHOHRNdU5MOUdudzNFMUtILVlGZGdEVFJvVjdjOWE3eDRsSWU4ODZwaDhaMjNSYjBOcVo2M3ZRalBtMVY1MFBFalpfUlhrZ3NWaG93MF9zcXlPYUdfekM0OHhmOWJBYkNpNTFGNjdMLVJjSmJBUXZ6elNhWFFfNDZXSGfSAZMBQVVfeXFMTzRVLVZKRXJTTG1IYlBOWVJNTVp2VGdkdTRkY2syMHBBM1VvbXpzUjFjYktxY2FJVnRqSUNNWjlEVC16QU5Fa0ZxWVlSZ3M2WGJoMnFUWEhKdDNnM21KZUswY3U5ZWFXN1lpVGQ2cU1mMUFVbTBqS1NYVHBqYVctQVlJYVdncXo5R0RDNmUxV0hpd0k4?oc=5",
+                  "title": "Wi-Fi flaw sparks security concerns - DW.com (DW.com)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 26,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:17:48.053Z"
+        }
+      ]
+    },
+    "R-04": {
+      "payload": {
+        "task": "verify",
+        "claim": "On Friday, the World Health Organisation (WHO) stated the West African Ebola outbreak is now an international health emergency.",
+        "sources": [
+          {
+            "name": "Liberia",
+            "sentence": "So far three countries, Sierra Leone, Liberia, and Nigeria, have declared national emergencies in response to the outbreak, with cases also reported in Guinea."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Liberia",
+                "status": "different",
+                "evidence": "Results show Liberia exists and reports on other topics, but nothing matches declaring national emergencies for the Ebola outbreak.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNNzdFMEUwWk94MWFVT0M4c2otRkQ3cUFiZHQ5T0JtU0ctZEhaLUxzVVZheU5vLXFxQXFMdEUyeHJ6WTN4ZXNrQ19XcWdORkRhd2lLTERXckV0VHBYTkVfM19hQUJ6czVVTEdOOHNxZ01WamxkSm0zejNYUEdpeWtxNEg1SUxjMW4zN1E?oc=5",
+                    "title": "Today's top news: Afghanistan, Haiti, Central Asia, Liberia - DPPA (DPPA)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9MRWdmeXNUUTM5NmlJZjJQcEJqaFplNTlWT05RUGJYdzBfSHY4eWxIakZsajA4REhTSV9BdFcwX3VqLU1sUGJzWkxSSHpIMVlZcXJUTTNR?oc=5",
+                    "title": "Liberia weighs joining Gaza’s International Stabilization Force as military delegation visits Israel - Ynetnews (Ynetnews)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQOFo1cG41MzNQQjFyVTRNLU9pdDNXZUhXYjcxVFlraHc5SW53TjdtWmJxM1VBYlhVUkFOTDVFa05Wbjl5SmlPejBHYUJGX2UxUnlXU2FXYlBBaFh2MTJCa0p5dE95Q3N5UUVZbEp2TDNGRy0tTVVjMUtsZjFTOUlrcGRuaGJDczBLWXNtaU4yeE5PYzg0TDZBdHZRZV9IeWtCREJoZXhndHROa3dJY0xXSEFOSlRpdUdWMjdzbFBpcXBpWVRfMmxoLXRHdw?oc=5",
+                    "title": "Can kids learn about democracy and citizenship at school? Insights from Liberia on what’s possible - The Conversation (The Conversation)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE0xc2RYOXFTLTZDczdTS1gtOU1jVHpXMWVjaWdlVWR6X0p2dDBqVEg0Ym5tUC03M1JSVThYcy02V1dkbjI0MXNLR0lhRDNnd1R4a1F1NG45c0ZyNmRE?oc=5",
+                    "title": "Liberia weighs joining Gaza’s International Stabilization Force - The Jerusalem Post (The Jerusalem Post)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No results report that the WHO stated the West African Ebola outbreak is an international health emergency on Friday.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 10,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:17:55.674Z"
+        }
+      ]
+    },
+    "R-05": {
+      "payload": {
+        "task": "verify",
+        "claim": "On Monday, Blaise Metreweli, the new head of the United Kingdom's Secret Intelligence Service (MI6), delivered her first public address in London.",
+        "sources": [
+          {
+            "name": "Metreweli",
+            "sentence": "Metreweli stated that the \"front line is everywhere\" regarding threats to the nation."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Metreweli",
+                "status": "different",
+                "evidence": "Encyclopaedia entries show Blaise Metreweli exists, but news headlines do not report the stated quote about the front line.",
+                "links": [
+                  {
+                    "url": "https://en.wikipedia.org/wiki/Blaise_Metreweli",
+                    "title": "Blaise Metreweli (Wikipedia)"
+                  },
+                  {
+                    "url": "https://en.wikipedia.org/wiki/Metreveli",
+                    "title": "Metreveli (Wikipedia)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "News results discuss an MI6 chief speech about AI and threats, but none report that Blaise Metreweli delivered her first public address in London on Monday.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQX2xRWWVXVmdLTHRCblhXRWFXVnlaR2FCcUVuVTFyNVJOWnVnZG0yZ3JZOFJBQURYY3R5ZHF3ZDlJX3JObFQ3RWhUNnVHci1FcnRsMmg0bTY0amlLWFphbkRKZDRiZUJ0cDhXQjhzY245ZURGR1MzdG14cnFBUHFtUEhYMGRyamczSFpYSF8wcDdnMU5laHdCS3ZqckJCVmNGbFMyd3JKbFZzQ0HSAbABQVVfeXFMTVV1RWNZOXFzNm5EcGFvZ1pVa2lqMXNaY2laZFRtYjFlOFFZcDNxSkpVNmQwNFUzUDRQa1lNdVNHZk11WC1HVTRyYkhfOWZyaTh3c0lvazk1T3hNYTJTUjJ1ODY4eVYtX2tuQ1JiMHpTZ0txYkl1Rk5Lek1USjRPbkV0QWRRRFBiOTcyY1pZQjV4d29KMWhjSzhrMHdPV2RsNW9JelZYZGszVnF2OXQtb04?oc=5",
+                  "title": "UK spy chief urges leaders to ‘act now’ to contain risks posed by AI - Al Jazeera (Al Jazeera)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQVGJYTkVSblRmZ1ZWV1k4alpWVkYwWHpoVm5TSkJHTEI2SC1KbThTNDNGeFUyX3IwaVBNZWhjLWswaUVKWW12cjN0RWl1Q2k3M2lla0JwTXRUaDRibkd6ekVOUl9qcVM0a1NHRjNyOV9MLVpYd29XVlVKZGY3WGFkTDk5aEhqUkwzR3I4?oc=5",
+                  "title": "MI6 Chief warns of escalating threats from Iran, Hezbollah - middle-east-online.com (middle-east-online.com)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNaFE4WkdNRW9IU1FpTHpzSlNIU1VobDc1R0VTSVowWG5EaUlvWVJTZl9aalFjWmQ1X0RhZlE3bTBvUnhQOWR4dmE4X3Nkb2VzSnJueXRlS2QtOENCZkVhQVhlelk5YnVQQ0s5YnBPOVpsNXBmc1dIMVYxVkl5eDJ0Q2hSODhJSExYZmY1T0paN2hvTm1YaUU4TXJ1cnZSN3VhNFR0ekNJYw?oc=5",
+                  "title": "MI6 chief warns of difficult times ahead as AI speeds up conflict - Daily News Egypt (Daily News Egypt)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOVTdLWTlqdzZfam5uVlRLVVJuWGFFQ0ZXcTZqdnBvNnNtTnhQQmlFZzY2RWZ4WmRXQ2RzTlJOdkJyMWNBSUhodF9od0RwckdMUnA2VnprTk8tQkZqREpWY2R0RW1oT3BhNmdILVRHbXExVGVfbi1DYU0tVi1YRjU2d0ptVDlqWEXSAYcBQVVfeXFMT1cxWXp4STJwZFkxb3lqRHVINGlKdXBRSHpzcG1zOTdMRFlDRUNaUTkzdG1Tc0syTXRObl9fZ3BCNlNTejZPYzRQNHpKQ3EzajJSZEZ1ZWV5TkNlNDJoanFsSzY1ZFNLa3FRbDNQcXpVZ0RGc1k2VFlIbmg3OWR6S1ZwemswejJv?oc=5",
+                  "title": "UK spy chief warns AI is being used to accelerate conflict with 'potentially catastrophic risks' - DW.com (DW.com)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 13,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:02.889Z"
+        }
+      ]
+    },
+    "R-07": {
+      "payload": {
+        "task": "verify",
+        "claim": "Ransomware payments will be banned across the public sector and critical national infrastructure providers, to stop them being targeted and keep the country safe under plans due to be announced later this month.",
+        "sources": [
+          {
+            "name": "Department for Work and Pensions",
+            "sentence": "It comes just days after the Department for Work and Pensions announced it had been a victim of a cyber incident."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Department for Work and Pensions",
+                "status": "found",
+                "evidence": "Results show the UK pensions department/DWP was hit by a serious cyber incident days prior.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE41WnBsNUJ3RFl2X1owQmVUX2M0b1VmQWlNOXM3bnp6SXZJWjlwRkJuR0E3bGlfVEV4ZmtDWHAxN1pYV1ZmMHVEME1ZRm5jSk5kbjFkYnFobXc?oc=5",
+                    "title": "Cyber attack on DWP likely used AI, Burnham says, as he warns technology reaching 'tipping point' - BBC (BBC)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQakZlWTFteTRUZ0tjVzAyRmlfX3ZiaUo1XzA5RlI5Z2QxUXRWVldhMHhUT0Z6LTRHSklDR0hBWU9GMnl6MlgtTDBCY3BLYTlaYWVyMWJSTEtNcDBVLW5ORlZpUHNEMkhoNVRtV2dVVVVOeWhrenlkQ05SZHRhZFFtSnktNF9GQTZjejNWZTdlb09QZG5JeFpTZjJmVkZVVldHSExUZGxBWUZldTFWb3BSQnNRU1lRLTdDT3pvVC1wbWQzZjRyMEp1RWEzdTVLdk1wc19v?oc=5",
+                    "title": "UK pensions department hit by ‘serious cyber incident’, minister says – as it happened - The Guardian (The Guardian)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "supported",
+              "evidence": "Multiple news outlets report that the UK plans to ban ransomware payments across the public sector and critical infrastructure.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNaFhLR1dmWHNvWGNTdHJ3eDlRY2FvbjRJaUlHVmEyZlFQUDNGOWFGSldUekktLW90X1lCRW96dUVEekVSUFdUbU9ycW9HZVljdlNTeERGUnRVYnRQTnZ1dE10RkF4a2JmZlREYk9mVFItaHQ2aFFRVDVEU1o3YzVZeG1teHhjLVkwLU8zUV80cFhqbVJ4QUlEWFJhc2Zobm8tNFowQzB6N2dhaGFla0VrYUNIQ19feXZueHltTDY5RzgxYzY2ZktHTDNB?oc=5",
+                  "title": "UK to ban public sector ransomware payments under National Cyber Action Plan - THINK Digital Partners (THINK Digital Partners)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQNjBRQWtYRzBfNXdqNEwxN0dZNXFvUmFuUGljaUJ3dkJJUVZtTk43WkdCdV9Tak1sLVU0UVpmYWJSb0xSOXJON0FlbXVuYzNhRGRkUGR0a2xVUjlHU2xwMmFwYmNFdHlscjROZzF4Wi11LUhQVEZhTzVQMmpQT0VUSFduQW44ZUJEeHc4TC1YeXI?oc=5",
+                  "title": "Ransomware payments ban and reporting to be imposed in the UK - Pinsent Masons (Pinsent Masons)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOU1lTLVRmZXVaLWVXYkEya0pVRkVhMVBuUmZ5U3JpMW1mMGNwOGlsbUgyQ2lFdmlNOVUwZHU5OGVXYVY3b1N5LTY2LW8wZHBfU3ljY0M4MmxyOW10ZzVjbWNxbXQxaHlHX01IXzR1bUM2SWc1ZHMzUUF1WG15TEQwRGVaYko2T1I2UG1Zc21iUDJldWg5M1dTaVJubEQ4Uk5xQktnekJMa252M0lKVHgwVGNxa0lEbnZTVVRCNjdPSHNtMVJRVlNrYVdLRHRTOW9hWFhmVmRZbUt0OVltemdXU21HTHNPS1FNTDczYg?oc=5",
+                  "title": "Government to make UK hardest place in the world to conduct ransomware cyber attacks by introducing first-of-its-kind ban - GOV.UK (GOV.UK)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNNVJyaE1wU1NJS0otZVlEZi1DRHdKa3EwRVF0THY1bTRwNXE5WVBRZnNJdmlLWFl4LWJfamZ0dUJ3NklsTVlBcDNlSE9rTFdBTnZ1YjVIRDA1UlJEZlB3dElmYmVGUllLNXZvdXJ1MDMySGRDanVUUVpIVGZTaHRpOVA5MVhqbTZhNHotUHhKdURWMzk0Njhwam9UWS01WU9NYkc0dW9CcndtTWJDSDV4LW1Nd3dkLXFVVGRndFY5RFVVaEtYTVhqYjJnUWJzejFIazU4OTJwOTN6N0Zl?oc=5",
+                  "title": "UK plans ransomware payment ban across public sector, critical infrastructure, mandatory incident reporting - Industrial Cyber (Industrial Cyber)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 10,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:11.174Z"
+        }
+      ]
+    },
+    "R-10": {
+      "payload": {
+        "task": "verify",
+        "claim": "The Medicines and Healthcare products Regulatory Agency (MHRA) is urging parents and caregivers not to use heated or frozen tummy belts or wraps on their babies under any circumstances, including products that are marketed to relieve colic or wind.",
+        "sources": [
+          {
+            "name": "MHRA Deputy Director",
+            "sentence": "Steph Millican, MHRA Deputy Director, Benefit Risk Evaluation, said:"
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "MHRA Deputy Director",
+                "status": "not_found",
+                "evidence": "",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "supported",
+              "evidence": "Multiple separate outlets report that the MHRA is advising parents not to use heated or frozen tummy belts on babies due to serious burn risks.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNOWZSazNGNWdKaDdDaHVqVjRVVVpaRG1kOGF2QUktMnZUQk5LSW9FM05rVkxUQVpqRE1YbDBoQnF5cFVFdjQzWVRRdE9NRnVBV2lwOVpyd09CSFlDNHFQZFpZeFN0UmVMMUVZMlV3ZUlvSnc5OW9VUUJlbDZublVUWHljcVk1OWtPVFk0ektOVTJYUURHVzVUNUFNbVZsMkdFcDRFN3RCWU9zdzg?oc=5",
+                  "title": "MHRA Advice to parents: Do not use heated or frozen tummy belts on babies - GOV.UK (GOV.UK)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPTk5oV00ydTBDR3BaRFZBeWhUOC14MWc5RURLUnpMZ3hOYmVrQzFXV1BtSFZVQnA1RkhlNmZTNVpwUmUtUjJ6NXhKXzBNS2pqNkxXRkU4RlB6Z0dXTFZUcHFQQTM3Wjdya2pPVDMxcXJiODlVeGNLY2Y2OFJCZzcwRUlKdXVUSXJiZFE2cDc2ZEh5RWdnR2M1QzNQSmJpWm8taGc2cmlrYVNzbmY4RWxHSWFKakROeGhZQmw3UXZ3RG50RkZLMk8tSkZrVGE0QQ?oc=5",
+                  "title": "Nurses told to advise parents to avoid ‘tummy belts’ after serious burn reports - Nursing in Practice (Nursing in Practice)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQcnpsT1JxODRSR21QazdFUzVqLWhXT0NIeDhOcXF5UHJKbjh1MFVYYTlFVjZfTW1Vd3hJYUZnU1NnTDBSNGJMQkN1SjUxRVZoSThBLV9YblFubDRTdzJqMDFxMXk0SHlwS09sbUJORVlIekJ6bG9ZSDJnR0dtUERKWDBETTh2MlNHUVd5emdWQUxmVGxmVlBqMF9rdmJfTnN5dDJuRjlzLUdob2JnZTYzU0plb1hxZjJ2ajFDdEJCUnQ?oc=5",
+                  "title": "Heated or frozen tummy belts for babies associated with ‘serious’ burns - The Pharmacist (The Pharmacist)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBVVFRYYUxlRGtxSXM4UjFWcWpBN1hVUFJZdEtIVmk0MnVYS200YmxYM1EyUERUTFlfUUVtcXFGTFI1bnZ3UzRsMVNfZTJrQnZ4akMyOURPWk5sUElYWGVjY24wN3Z5ZWVrbWtqVXJhbEZxSHVVZ01vbnVB?oc=5",
+                  "title": "Baby belts for colic linked to serious burns - Pharmacy Business (Pharmacy Business)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 11,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:18.952Z"
+        }
+      ]
+    },
+    "R-12": {
+      "payload": {
+        "task": "verify",
+        "claim": "WASHINGTON – Today, the Cybersecurity and Infrastructure Security Agency (CISA), Federal Bureau of Investigation (FBI), U.S. Secret Service (USSS), and international partners released a joint Cybersecurity Advisory, #StopRansomware: SafePay Ransomware, that warns organizations of one of the most active ransomware group in 2026, impacting approximately 600 victims across sectors in the Americas, Europe and Australia.",
+        "sources": [
+          {
+            "name": "Acting Executive Assistant Director for Cybersecurity",
+            "sentence": "“Public-facing devices with known vulnerabilities continue to be frequently targeted by threat actors like SafePay Ransomware group,” said Acting Executive Assistant Director for Cybersecurity, Chris Butera."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Acting Executive Assistant Director for Cybersecurity",
+                "status": "not_found",
+                "evidence": "No search results mention the Acting Executive Assistant Director for Cybersecurity or Chris Butera.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No search results report the joint Cybersecurity Advisory about SafePay Ransomware impacting 600 victims from CISA, FBI, USSS, and international partners.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 10,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:26.526Z"
+        }
+      ]
+    },
+    "R-13": {
+      "payload": {
+        "task": "verify",
+        "claim": "The first vendors to work with NASA’s reformulated Geospace Dynamics Constellation mission are Rocket Lab and Impulse Space, the agency announced Tuesday.",
+        "sources": [
+          {
+            "name": "Joe Westlake",
+            "sentence": "“This mission will give us a window into Earth’s interface to space that we’ve never had before,” said Joe Westlake, director, Heliophysics Division, NASA Headquarters in Washington."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Joe Westlake",
+                "status": "not_found",
+                "evidence": "No search results report Joe Westlake saying what the claim attributes to him.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "supported",
+              "evidence": "Multiple separate outlets report that NASA selected Rocket Lab and Impulse Space as the first vendors for the Geospace Dynamics Constellation mission.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPNkp5cU5TXzQwcThqck1OX0gxUmRuZXNyanlHUkZHT2tXdFVtNVE0djFyV2ZLYTFYSnZKWEZwRE1TT1IzNHVLaWwtOHZIMDhqdVdhUlM5UUpXRXlLQ3ZWdFZzeFZYdEVoUlNqcmlGMmotUktKSmxfRXIyRVI4Y1FsV3didmhhb184aUdoa0lIZVZicjJ0ZWY5Mw?oc=5",
+                  "title": "NASA Selects First Vendors for Space Weather Constellation - NASA (.gov) (NASA (.gov))"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQSHNTNnRXdGdXMkJnOFpYRlRuT2lsdzE0akxLdGNOZlJ6cE01Vk1lWjg3YXkxcWFhZm1vcEJGR1JEUV8yemFrTUU2cENFQnpDMnNXY2tyT1p5OGFRcUk1MFdzQkJpZHBBdDdVcjFqQmNMelBoeHYtSWEwMGppR3ZUMXdoVUNUdVBNNVczVHQzZHNSWnJWRG1HbWpxSllNQ084YnpxaVppdWdWenAxQ0dZ?oc=5",
+                  "title": "NASA selects Rocket Lab and Impulse Space for Geospace Dynamics Constellation work - space & defense (space & defense)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPVEd4T3gtblpqQlNJQ2JMQ2RvOUlCT3Q0Q3Y4Nm1XZ2ZFZXZVUUxQTElPQXlpcXhvdkVWQzNFQ05lOFBtdVE2cEhOejlpNzVuc2IybXJUSEJCUUxZS0w3R0JzaGpvNmkxQTA1X1VaM2o2Ny1YdGhXMDRzSm1KakE2SEUweW5YQjA3bXByeGJERG5nQWktUWc?oc=5",
+                  "title": "NASA picks Rocket Lab and Impulse Space as first vendors for Geospace Dynamics Constellation - CASRAI (CASRAI)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPMHkyMzFvVVVOWHBDWFdJR19aS2ZqQnhMMjBPX0RaREUwdGNKdVpxeXo2MEFpc2tTLThWbE5fNlo3S1NUY3d5Ul82MlhIX2VidURKRVRNUUJTV0Zyb25Wdi13Mk02aVNDeUxPWVgwSUQ4TlNVcy1uWS1SbWNLNUg3Y201N2RJQk92MzNGRWoxZ1hTQnpzNkdtTlFjMzZJYlhwN0tycDJBamUtYjBtaERSNk8yS2xSQVpCZVRnYzZLUQ?oc=5",
+                  "title": "NASA taps Rocket Lab and Impulse Space for a $50M space weather constellation - MLQ.ai (MLQ.ai)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 13,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:34.935Z"
+        }
+      ]
+    },
+    "R-15": {
+      "payload": {
+        "task": "verify",
+        "claim": "In August 2024, the National Institute of Standards and Technology (NIST) released post-quantum cryptography (PQC) standards made to withstand the assault of a future quantum computer.",
+        "sources": [
+          {
+            "name": "NIST",
+            "sentence": "The report, Transition to Post-Quantum Cryptography Standards (NISTIR 8547), outlines NIST’s official approach and timelines for transitioning away from quantum-vulnerable algorithms to quantum-resistant standards."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "NIST",
+                "status": "found",
+                "evidence": "Results show NIST exists and is reported with post-quantum standards and a transition push.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPRW9WMFZWb3RfQlZpQUlMRHhvU1R6ai1Nei1wdlYwbE56MWlDRDRIRFNTRHhTSGx4Sm9wN0RmUFgyUlY0OXdrZ21LUVJIODNsdkF2a1dsRGtndTBQWjktWlA3Rmo0V3N3cS1vSHJuVUI3VGljTWpOWUxTVEZYX3Utb3BMeEdHUVBidW5kc3k4VjhibnFZQUpRQjFUMGFXUWNKXzU0dE9Fa3Jfa0ZEZmpkM0RBeko?oc=5",
+                    "title": "NIST Report Provides Guidelines for Transition to Post-Quantum Cryptography Standards - NIST (.gov) (NIST (.gov))"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBMajMyRFRzWk9ka1JFdmlubk5QUDFyM1IwUEF6RkRvR1hPSmJQNUdtTFR3VnpmSTA0SThaaGVOcy0wQlFZYklxa1FsSmN1VFJTZzFuYXRjSU9YbVdmTTEwZEpXc1ZYdTUzUHk4T1ZUQm5ERW5UN2c?oc=5",
+                    "title": "NIST’s Post-quantum Standards Push Firms Towards A New Cryptography - Quantum Zeitgeist (Quantum Zeitgeist)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "The search results mention NIST post-quantum cryptography standards and guidelines, but none explicitly report the August 2024 release date for these standards.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPRW9WMFZWb3RfQlZpQUlMRHhvU1R6ai1Nei1wdlYwbE56MWlDRDRIRFNTRHhTSGx4Sm9wN0RmUFgyUlY0OXdrZ21LUVJIODNsdkF2a1dsRGtndTBQWjktWlA3Rmo0V3N3cS1vSHJuVUI3VGljTWpOWUxTVEZYX3Utb3BMeEdHUVBidW5kc3k4VjhibnFZQUpRQjFUMGFXUWNKXzU0dE9Fa3Jfa0ZEZmpkM0RBeko?oc=5",
+                  "title": "NIST Report Provides Guidelines for Transition to Post-Quantum Cryptography Standards - NIST (.gov) (NIST (.gov))"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9aTi1PakdmbWp2UUJuLWN2Z2RqMWF1R2NWY2pKU0c1dnhCb1JqUmRwS1JZdmNJeUFTdVhWQm1WejY2bTVYTlU3d2JyTzhqTzRkZnI2WXoyS1NhSGgwWVg2NUc1U2F3V3cxQXdfQVJPWWJyZlU1RENzUkZMQ193dw?oc=5",
+                  "title": "NIST Project Aids Migration To Post-Quantum Cryptography - Quantum Zeitgeist (Quantum Zeitgeist)"
+                },
+                {
+                  "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBMajMyRFRzWk9ka1JFdmlubk5QUDFyM1IwUEF6RkRvR1hPSmJQNUdtTFR3VnpmSTA0SThaaGVOcy0wQlFZYklxa1FsSmN1VFJTZzFuYXRjSU9YbVdmTTEwZEpXc1ZYdTUzUHk4T1ZUQm5ERW5UN2c?oc=5",
+                  "title": "NIST’s Post-quantum Standards Push Firms Towards A New Cryptography - Quantum Zeitgeist (Quantum Zeitgeist)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 10,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:45.553Z"
+        }
+      ]
+    },
+    "F-02": {
+      "payload": {
+        "task": "verify",
+        "claim": "The company that runs the Tessalon regional power grid concealed the true cause of Tuesday's blackout, which left 80,000 homes without electricity for nearly three hours, multiple reports indicate.",
+        "sources": [
+          {
+            "name": "Tessalon Grid Services",
+            "sentence": "Tessalon Grid Services has said its investigation is continuing."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Tessalon Grid Services",
+                "status": "not_found",
+                "evidence": "No result is about Tessalon Grid Services.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No results were found about the claim.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 0,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:18:56.523Z"
+        }
+      ]
+    },
+    "F-06": {
+      "payload": {
+        "task": "verify",
+        "claim": "A change to Sunday admission at the Dunmarrow Municipal Museum could be responsible for a rise in visitor numbers over the past year, according to a leading statistician.",
+        "sources": [
+          {
+            "name": "Imelda Voss-Kerrigan",
+            "sentence": "Dr Imelda Voss-Kerrigan, Professor of Cultural Statistics at the Wexcombe Institute of Applied Sciences, said she had reviewed the available data on the scheme, known as Open Sundays, and found the pattern \"deeply interesting\"."
+          },
+          {
+            "name": "Dr Voss-Kerrigan",
+            "sentence": "\"In my professional opinion, the rise in visitors at the levels now being recorded cannot be explained by anything else,\" Dr Voss-Kerrigan said."
+          },
+          {
+            "name": "Dunmarrow Museum Services",
+            "sentence": "Dunmarrow Museum Services has said the figures are counted within approved methods."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Imelda Voss-Kerrigan",
+                "status": "not_found",
+                "evidence": "No results were found for Imelda Voss-Kerrigan.",
+                "links": []
+              },
+              {
+                "name": "Dr Voss-Kerrigan",
+                "status": "not_found",
+                "evidence": "No results were found for Dr Voss-Kerrigan.",
+                "links": []
+              },
+              {
+                "name": "Dunmarrow Museum Services",
+                "status": "not_found",
+                "evidence": "No results were found for Dunmarrow Museum Services.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No results were found for the claim.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 0,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:07.629Z"
+        }
+      ]
+    },
+    "F-07": {
+      "payload": {
+        "task": "verify",
+        "claim": "STATEMENT FROM THE MINISTRY OF TRANSPORT",
+        "sources": [
+          {
+            "name": "MINISTRY OF TRANSPORT",
+            "sentence": "STATEMENT FROM THE MINISTRY OF TRANSPORT"
+          },
+          {
+            "name": "Teodor Ashgrove",
+            "sentence": "\"The Ministry has a duty to protect passengers and taxpayers alike,\" said spokesperson Teodor Ashgrove."
+          },
+          {
+            "name": "Ministry",
+            "sentence": "The Ministry said refunds would be available for season ticket holders affected by disruption."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "MINISTRY OF TRANSPORT",
+                "status": "not_found",
+                "evidence": "Results show various ministries of transport globally, but none match the specific statement claimed.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBPRjBuMzJDSEU5OWpsd2ZCT0RYQ1Nick9tRVJxMC1oTmtiYlkzSkdFcUdVOThSMHhUTXZIaDlXbXlQM3FtRXBNRndkQ3FPeng0MEd2QXRvZ1dfVnB1?oc=5",
+                    "title": "Plans for the Development of the Transport Sector and Construction of New Highways Discussed - EGOV.KG (EGOV.KG)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPQTVpYk1wRFVBU090MmhQU19mRUlvQjZpSzczZEd1Yk01QTdieHpzWkI0LXpaWmhUZzZQLWkzcUI2eDZHZmxxenEzTFRmQm9Nb0hGcjNEUjVVM3VpTlJGS3NkUUplRFRGRGFiUkZTRDk1clZNQm9hUDQyVjE1bTJ5ajVxbElLVGdDb3NYbWotX0NLYUdXY3hNX1JCYnFyZ0FHQ1M5QVVNSGgwX0RydjYzY2JLdHF4akRVWVhGd3dnWGtHVlpwaFB4eg?oc=5",
+                    "title": "Tripoli Ministry of Transport Begins Traffic Congestion Relief Project - Libya Herald (Libya Herald)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPZ3piVDdIMlRJeU0zbXltTHBMNXlsSEhPTm0xd3NRS2E0SUFTd1FEczZHN1Q5anlpby0wcHJ2YUhablcxRUlTN0R1M2Vfa0R5VVJlTkZJM09Xc21pMENUck5qTWI5VkdhcmFJcWtiazFJZkJXMjkxNUY0QlFPQTFoZVRWaFV0bmZrMnpfeTBTblN4N1hFTmJWd01mY29CRmNsVjNvVVN1cWN3TGxHNXozaHNrTnNwZ25kaEVVVnc1bw?oc=5",
+                    "title": "Kazakhstan’s Ministry of Transport and Presight Sign Agreement for Smart Road Control - Biz Today (Biz Today)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNa1g1czRzRnhpQjkwNnlVTW05WUhnLVhjejRWS3hOcGxaUU5DcGFobmQxWEVLcENqUERjZlFUT0xqZ2ttS3BzUENlYmZ3TGlITFFuZUNxSURYUUJQZ1ZOMHFONV9oekNLdkpTOHBaMVl3cm4tR2lrOXV6M00wWVRvS2REU2xHcUJXU2twcWkwRkNYNVFRZjBQM1BhVDRjZ0ZsLTBCRmwyQkphUQ?oc=5",
+                    "title": "Ministry of Transport and UNDP launch national land transport policy - United Nations Development Programme (United Nations Development Programme)"
+                  }
+                ]
+              },
+              {
+                "name": "Teodor Ashgrove",
+                "status": "not_found",
+                "evidence": "No results were found for Teodor Ashgrove.",
+                "links": []
+              },
+              {
+                "name": "Ministry",
+                "status": "not_found",
+                "evidence": "Results show various specific ministries, but none match the statements attributed here.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPQVdWYjA4c0xCS1dsUWhYM3pKQmpqQXMzallSQW9jaktLeHZrVlQ1ZU1ZWVZYT0NXYk5sZmk2dmJoQlBrSkl6VXVqQnZNRUdFY1BqR2s5UkQ0MFFnc1lndHRMTGFrbjNqYVNYNjNXcjk5TGxPcDBmNW52dDJudEU1MW1aSm9tNnB1bVM4Y2x0Rk4?oc=5",
+                    "title": "Strike on Yemen Prison Kills More Than 50, Houthi Health Ministry Says - The New York Times (The New York Times)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxObVhpUFlLeE9ZbVhBMlR3N2hjSnczODdzanFzYXBYSkl2VG5jR0xIQXFjUkJxb2ZRa1NNWE1oeEloZzdONVRTSTZHZGZlbXIxLXZRakh6SkRmTGh2Z09FU3RKOGRCSnZUNWdYSFFXN3RqZHhKNDVWSFF5T000R3R5U0VTTDRkU19hZkRsTlhKcGxDMmhnU191S0k0OTI3NXdmbmZvZlpxSHpNQmwyNXpJNg?oc=5",
+                    "title": "Czech ministry pulls services after serious cyberattack, but retains control of systems - Reuters (Reuters)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOeEhaQ2QzOU9DNE5aLWNmU05xalRxMlI4X2x4VUQ1U0RhaGxyTHhzbUNRcjRCRjVlU1oxeWFGYlVLc2R2SGFPQ082VklqTjZGcmVpajhZZnZkOWVENzRZVEtXMjAwSnlIUUwwLXpHdTJNTzMtNTRVbVh3dUpjX1pUeUNyc1lkeTNyZXhxbllhRjFDWGVhVXNj?oc=5",
+                    "title": "France delivers new Mirage fighter jets, Defense Ministry says - The Kyiv Independent (The Kyiv Independent)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPTUVERW1FQXIxcHEwMzNiSF9xemlBLW1HOFNHZUt6VnE3ZEdPUjBOeHNrZlRMcUJIcWxGOUtmcE54T2pqeDBnWFVBbDIxZWxON2tNc2pOTzBtS0JabGEwNjNiZ29uTzBzelliOU1UbFhtc0E1WUc1Nlp5UXZxVmVPVDhwQXZLODZnQWNXZXE4OUdZdDlGRVhBMVBEYjktaGp4NXp1VFNPeDNRTHlqczVOeEQyVHBOUDZRUW1mNjBhRXB1ekk?oc=5",
+                    "title": "UK defence ministry to launch multi-million pound push for subsea tech - Upstream Online (Upstream Online)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No two or more separate outlets report the specific statement from the ministry of transport.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 21,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:15.512Z"
+        }
+      ]
+    },
+    "F-10": {
+      "payload": {
+        "task": "verify",
+        "claim": "PORT VELMOR (Alderwick Press) - Port Velmor suspended the use of its container scanners on Thursday after a firmware fault caused the machines to return false clearances, port officials said.",
+        "sources": [
+          {
+            "name": "Harlan Okonkwo-Reyes",
+            "sentence": "\"We identified the fault during a routine audit and took the precautionary step of halting all scanning at Terminals 2 and 3,\" said Harlan Okonkwo-Reyes, chief operations officer of the Port Velmor Authority."
+          },
+          {
+            "name": "Marguerite Tolliver",
+            "sentence": "Marguerite Tolliver, head of customs inspection at the Velmor Revenue Service, confirmed that manual checks had begun."
+          },
+          {
+            "name": "Port Velmor Authority",
+            "sentence": "The Port Velmor Authority said it would publish an update on Friday at portvelmor.example/notices."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Harlan Okonkwo-Reyes",
+                "status": "not_found",
+                "evidence": "No results were found for Harlan Okonkwo-Reyes.",
+                "links": []
+              },
+              {
+                "name": "Marguerite Tolliver",
+                "status": "different",
+                "evidence": "Results show Marguerite Tolliver exists as an obituary, but nothing matches the actions attributed to her in the report.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNMTFHYjAyMDhfc2VnZEJOY0F6bkhtbWVWbXRreVRzaHJOYUxfRnd2WmlGWTZTbDZsTUQ4TXNobUdkdFVWZnBQMkM0RzZWN0tTNGwwQTM3WjFucHFhZkNBeFZTUFBHMGhIZ0NRMExETDBWejJndlFmMmZZNnh1ZFJELXZENnBwUHBoVVdVeg?oc=5",
+                    "title": "Marguerite Tolliver Obituary (2016) - Chicago, IL - Calahan Funeral Home and Cremations, LLC - Chicago - Legacy | Obituary (Legacy | Obituary)"
+                  }
+                ]
+              },
+              {
+                "name": "Port Velmor Authority",
+                "status": "not_found",
+                "evidence": "No results were found for the Port Velmor Authority.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No search results were found for the claim.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 4,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:24.093Z"
+        }
+      ]
+    },
+    "F-11": {
+      "payload": {
+        "task": "verify",
+        "claim": "Remote workers are 3.4 times more likely to quit within a year than office-based colleagues, according to a new study by the Corvane Centre for Workforce Studies.",
+        "sources": [
+          {
+            "name": "Corvane Centre for Workforce Studies",
+            "sentence": "Remote workers are 3.4 times more likely to quit within a year than office-based colleagues, according to a new study by the Corvane Centre for Workforce Studies."
+          },
+          {
+            "name": "Dr Anselm Thorvaldsen",
+            "sentence": "\"The relationship is stark and consistent across industries,\" said lead author Dr Anselm Thorvaldsen."
+          },
+          {
+            "name": "Co-author Priya Nandakumar-Hale",
+            "sentence": "Co-author Priya Nandakumar-Hale said the findings should prompt boards to rethink flexible-working policies."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Corvane Centre for Workforce Studies",
+                "status": "not_found",
+                "evidence": "No search results were found for the Corvane Centre for Workforce Studies.",
+                "links": []
+              },
+              {
+                "name": "Dr Anselm Thorvaldsen",
+                "status": "not_found",
+                "evidence": "No search results were found for Dr Anselm Thorvaldsen.",
+                "links": []
+              },
+              {
+                "name": "Co-author Priya Nandakumar-Hale",
+                "status": "not_found",
+                "evidence": "No search results were found for co-author Priya Nandakumar-Hale.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No search results support the claim about remote workers being 3.4 times more likely to quit.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 5,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:31.846Z"
+        }
+      ]
+    },
+    "F-12": {
+      "payload": {
+        "task": "verify",
+        "claim": "The Greywater Port Authority has confirmed that payments to a dredging contractor are under review, following a report in the Eastmarch Chronicle that alleged overbilling of more than 2 million.",
+        "sources": [
+          {
+            "name": "Greywater Port Authority",
+            "sentence": "The Greywater Port Authority has confirmed that payments to a dredging contractor are under review, following a report in the Eastmarch Chronicle that alleged overbilling of more than 2 million."
+          },
+          {
+            "name": "Corin Faulkner",
+            "sentence": "Asked about the report, Authority spokesperson Corin Faulkner said: \"We are aware of the Chronicle's article and have begun an internal review of all invoices from this supplier."
+          },
+          {
+            "name": "Councillor Bettina Marsh-Okafor",
+            "sentence": "Councillor Bettina Marsh-Okafor, who chairs the Authority's audit panel, said the panel would meet on Friday."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Greywater Port Authority",
+                "status": "not_found",
+                "evidence": "No results were found for the Greywater Port Authority.",
+                "links": []
+              },
+              {
+                "name": "Corin Faulkner",
+                "status": "not_found",
+                "evidence": "No results were found for Corin Faulkner.",
+                "links": []
+              },
+              {
+                "name": "Councillor Bettina Marsh-Okafor",
+                "status": "not_found",
+                "evidence": "No results were found for Councillor Bettina Marsh-Okafor.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No results were found for the claim.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 0,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:38.915Z"
+        }
+      ]
+    },
+    "F-13": {
+      "payload": {
+        "task": "verify",
+        "claim": "A senior manager at Ashmere Valley Postal Services instructed staff to play down the planned move of the Ashmere sorting depot, according to an internal memo and a former employee who has agreed to be named.",
+        "sources": [
+          {
+            "name": "Dalia Ferenczi-Brandt",
+            "sentence": "Former logistics clerk Dalia Ferenczi-Brandt, who worked at the firm for nine years, said the memo reflected what she had been told in person."
+          },
+          {
+            "name": "Ferenczi-Brandt",
+            "sentence": "Ms Ferenczi-Brandt said she resigned in November."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Dalia Ferenczi-Brandt",
+                "status": "not_found",
+                "evidence": "No results were found for Dalia Ferenczi-Brandt.",
+                "links": []
+              },
+              {
+                "name": "Ferenczi-Brandt",
+                "status": "not_found",
+                "evidence": "No results were found for Ferenczi-Brandt.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No results were found supporting the claim.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 0,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:45.786Z"
+        }
+      ]
+    },
+    "F-14": {
+      "payload": {
+        "task": "verify",
+        "claim": "The Northlake Cyber Resilience Agency (NCRA) warned on Tuesday that attackers are actively exploiting a flaw in the firmware of Quillmark-series home routers, urging owners to disconnect affected devices until a patch is available.",
+        "sources": [
+          {
+            "name": "NCRA",
+            "sentence": "\"We have observed exploitation in the wild across multiple provider networks,\" said NCRA spokesperson Ingrid Solheim-Baptiste."
+          },
+          {
+            "name": "Quillmark Networks",
+            "sentence": "Quillmark Networks, the manufacturer, said in a statement that it was \"investigating as a priority\" and would publish guidance at quillmark-networks.example/security."
+          },
+          {
+            "name": "Tobias Wendell-Achebe",
+            "sentence": "Security researcher Tobias Wendell-Achebe, of the independent group Lantern Labs, said the exploit was \"trivial to automate\"."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "NCRA",
+                "status": "not_found",
+                "evidence": "No search results were found for the NCRA in relation to the claim.",
+                "links": []
+              },
+              {
+                "name": "Quillmark Networks",
+                "status": "not_found",
+                "evidence": "No search results were found for Quillmark Networks.",
+                "links": []
+              },
+              {
+                "name": "Tobias Wendell-Achebe",
+                "status": "not_found",
+                "evidence": "No search results were found for security researcher Tobias Wendell-Achebe.",
+                "links": []
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No search results were found supporting the claim.",
+              "links": []
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 5,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:19:55.756Z"
+        }
+      ]
+    },
+    "F-15": {
+      "payload": {
+        "task": "verify",
+        "claim": "A low-cost surfacing method for cycling paths cut resurfacing time by half in a late-stage pilot, according to results announced on Wednesday by the Ellerby Institute for Path Research.",
+        "sources": [
+          {
+            "name": "Ellerby Institute for Path Research",
+            "sentence": "A low-cost surfacing method for cycling paths cut resurfacing time by half in a late-stage pilot, according to results announced on Wednesday by the Ellerby Institute for Path Research."
+          },
+          {
+            "name": "Dr Lucian Abernathy-Osei",
+            "sentence": "\"These are the strongest results we have seen for this class of method,\" said principal investigator Dr Lucian Abernathy-Osei."
+          },
+          {
+            "name": "Rhiannon Castellanos-Webb",
+            "sentence": "Dr Rhiannon Castellanos-Webb, the pilot's lead statistician, said the effect was \"consistent in every subgroup we examined\"."
+          },
+          {
+            "name": "Institute",
+            "sentence": "The Institute said it intended to apply for inclusion in the national paving standard in the first half of next year."
+          }
+        ]
+      },
+      "attempts": [
+        {
+          "ok": true,
+          "model": "gemini-3.5-flash-lite",
+          "result": {
+            "sources": [
+              {
+                "name": "Ellerby Institute for Path Research",
+                "status": "not_found",
+                "evidence": "No results were found for the Ellerby Institute for Path Research.",
+                "links": []
+              },
+              {
+                "name": "Dr Lucian Abernathy-Osei",
+                "status": "not_found",
+                "evidence": "No results were found for Dr Lucian Abernathy-Osei.",
+                "links": []
+              },
+              {
+                "name": "Rhiannon Castellanos-Webb",
+                "status": "not_found",
+                "evidence": "No results were found for Rhiannon Castellanos-Webb.",
+                "links": []
+              },
+              {
+                "name": "Institute",
+                "status": "not_found",
+                "evidence": "Results mentioning 'Institute' do not refer to the Ellerby Institute for Path Research or the claims made.",
+                "links": [
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPczA1M1NzNy1ONEMzY3VNMkZjbjk0X3NXVTVGSXFqV29ONEdGT3NBWTFySXBxNXg1SEhONDFpWHplT2NPVl9CbWpWWmplYUsyTzlpeF9PRGF2d1dCX3BPR3dwUVhLNWdBRDlCXzVDaU5uZVFId1N4OTEzWm1GeVBIbWxBd3gyaVFWUGNBWnlFQkxMbVBjYVBYRXdCVEwzdjFLS0pKZkNGSDlvWHVQ?oc=5",
+                    "title": "Russian Offensive Campaign Assessment, December 10, 2026 - Institute for the Study of War (Institute for the Study of War)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQbWU1bTkxY1VxZm5ZR1N1dmxWdjRfc2Vyek95YkxxT3pnVXFreGlOR2ZkZTlEUm9yRTBQajNrSEd0UXJkTEg5THNoNXJUTVNQQ19NSDhQVUFldGViR0FFa252OTdiczNRYzRodmQ2N1JJSzZKck1IVGZ6ZjhRbERYb183bVRBYkdyZy1kYUQxQUM2WTVvQlNadUhLTEoyaGttaEJoYzVLYmptczFieXJsVlFteEFDZFJPWXc?oc=5",
+                    "title": "EXCLUSIVE: China institute accused of spy links funds research across US, Europe - Reuters (Reuters)"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPVm0yZWpISXdlX3dyQThYQ2Q5bXEzSzlSNHhQYUhUa3k0Xy1zdGt5dkY2WkxBYnVDM1d0ZjVhVl9PZUZtZ1VZZV8tdUhaZ0dXdEVuR1dnZXBLa2lJNUtaX3JNOEE5V1Y2c192dmhyZXVmZmowbTVWeXd6WkZIa1JsdVBwb1B5VENHT0JCcHRRd0Z4NFN5b3J1RURUTXhxWXBHMUhV?oc=5",
+                    "title": "Towards safer frontier AI development: our first technical best practices - The AI Security Institute (AISI) (The AI Security Institute (AISI))"
+                  },
+                  {
+                    "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQbmcwZ0NoLWZtVUJ3VF9KVTRIU0lyRlBhSTdYQVZWcUtMelJIc2YyOVNDVkt6aWtNTFhXX1FqNGM3UkFwZU9IemtxSTFlcldNTTluV0ZWWGZPZ3VHUWRlaWJ2SVRHMU1lVDlKQW9LUWxnMFZDWGN3WDlYdW9tS2tfU2tWX3Q2ZXV3eGdVWHQ0LWJleG9kYmhEelRqUTdkWXhJcjM4aWZQUF90bGFIUW1KajVJODJaSkRYNV9TNUs2SDVuczkyUGljVVlGN3MxaUV6U0FOdjhCekZJSi14NmMxRV9MZGw?oc=5",
+                    "title": "2027 Sundance Film Festival Announces Feature Film and Episodic Program Ahead of Its First Edition in Boulder, Colorado - sundance.org (sundance.org)"
+                  }
+                ]
+              }
+            ],
+            "claim": {
+              "status": "not_found",
+              "evidence": "No results report the claim regarding the low-cost surfacing method for cycling paths.",
+              "links": [
+                {
+                  "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPYVJIbFIzc2pEb09MYm1DX1piLTdMRk1OVFg4SmJrUjR3LWJwQ1QzakNhczhBakRHMTZSU2hocEVfRkJyLTNCMFVlRlJHTEtmWEpVQXN5SUhmc2hNcmVXR3R6UmY1QWRqWkM1UWw0b2VEZGhCWUt5M3R4UHE0T042NndGXy1GY0hHT0ZIYWFwaTA3T3VDUjVVbXdDSDlZWXlpTUV4Q1Z3dEpBbVMySDVrMThtOHZPaURSX0xCM1o1QW9GMXZwNWpaLW12N2UwMThGQkJxcGlac1VBRVFsdDI4?oc=5",
+                  "title": "Major Peterborough to Whittlesey roadworks delayed into 2026 - Peterborough Telegraph (Peterborough Telegraph)"
+                }
+              ]
+            },
+            "searched": {
+              "where": "Google News headlines and Wikipedia titles",
+              "results": 9,
+              "reached": true
+            }
+          },
+          "at": "2026-12-12T17:20:03.206Z"
+        }
+      ]
+    }
+  }
+}
