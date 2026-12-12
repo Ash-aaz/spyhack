@@ -33,6 +33,24 @@ export function Banner() {
   return <div className="stamp bg-desk px-4 py-1 text-body text-sheet">Fictional exercise</div>
 }
 
+/** Keep the standalone demo usable when the other desks aren't installed beside it. */
+export function DeskNav() {
+  if (!/\/registry\/(?:index\.html)?$/.test(window.location.pathname)) return null
+  const present = import.meta.env.VITE_DESKS?.split(',')
+  const response = present?.includes('response') ? 'response' : 'triage'
+  const desks = [['Registry', 'registry'], ['Check', 'check'], ['Response', response]] as const
+  return (
+    <nav aria-label="Desks" className="no-print flex items-center gap-1 pr-4">
+      <a className="btn btn-small" href="../">ECHO</a>
+      {desks.map(([name, path]) => name === 'Registry'
+        ? <span key={name} className="btn btn-small btn-primary" aria-current="page">{name}</span>
+        : present && !present.includes(path)
+          ? <span key={name} className="btn btn-small" aria-disabled="true" title="Not included in this build">{name}</span>
+          : <a key={name} className="btn btn-small" href={'../' + path + '/'}>{name}</a>)}
+    </nav>
+  )
+}
+
 /** A ruled form box with its label inside the top-left corner. */
 export function Box({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (

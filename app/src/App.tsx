@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Brief } from './components/Brief'
-import { Banner } from './components/common'
-import { AnalystLog, Findings } from './components/Findings'
+import { Banner, DeskNav } from './components/common'
+import { AnalystLog, Findings, Judgement } from './components/Findings'
 import { Inbox } from './components/Inbox'
 import { ItemSheet } from './components/ItemSheet'
 import { Trace } from './components/Trace'
@@ -20,7 +20,13 @@ export default function App() {
   const [selected, setSelected] = useState<string | undefined>()
   const [claimId, setClaimId] = useState(echo.caseFile.claims[0].id)
   const [confirmReset, setConfirmReset] = useState(false)
+  const findings = useRef<HTMLElement>(null)
 
+  const trace = (id: string) => {
+    setClaimId(id)
+    setTab('trace')
+    findings.current?.scrollTo({ top: 0 })
+  }
   const open = (id: string) => {
     setSelected(id)
     setTab('item')
@@ -28,16 +34,18 @@ export default function App() {
   const reset = () => {
     echo.reset()
     setSelected(undefined)
-    setTab('trace')
-    setClaimId(echo.caseFile.claims[0].id)
+    trace(echo.caseFile.claims[0].id)
     setConfirmReset(false)
   }
 
   return (
     <div className="app-shell flex h-screen flex-col bg-desk">
-      <Banner />
+      <div className="flex flex-wrap items-center justify-between">
+        <Banner />
+        <DeskNav />
+      </div>
       <header className="no-print flex items-center gap-4 border-y border-ink bg-sheet px-4 py-2">
-        <span className="stamp border border-ink px-2 text-heading">ECHO</span>
+        <span className="stamp border border-ink px-2 text-heading">ECHO Registry</span>
         <h1 className="flex-1 font-form text-question font-semibold">{echo.caseFile.question}</h1>
         {confirmReset ? (
           <span className="flex items-center gap-2">
@@ -64,29 +72,28 @@ export default function App() {
         <Inbox echo={echo} selected={selected} onSelect={open} />
 
         <section className="flex min-h-0 flex-col">
-          <div role="tablist" className="no-print flex">
+          <div role="tablist" aria-label="Registry desk" className="no-print flex">
             {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)}>
+              <button key={t.id} id={'tab-' + t.id} type="button" role="tab" aria-controls="desk-page" aria-selected={tab === t.id} className="tab" onClick={() => setTab(t.id)}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div role="tabpanel" className={`print-flow min-h-0 flex-1 border border-ink ${tab === 'trace' ? 'bg-folder' : 'overflow-y-auto bg-sheet'}`}>
-            {tab === 'trace' && <Trace echo={echo} claimId={claimId} onClaim={setClaimId} selected={selected} onSelect={setSelected} onOpen={open} />}
+          <div key={tab === 'item' ? 'item-' + selected : tab} role="tabpanel" id="desk-page" aria-labelledby={'tab-' + tab} className={`print-flow min-h-0 flex-1 border border-ink bg-folder ${tab !== 'trace' ? 'overflow-y-auto' : ''}`}>
+            {tab === 'trace' && <Trace echo={echo} claimId={claimId} onClaim={trace} selected={selected} onSelect={setSelected} onOpen={open} />}
             {tab === 'item' && <ItemSheet echo={echo} itemId={selected} onSelect={open} />}
             {tab === 'brief' && <Brief echo={echo} onSelect={open} />}
           </div>
         </section>
 
-        <aside className="no-print flex min-h-0 flex-col gap-2 overflow-y-auto">
+        <aside ref={findings} aria-label="Findings and analyst log" className="no-print flex min-h-0 flex-col gap-2 overflow-y-auto">
+          <Judgement echo={echo} onBrief={() => setTab('brief')} />
           <Findings
             echo={echo}
             activeClaim={claimId}
             onSelect={open}
-            onTrace={(id) => {
-              setClaimId(id)
-              setTab('trace')
-            }}
+            onTrace={trace}
+            tracing={tab === 'trace'}
           />
           <AnalystLog echo={echo} onSelect={open} />
         </aside>

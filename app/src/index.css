@@ -126,7 +126,15 @@
     background: var(--color-ink);
     color: var(--color-sheet);
   }
-  .btn:disabled {
+  a.btn {
+    display: inline-block;
+    text-decoration: none;
+  }
+  a.btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .btn:disabled, .btn[aria-disabled="true"] {
     border-style: dashed;
     cursor: default;
   }
@@ -373,6 +381,7 @@
     padding: 0 !important;
   }
   .print-flow {
+    background: transparent !important;
     overflow: visible !important;
     height: auto !important;
     border: 0 !important;
