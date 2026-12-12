@@ -13,7 +13,8 @@ export function recordFromPost(result: { text?: unknown; post?: unknown; author?
   const str = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '')
   const text = str(result.post) || str(result.text)
   if (!text) throw new ScreenshotError("We couldn't read any words in that image. Paste the text of the post instead.")
-  const handle = /^@[A-Za-z0-9_.]{1,40}$/.test(str(result.handle)) ? str(result.handle) : undefined
+  // Use the handle the model reported, or failing that the first @handle written in the image.
+  const handle = /^@[A-Za-z0-9_.]{1,40}$/.test(str(result.handle)) ? str(result.handle) : /@[A-Za-z0-9_.]{2,40}/.exec(text)?.[0]
   const source = str(result.author) || handle || str(result.publisher) || undefined
   return { text: text.slice(0, 4000), type: 'social', ...(source && { source: source.slice(0, 100) }), ...(handle && { handle }) }
 }
