@@ -21,7 +21,8 @@ for (const entry of readdirSync(root, { withFileTypes: true, recursive: true }))
   files.set('/' + relative(root, file).split(sep).join('/'), readFileSync(file))
 }
 const server = createServer((req, res) => {
-  const path = req.url === '/' ? '/index.html' : req.url.split('?')[0]
+  const route = req.url.split('?')[0].replace(/^\/registry\//, '/')
+  const path = route === '/' ? '/index.html' : route
   if (!files.has(path)) return res.writeHead(404).end()
   res.writeHead(200, { 'Content-Type': mime[extname(path)] || 'application/octet-stream' })
   res.end(files.get(path))
@@ -182,8 +183,16 @@ try {
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
     console.log('Testing Registry at ' + width + '×' + height)
     try {
-      await page.goto(origin)
+      const suite = width === 1280
+      await page.goto(suite ? origin + '/registry/' : origin)
       await page.evaluate(() => document.fonts.ready)
+      const nav = page.getByRole('navigation', { name: 'Desks' })
+      assert.equal(await nav.count(), suite ? 1 : 0, 'Desk switcher only belongs on the combined site')
+      if (suite) {
+        assert.equal(await nav.locator('[aria-current=page]').innerText(), 'Registry')
+        const links = await nav.getByRole('link').evaluateAll(anchors => anchors.map(a => new URL(a.href).pathname))
+        assert.deepEqual(links, ['/', '/check/', '/response/'], 'Check the public desk paths on a complete build')
+      }
       await exercise(page)
     } finally {
       await context.close()
