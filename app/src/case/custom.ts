@@ -1,7 +1,8 @@
 import { isFirstHand } from '../engine/assess'
+import { evidenceId } from '../engine/ids'
 import { tokens } from '../engine/similarity'
 import type { CaseFile, ClaimDef, Item, ItemType, Reliability } from '../engine/types'
-import { evidenceId } from '../engine/ids'
+import { csvRecords } from './customCsv'
 
 export type CustomInput = {
   question?: string
@@ -18,6 +19,8 @@ export type CustomInput = {
 }
 
 export const MAX_CASE_BYTES = 64 * 1024
+const ITEM_TYPES: ItemType[] = ['article', 'social', 'email', 'internal', 'statement', 'unknown']
+const RELIABILITY_GRADES: Reliability[] = ['A', 'B', 'C', 'D', 'E', 'F', 'unknown']
 const DEFAULT_QUESTION = 'What do these records establish?'
 // No literal phrase from the editor can compile to this pattern.
 const ALL_RECORDS = '[\\s\\S]+'
@@ -61,10 +64,14 @@ function list(value: unknown, field: string, max: number): unknown[] {
   return value
 }
 
-function fieldText(value: unknown, field: string, max: number, verbatim = false): string {
+function verbatimText(value: unknown, field: string, max: number): string {
   if (typeof value !== 'string' || !value.trim()) throw new Error(field + ' must contain text.')
   if (value.length > max) throw new Error(field + ' must be at most ' + max + ' characters.')
-  return verbatim ? value : value.trim()
+  return value
+}
+
+function fieldText(value: unknown, field: string, max: number): string {
+  return verbatimText(value, field, max).trim()
 }
 
 function missing(value: unknown) {
@@ -73,7 +80,8 @@ function missing(value: unknown) {
 
 function choice<T extends string>(value: unknown, field: string, options: T[], fallback: T): T {
   if (missing(value)) return fallback
-  const match = options.find(option => option === (typeof value === 'string' ? value.trim() : value))
+  const selected = typeof value === 'string' ? value.trim() : value
+  const match = options.find(option => option === selected)
   if (!match) throw new Error(field + ' must be one of ' + options.join(', ') + '.')
   return match
 }
@@ -111,32 +119,38 @@ function webAddress(value: string) {
 }
 
 /** Only read authorship from the record header. A link or @mention in the body may cite somebody else. */
-function readHeader(item: Item) {
-  for (const line of item.text.split(/\r\n?|\n/)) {
-    const link = /^(?:URL|Record URL|Permalink):\s*(\S+)$/i.exec(line.trim())
-    const author = /^(?:Handle|From):\s*(@\w{1,63})$/i.exec(line.trim())
-    if (link && webAddress(link[1])) item.url ??= link[1]
-    else if (author) item.handle ??= author[1]
-    else {
-      const byline = /^(@\w{1,63}):(?:\s|$)/.exec(line.trim())
-      if (byline) item.handle ??= byline[1]
-      break
+function fillMissingHeaderFields(item: Item) {
+  for (const rawLine of item.text.split(/\r\n?|\n/)) {
+    const line = rawLine.trim()
+    const link = /^(?:URL|Record URL|Permalink):\s*(\S+)$/i.exec(line)
+    if (link && webAddress(link[1])) {
+      item.url ??= link[1]
+      continue
     }
+    const author = /^(?:Handle|From):\s*(@\w{1,63})$/i.exec(line)
+    if (author) {
+      item.handle ??= author[1]
+      continue
+    }
+    // A byline can start the first line of the body, but later mentions are citations.
+    const byline = /^(@\w{1,63}):(?:\s|$)/.exec(line)
+    if (byline) item.handle ??= byline[1]
+    break
   }
 }
 
-function record(value: unknown, index: number): Item {
+function parseRecord(value: unknown, index: number): Item {
   const label = 'Record ' + (index + 1)
-  const row = object(typeof value === 'string' ? { text: value } : value, label)
+  const row = typeof value === 'string' ? { text: value } : object(value, label)
   // Build a fresh item so pasted IDs, review decisions and other internal state cannot carry over.
   const item: Item = {
     id: evidenceId(index + 1),
     source: {
       name: missing(row.source) ? '[unknown]' : fieldText(row.source, label + ' source', 100),
-      reliability: choice<Reliability>(row.reliability, label + ' reliability', ['A', 'B', 'C', 'D', 'E', 'F', 'unknown'], 'unknown'),
+      reliability: choice(row.reliability, label + ' reliability', RELIABILITY_GRADES, 'unknown'),
     },
-    type: choice<ItemType>(row.type, label + ' type', ['article', 'social', 'email', 'internal', 'statement', 'unknown'], 'unknown'),
-    text: fieldText(row.text, label + ' text', 2000, true),
+    type: choice(row.type, label + ' type', ITEM_TYPES, 'unknown'),
+    text: verbatimText(row.text, label + ' text', 2000),
     time: timestamp(row.time, label + ' time'),
   }
   if (!missing(row.url)) {
@@ -147,7 +161,7 @@ function record(value: unknown, index: number): Item {
     item.url = url
   }
   if (!missing(row.handle)) item.handle = fieldText(row.handle, label + ' handle', 64)
-  readHeader(item)
+  fillMissingHeaderFields(item)
   if (isFirstHand(item)) item.review = {}
   return item
 }
@@ -159,14 +173,15 @@ function checkSize(text: string) {
   }
 }
 
-function validatedItems(records: unknown): Item[] {
-  let words = 0
-  return list(records, 'Records', 60).map((value, index) => {
+function parseItems(records: unknown): Item[] {
+  const rows = list(records, 'Records', 60)
+  let totalWords = 0
+  return rows.map((value, index) => {
     try {
-      const item = record(value, index)
+      const item = parseRecord(value, index)
       // Similarity compares pairs of word sequences, so bound work across the whole file.
-      words += tokens(item.text).length
-      if (words > 4000) throw new Error('Shorten the records to at most 4,000 indexed words in total.')
+      totalWords += tokens(item.text).length
+      if (totalWords > 4000) throw new Error('Shorten the records to at most 4,000 indexed words in total.')
       return item
     } catch (error) {
       if (error instanceof Error) throw Object.assign(error, { recordIndex: index })
@@ -226,7 +241,7 @@ export function parseCase(text: string): CaseFile {
   return {
     title: 'Custom case', organisation: 'Registry', urgency: 'ROUTINE', from: 'Registry', to: 'Case lead',
     ...assessmentFields(input.question, input.claims),
-    items: validatedItems(input.records), presets: [],
+    items: parseItems(input.records), presets: [],
   }
 }
 
@@ -263,63 +278,18 @@ export function parseRecords(text: string): CustomInput['records'] {
   let current = ''
   for (const line of text.match(/[^\r\n]*(?:\r\n?|\n|$)/g) ?? []) {
     if (!line) continue
-    if (!line.trim() || /^-{3,}$/.test(line.trim())) {
+    const trimmed = line.trim()
+    if (!trimmed || /^-{3,}$/.test(trimmed)) {
       if (current) paragraphs.push(current.replace(/(?:\r\n?|\n)$/, ''))
       current = ''
     } else current += line
   }
   if (current) paragraphs.push(current)
-  return validatedItems(paragraphs).map(asRecord)
+  return parseItems(paragraphs).map(asRecord)
 }
 
 /** CSV requires a text header. Optional headers are source,type,reliability,url,handle,time, in any order. */
 export function parseCSV(text: string): CustomInput['records'] {
   checkSize(text)
-  const csv = text.replace(/^\uFEFF/, '')
-  const columns = ['text', 'source', 'type', 'reliability', 'url', 'handle', 'time']
-  const records: Record<string, string>[] = []
-  let headers: string[] = []
-  let cells: string[] = []
-  let field = ''
-  let quoted = false
-  let closed = false
-  const invalid = (reason: string) => {
-    if (!headers.length) throw new Error('CSV header ' + reason)
-    throw Object.assign(new Error('CSV row ' + (records.length + 2) + ' ' + reason), { recordIndex: records.length })
-  }
-  // A newline inside a quoted field belongs to the evidence. A doubled quote is a single literal quote.
-  for (let i = 0; i <= csv.length; i++) {
-    const char = csv[i] ?? '\n'
-    if (quoted) {
-      if (char !== '"') field += char
-      else if (csv[i + 1] === '"') { field += '"'; i++ }
-      else { quoted = false; closed = true }
-      continue
-    }
-    if (char === ',' || char === '\n' || char === '\r') {
-      if (char === '\r' && csv[i + 1] === '\n') i++
-      if (char !== ',' && !cells.length && !field && !closed) continue
-      cells.push(field)
-      field = ''
-      closed = false
-      if (char === ',') continue
-      if (!headers.length) {
-        headers = cells.map(cell => cell.trim().toLowerCase())
-        if (!headers.includes('text') || headers.some(name => !columns.includes(name))) {
-          throw new Error('CSV needs a text column. Supported headers are ' + columns.join(', ') + '.')
-        }
-        if (new Set(headers).size !== headers.length) throw new Error('CSV headers must be unique.')
-      } else {
-        if (cells.length !== headers.length) invalid('must contain ' + headers.length + ' fields.')
-        records.push(Object.fromEntries(headers.map((name, index) => [name, cells[index]])))
-      }
-      cells = []
-    } else if (closed) invalid('has characters after a quoted field.')
-    else if (char === '"') {
-      if (field) invalid('contains an unexpected quote.')
-      quoted = true
-    } else field += char
-  }
-  if (quoted) invalid('has an unclosed quote.')
-  return validatedItems(records).map(asRecord)
+  return parseItems(csvRecords(text)).map(asRecord)
 }
