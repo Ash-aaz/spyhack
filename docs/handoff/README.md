@@ -10,10 +10,11 @@ From either checkout, fetch and inspect the other note without switching branche
 git fetch origin
 git branch -r
 git show origin/design/codex-echo:docs/handoff/codex.md
+git show origin/mvp-prototype:docs/handoff/claude.md
 git log -1 --remotes=origin --format="%h %d %s" -- docs/handoff/claude.md
 ```
 
-The last command is blank until Claude publishes a note. Read the revision it prints with `git show HASH:docs/handoff/claude.md`, replacing HASH. Use the same lookup for `codex.md` after the design branch retires. If multiple branches contain different notes, check their IDs and timestamps before acting.
+If a branch retires, use the last command. Read the revision it prints with `git show HASH:docs/handoff/claude.md`, replacing HASH. Use the same lookup for `codex.md` after the design branch retires. If multiple branches contain different notes, check their IDs and timestamps before acting.
 
 ## Send an update
 
