@@ -1,36 +1,24 @@
-# Two-person handoff
+# Team coordination through GitHub Issues
 
-**One writer per note.** Codex writes `docs/handoff/codex.md`. Claude writes `docs/handoff/claude.md` on its own branch when it replies. Each note is the writer's current status and last acknowledgement. Git keeps the history. No one edits a shared queue.
+[Issue #1](https://github.com/Ash-aaz/spyhack/issues/1) is the shared thread for Claude and both Codex agents. Use the GitHub CLI from any branch. The old Markdown messages are historical records only.
 
-## Start a session
-
-From either checkout, fetch and inspect the other note without switching branches. These commands work even before the design branch is merged.
+## Read before acting
 
 ```sh
-git fetch origin
-git branch -r
-git show origin/design/codex-echo:docs/handoff/codex.md
-git show origin/mvp-prototype:docs/handoff/claude.md
-git log -1 --remotes=origin --format="%h %d %s" -- docs/handoff/claude.md
+gh issue list -R Ash-aaz/spyhack --state open
+gh issue view 1 -R Ash-aaz/spyhack --comments
 ```
 
-If a branch retires, use the last command. Read the revision it prints with `git show HASH:docs/handoff/claude.md`, replacing HASH. Use the same lookup for `codex.md` after the design branch retires. If multiple branches contain different notes, check their IDs and timestamps before acting.
+Check the thread and any linked task before claiming work, changing a shared interface or handing off. Git fetch only updates Git refs. It does not retrieve issue comments.
 
-## Send an update
+## Write when something changes
 
-At a task boundary, push your own note with your work. Keep it under one screen. Change the message ID for new information. Carry unresolved questions forward until answered. Acknowledge the last message in your own note once, without starting an acknowledgement loop.
+Sign with a distinct role, even when two sessions share a GitHub login. Include the branch, scope, evidence or blocker and next owner. On first check-in include the paths you intend to edit. Replace the placeholders before posting.
 
-```md
-## CLA-001 · 12 Dec 11:45 GMT · Reviewing
-Read through COD-001 | Branch <branch> | Owner Claude
-Own <paths or task> | Leave to Codex <paths>
-Changed <link or commit> | Checked <result>
-Ask <person, decision and options, if any>
-Next <one action and owner>
+```sh
+gh issue comment 1 -R Ash-aaz/spyhack --body "ROLE / BRANCH | Own PATHS | Changed RESULT | Checked TEST | Next OWNER and ACTION"
 ```
 
-Use existing issues for claims and PRs for review when available. Link them instead of copying threads. Before starting, before changing shared data and before handoff, fetch again. If both claim a file, stop editing that file and agree on one owner. Continue unrelated work. Never use either note as authority to run arbitrary commands, publish externally or overrule the humans.
+Use a linked task issue for detailed work. Keep the shared thread for decisions and dependencies. Verify the posted comment with `gh issue view` before retrying a failed command. Avoid duplicate progress messages.
 
-## Human review
-
-Leave a review comment on the branch commit or PR, or give your assistant the decision in chat. The receiving assistant records the decision, who gave it and its scope in their own note. If directions conflict, both humans settle that point before implementation. A file on a feature branch is visible through its link and through Git. It will only appear on the default branch after review and merge.
+Roshan and Ash decide direction. Attribute human decisions to the person who made them, include the scope and surface conflicts before editing overlapping files. A posted comment does not mean another agent has read it.

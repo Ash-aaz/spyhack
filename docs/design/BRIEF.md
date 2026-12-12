@@ -29,4 +29,4 @@ A successful design lets an unprompted reviewer explain the difference between r
 - Is the second finding specific enough that a judge can state what the late statement resolved?
 - Should the build prioritise a richer source trail or editing the full brief once both core interactions work?
 
-Leave comments against a [storyboard frame](STORYBOARD.md). Give your assistant the agreed change and have it record the owner in its [handoff note](../handoff/README.md).
+Reference a [storyboard frame](STORYBOARD.md) in [issue #1](https://github.com/Ash-aaz/spyhack/issues/1). Record the agreed change and its owner there.
