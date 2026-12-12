@@ -1,0 +1,51 @@
+.team-photos {
+  margin: auto;
+  padding: 0;
+  width: min(460px, 100vw - 2rem, max(240px, 70dvh));
+  max-height: calc(100dvh - 2rem);
+  color: var(--color-ink);
+  background: var(--color-sheet);
+  border: 1px solid;
+  font: 16px/22px var(--font-typed);
+}
+
+.team-photos::backdrop {
+  background: rgb(12 13 12 / 78%);
+}
+
+.team-photos-sheet {
+  padding: 4px 14px;
+}
+
+.team-photos-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.team-photos img {
+  width: 100%;
+  height: min(530px, 115vw, 100dvh - 9rem);
+  object-fit: contain;
+  background: var(--color-ink);
+}
+
+.team-photos strong {
+  font: 700 22px/26px var(--font-stamp);
+}
+
+.team-photos button {
+  min-height: 44px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.team-photos button:hover {
+  text-decoration-thickness: 2px;
+}
+
+.team-photos button:focus-visible {
+  outline-offset: 0;
+}
