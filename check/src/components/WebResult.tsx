@@ -5,7 +5,7 @@ import type { VerifyResult } from '../lib/model.ts'
 export function WebResult({ r }: { r: VerifyResult['sources'][number] }) {
   return (
     <div className="machine-box mt-1 px-2 py-1 font-form text-label">
-      <div>Suggested by the model, from a web search: {r.name} {SOURCE_WORDS[r.status] ?? r.status}.</div>
+      <div>Suggested by the model, from a web search: for {r.name}, {SOURCE_WORDS[r.status] ?? r.status}.</div>
       {r.evidence && <div>{r.evidence}</div>}
       {r.links?.length > 0 && (
         <ul>

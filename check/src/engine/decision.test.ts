@@ -38,7 +38,7 @@ describe('web check through the model', () => {
     const after = read([file, verify(result('not_found'))])
     expect(after.checked.handlingLowered).toBe(true)
     expect(after.checked.handling).toContain('hold')
-    expect(after.checked.modelReasons[0]).toBe("We searched the web for the 2 named sources and found 1 saying this, and couldn't find Tom Hale saying it.")
+    expect(after.checked.modelReasons[0]).toBe("We searched news headlines and Wikipedia for the 2 named sources and found 1 reported saying this, and couldn't find Tom Hale at all.")
     expect(after.decision.outcome).toBe('hold')
     expect(after.checked.standing).toBe(before.focus.standing)
   })

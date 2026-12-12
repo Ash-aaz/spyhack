@@ -88,7 +88,7 @@ function ModelDescription({ x, hasText }: { x: NonNullable<ReportAnalysis['repor
     <section className="machine-box mx-4 mt-3 flex gap-3 px-3 py-2">
       {x.thumb && <img src={x.thumb} alt="Thumbnail of the uploaded image" className="h-20 w-auto border border-dashed border-machine" />}
       <div>
-        <div className="label">Description by the model{x.model ? ` (${x.model})` : ''}, which our rules don't use</div>
+        <div className="label">{x.model?.startsWith('none') ? 'Description from the page, read directly by our server, which our rules don\'t use' : `Description by the model${x.model ? ` (${x.model})` : ''}, which our rules don't use`}</div>
         <p>{x.description || '[the model gave no description]'}</p>
         {x.caption && <p className="label">Caption given by the analyst: {x.caption}</p>}
         {(x.title || x.date) && <p className="label">{[x.title && `Title: ${x.title}`, x.date && `Date: ${x.date}`].filter(Boolean).join('. ')}</p>}

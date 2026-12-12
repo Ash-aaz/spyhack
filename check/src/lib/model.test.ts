@@ -44,7 +44,7 @@ describe('model endpoint', () => {
     const slow = (_u: string, init?: RequestInit) => new Promise<Response>((_res, rej) => init?.signal?.addEventListener('abort', () => rej(new Error('aborted'))))
     const reply = await callModel({ task: 'extract' }, slow, 20)
     expect(reply.ok).toBe(false)
-    if (!reply.ok) expect(reply.reason).toContain('45 seconds')
+    if (!reply.ok) expect(reply.reason).toContain('25 seconds')
   })
   it('refuses files that are too big or of the wrong type', () => {
     expect(fileProblem('image/png', 4 * 1024 * 1024)).toContain('3 MB')
