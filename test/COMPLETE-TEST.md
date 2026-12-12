@@ -1,5 +1,7 @@
 # ECHO complete test
 
+**Since 17:30 on 12 December, sections 3 and 4 (Check and Response) no longer apply to the live site, since Registry is the only desk; they are kept here for the code that is still in the repo.**
+
 One pass through everything the site does, using the documents in this folder. Allow 25 minutes for one person, or 10 with three people taking a desk each. Site: https://spyhack-liart.vercel.app/
 
 **How to record a result:** write P (pass), F (fail) or S (skipped) beside each number, and for an F write what you saw. Send fails to CLA or add them to issue #34.

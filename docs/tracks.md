@@ -12,6 +12,18 @@ Cash amounts are per team. The guide says the top five teams in the main challen
 
 **Our strongest cash opportunity is Intelligence Evolved.** Both top places pay cash, and Registry already demonstrates the highest-ranked criterion, a working demo. The clearest way to improve the pitch is to measure whether people make a better decision with Registry.
 
+## Two-minute showcase
+
+Use one row per pitch. Preload its exercise and the corresponding desk in separate tabs. Keep the demo on fictional records. Save extra inputs, corrections and model requests for questions if time is short.
+
+| Challenge | 0:00–0:12 · lead | 0:12–0:57 · live decision | 0:57–1:23 · architecture | 1:23–1:50 · result |
+| --- | --- | --- | --- | --- |
+| Intelligence Evolved | Roshan asks whether to warn staff. | [Add 10 copies, then add E-025](https://spyhack-liart.vercel.app/registry/?demo=1). | Ash explains local reference tracing, optional Gemini quotations and approval. | Oliver shows why all six paragraphs held until a new statement arrived. |
+| No Time to Lie | Ash asks whether to repeat the headline. | [Select ANON, then trace all five reports](https://spyhack-liart.vercel.app/check/?demo=1). | Oliver explains sentence rules, media review and corrections. | Roshan explains the false alarms and why an editor checks names. |
+| From Manchester with Love | Oliver asks which file needs help first. | [Review C-002 and choose R-026](https://spyhack-liart.vercel.app/response/?demo=1). | Roshan explains local grouping by sender, site and wording, optional Gemini review and local approval. | Ash gives the second blind result and explains why related files can remain separate. |
+
+Stop at two minutes even if a judge offers another example. The rest of the three-minute slot is for questions.
+
 ## Intelligence Evolved · Registry
 
 > Twenty-two reports mention a break-in. How many independent sources can we trace?
@@ -40,11 +52,11 @@ Technical execution comes first. In the [second blind test](evaluation/response-
 
 **Blast from the Past** gives us a question that works across all three desks. When one story travels through many hands, who actually witnessed it? Repeated reports can increase the reach of a claim without making it more credible.
 
-**Live question for Registry.** Open the full desk and choose **Ask the analyst** in the bottom right. Try “Is the portal breach confirmed?” Open the cited record and check the quotation. If Gemini is unavailable, use the labelled local case notes. Keep the ten-copy test as the main demonstration.
+**Live question for Registry.** Choose **Show the evidence** or [open the full workspace](https://spyhack-liart.vercel.app/registry/?view=desk). Select **Ask the analyst** in the bottom right, then “Is the portal breach confirmed?” Only **Ask Gemini** shares the question and eligible case material with Google. Check the answer against the cited record. If Gemini is unavailable, use the labelled local case notes. Keep the ten-copy test as the main demonstration.
 
 **If a judge offers a new detail**, type it into the chat and choose **File locally**. Supply a fictional source, check the original wording and choose **File unverified**. Open the new record to review it. Filing a report alone cannot establish the breach. For another story, open **Open cases** and start **Linden Crossing, 1962**. Check the border closure rumour against the signal log and the customs desk report.
 
-Allow **three minutes including questions**. Aim for 2 minutes 15 seconds of demonstration. Use fictional or public material and no real personal data. The guide lists **Most creative** and **Best presentation** as special awards shortlisted from challenge scores. Theme fit contributes to creativity. No cash amount is specified for either in the guide.
+Allow **three minutes including questions**. Aim to finish the pitch and live demonstration in **1 minute 50 seconds**, with a hard stop at two minutes. Use fictional or public material and no real personal data. The guide lists **Most creative** and **Best presentation** as special awards shortlisted from challenge scores. Theme fit contributes to creativity. No cash amount is specified for either in the guide.
 
 ## Sources
 

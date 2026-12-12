@@ -77,6 +77,11 @@ async function onScreen(locator, description) {
   assert(fraction >= 0.99, description + ' is clipped or requires scrolling')
 }
 
+async function openRecords(page, total) {
+  await page.getByRole('button', { name: 'Show the evidence', exact: true }).click()
+  await page.getByRole('button', { name: `Records (${total})`, exact: true }).click()
+}
+
 async function exercise(page) {
   const click = name => page.getByRole('button', { name, exact: true }).click()
   const tab = name => page.getByRole('tab', { name, exact: true }).click()
@@ -85,8 +90,8 @@ async function exercise(page) {
   const graph = page.locator('.react-flow')
   const brief = page.getByRole('article', { name: 'Intelligence brief' })
   const approval = brief.getByRole('button', { name: 'Approve brief' })
-  const selected = page.locator('button[aria-current="true"]')
   const inbox = page.locator('aside').filter({ has: page.getByRole('heading', { name: 'Inbox' }) })
+  const inboxRecord = id => inbox.getByRole('button', { name: new RegExp('^' + id + '\\b') })
   const checkCounts = async (first, second, total) => {
     assert.equal(await inbox.getByRole('listitem').count(), total, 'Inbox records')
     for (const [index, expected] of [first, second].entries()) {
@@ -99,8 +104,9 @@ async function exercise(page) {
     }
   }
   const checkSelected = async id => {
-    assert.match(await selected.innerText(), new RegExp('^' + id + '\\b'))
-    await onScreen(selected, id + ' in the inbox')
+    assert.equal(await inbox.locator('button[aria-current="true"]').count(), 1, 'One selected record')
+    assert.equal(await inboxRecord(id).getAttribute('aria-current'), 'true', id + ' selected')
+    await onScreen(inboxRecord(id), id + ' in the inbox')
   }
   const paragraphs = async () => {
     const text = await brief.locator('section > .record-text').allTextContents()
@@ -121,8 +127,21 @@ async function exercise(page) {
   await click('Stack copies')
   await tab('Item')
   await page.getByText(/Select a record in the inbox/).waitFor()
-  await inbox.getByRole('button', { name: /^E-017\b/ }).click()
+  await inboxRecord('E-017').click()
   await page.getByRole('article').getByRole('button', { name: /, open E-001$/ }).first().press('Enter')
+  await checkSelected('E-001')
+  const article = page.getByRole('article', { name: 'Record E-001', exact: true })
+  const headline = 'Northbridge staff portal may have been compromised'
+  await onScreen(inboxRecord('E-001').getByText('Wire North', { exact: true }), 'Inbox sender')
+  await onScreen(inboxRecord('E-001').getByText(headline, { exact: true }), 'Inbox subject')
+  await onScreen(article.getByRole('heading', { name: headline, exact: true }), 'Article headline')
+  await onScreen(article.getByText('Wire North', { exact: true }), 'Article sender')
+  const references = article.locator('details').filter({ hasText: 'Recorded references (1)' })
+  assert.equal(await references.evaluate(element => element.open), false, 'References start collapsed')
+  await references.getByText('Recorded references (1)', { exact: true }).click()
+  await references.getByRole('button', { name: 'E-003', exact: true }).click()
+  await checkSelected('E-003')
+  await inboxRecord('E-001').click()
   await checkSelected('E-001')
   await click('Exclude from assessment')
   await checkCounts([21, 0, 1], [1, 1, 0], 24)
@@ -170,6 +189,7 @@ async function exercise(page) {
   await click('Save edit')
   await approval.click()
   await page.reload()
+  await openRecords(page, 35)
   await tab('Brief')
   assert.match(await brief.getByRole('status').innerText(), /Approved by/)
   assert.match((await paragraphs())[5], /Verify the replacement notice with the registry/)
@@ -194,7 +214,7 @@ async function exercise(page) {
   await field.fill('Ask the service desk about the article copied in E-002.')
   await click('Save edit')
   await approval.click()
-  await inbox.getByRole('button', { name: /^E-002\b/ }).click()
+  await inboxRecord('E-002').click()
   await click('Exclude from assessment')
   await tab('Brief')
   await brief.getByText('E-002 [excluded]', { exact: true }).waitFor()
@@ -246,6 +266,7 @@ async function exercise(page) {
     localStorage.setItem('echo-log-v1', JSON.stringify(log))
   })
   await page.reload()
+  await openRecords(page, 25)
   await inbox.waitFor()
   await checkCounts([22, 1, 1], [1, 1, 0], 25)
   assert.match(await action.innerText(), /Caution staff/)
@@ -265,6 +286,7 @@ async function exercise(page) {
   await checkCounts([23, 2, 2], [1, 1, 0], 27)
   assert.match(await action.innerText(), /Warn staff that the portal may be compromised/)
   await page.reload()
+  await openRecords(page, 27)
   await inbox.waitFor()
   await checkCounts([23, 2, 2], [1, 1, 0], 27)
   await click('Reset case')
@@ -274,7 +296,7 @@ async function exercise(page) {
   await form()
   await text.fill('Our review confirmed the staff portal was compromised.')
   await file.click()
-  const record = inbox.getByRole('button', { name: /^E-026\b/ })
+  const record = inboxRecord('E-026')
   const review = page.getByRole('combobox', { name: 'Review Alleged portal compromise for E-026' })
   await record.click()
   assert.equal(await review.inputValue(), 'unverified')
@@ -282,6 +304,7 @@ async function exercise(page) {
   await review.selectOption({ label: 'Direct support' })
   await checkCounts([23, 2, 2], [1, 1, 0], 25)
   await page.reload()
+  await openRecords(page, 25)
   await record.click()
   assert.equal(await review.inputValue(), 'direct')
   await checkCounts([23, 2, 2], [1, 1, 0], 25)
@@ -337,6 +360,7 @@ try {
     try {
       const suite = !offline && width === 1280
       await page.goto(offline ? offlineFile.href : suite ? origin + '/registry/' : origin)
+      await openRecords(page, 24)
       if (offline) await checkStandaloneFile(page)
       else await page.evaluate(() => document.fonts.ready)
       const nav = page.getByRole('navigation', { name: 'Desks' })
