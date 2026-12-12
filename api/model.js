@@ -10,6 +10,7 @@ const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydr
 const MAX_RECORDS = 80
 const MAX_RECORD_CHARS = 4000
 const MAX_MEDIA_CHARS = 4_300_000 // base64, about 3 MB of file
+const MAX_PAGE_CHARS = 2_500_000
 const MEDIA = /^(image\/(png|jpeg|webp|heic|heif)|video\/(mp4|webm|mpeg|mov|quicktime|3gpp)|audio\/(mpeg|mp3|wav|x-wav|ogg|webm|aac|flac|m4a|mp4))$/
 
 const DATA_RULE =
@@ -51,14 +52,35 @@ function publicUrl(raw) {
   if (PRIVATE_HOST.test(u.hostname) || !u.hostname.includes('.')) throw new Refuse('That address is not on the public web.')
   return u
 }
+async function readPage(body) {
+  if (!body) return ''
+  const decoder = new TextDecoder()
+  let text = ''
+  // Returning from the loop cancels the stream. Decode in small blocks even
+  // when the transport delivers the entire response in one large chunk.
+  const block = 64 * 1024
+  for await (const chunk of body) {
+    for (let i = 0; i < chunk.length; i += block) {
+      const part = decoder.decode(chunk.subarray(i, i + block), { stream: true })
+      const remaining = MAX_PAGE_CHARS - text.length
+      if (part.length >= remaining) return text + part.slice(0, remaining).replace(/[\uD800-\uDBFF]$/, '')
+      text += part
+    }
+  }
+  return text + decoder.decode()
+}
+
 async function get(url, ms = 9000) {
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), ms)
   try {
     const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ECHO-Check/1.0)', Accept: 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.5' } })
     publicUrl(r.url) // a redirect must not lead somewhere private
-    if (!r.ok) return { ok: false, status: r.status, text: '' }
-    const text = (await r.text()).slice(0, 2_500_000)
+    if (!r.ok) {
+      await r.body?.cancel().catch(() => {})
+      return { ok: false, status: r.status, text: '' }
+    }
+    const text = await readPage(r.body)
     return { ok: true, status: r.status, text, type: r.headers.get('content-type') ?? '', url: r.url }
   } catch (e) {
     if (e instanceof Refuse) throw e
