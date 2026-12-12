@@ -5,7 +5,7 @@ export function closeInstructions(event: { currentTarget: HTMLElement }) {
   const guide = event.currentTarget.closest<HTMLDetailsElement>('.desk-help')
   if (!guide?.open) return
   guide.open = false
-  guide.querySelector('summary')?.focus({ preventScroll: true })
+  guide.querySelector('summary')?.focus()
 }
 
 export function guideKey(event: { key: string, currentTarget: HTMLElement }) {

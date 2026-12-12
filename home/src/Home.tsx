@@ -6,7 +6,7 @@ const built = new Set((import.meta.env.VITE_DESKS ?? 'registry,check,response').
 const desks = [
   { id: 'response', name: 'Response', purpose: 'Prioritise suspicious messages and draft a staff warning.' },
   { id: 'registry', name: 'Registry', purpose: 'Trace repeated claims to their sources and write a brief.' },
-  { id: 'check', name: 'Check', purpose: 'Check who a story relies on before you share it.' },
+  { id: 'check', name: 'Check', purpose: 'See who a story quotes and decide whether to share it.' },
 ]
 const demo = built.has('registry') ? 'registry' : desks.find(d => built.has(d.id))?.id
 
@@ -45,7 +45,7 @@ export default function Home() {
                 <li><strong>2. Try a case</strong>Select a desk’s <strong>Tutorial</strong> for a guided example. To use your own fictional records, open the desk and select <strong>Add</strong>.</li>
                 <li><strong>3. Review the result</strong>Use <strong>Read</strong> to inspect the sources. Choose <strong>Decide</strong> to review the warning, brief or source sheet before sharing it.</li>
               </ol>
-              <p className="help-note">Each desk keeps its own cases in this browser. Use public or fictional material and leave out personal details.</p>
+              <p className="help-note">Each desk stores its own cases in this browser. Switching desks leaves your case where you started it. Use public or fictional material.</p>
               {demo && <a className="help-link" href={'./' + demo + '/?demo=1'}>Try the guided example</a>}
             </aside>
           </details>
@@ -58,7 +58,7 @@ export default function Home() {
             <p>ECHO helps analysts decide what needs attention, what the evidence supports and what to tell staff.</p>
             {demo && <div className="cover-call">
               <a className="cover-start" href={'./' + demo + '/?demo=1'}>Start guided demo</a>
-              <span>{demo === 'registry' ? 'Trace a rumour in Registry.' : 'Try a fictional case.'} No files needed.</span>
+              <span>{demo === 'registry' ? 'Trace a rumour in Registry.' : 'Try a fictional case.'}<br />No files needed.</span>
             </div>}
           </div>
           {demo === 'registry' && <SourceTrace />}

@@ -1,3 +1,6 @@
+.summary-header .header-tutorial { display: none; }
+.registry-summary .step-link { text-decoration: none; }
+.registry-summary .step-link[aria-current] { font-weight: 600; text-decoration: underline; }
 /* Keep the full Registry workspace available for evidence and editing. */
 .registry-summary .summary-hint { margin-top: 24px; }
 @media screen and (min-width: 1024px) {
@@ -24,13 +27,15 @@
   .summary-header > nav .btn:first-child { font-size: 26px; font-weight: 600; letter-spacing: -.045em; }
   .summary-header > nav .btn:hover { text-decoration: underline; text-underline-offset: 4px; }
   .summary-header > nav [aria-current] { font-weight: 600; text-decoration: underline 2px; text-underline-offset: 6px; }
-  .summary-header > .desk-help { margin-right: var(--edge); }
+  .summary-header .header-tutorial { display: block; margin: 0 var(--edge) 14px 28px; font-weight: 500; font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
+  .registry-summary .step-tutorial { display: none; }
   .summary-header > nav, .summary-header > .desk-help { margin-bottom: 14px; }
   .registry-summary > main { width: min(706px, 100% - 48px); padding: clamp(28px, 6vh, 62px) 0 48px; }
   .registry-summary > main > div { padding: 0; border: 0; }
   .registry-summary nav[aria-label="Steps"] { gap: 28px; }
-  .registry-summary nav[aria-label="Steps"] [aria-current] { flex: 1; text-align: left; border-bottom: 2px solid var(--color-folder); padding-bottom: 10px; color: var(--color-desk); font-size: 17px; }
-  .registry-summary nav[aria-label="Steps"] [aria-current="step"] { border-color: var(--color-ink); color: var(--color-ink); }
+  .registry-summary nav[aria-label="Steps"] .step-link { flex: 1; text-decoration: none; text-align: left; border-bottom: 2px solid var(--color-folder); padding-bottom: 10px; color: var(--color-desk); font-size: 17px; }
+  .registry-summary nav[aria-label="Steps"] .step-link[aria-current="step"] { border-color: var(--color-ink); color: var(--color-ink); }
+  .registry-summary nav[aria-label="Steps"] .step-link:hover { text-decoration: underline; text-underline-offset: 4px; }
   .registry-summary .summary-question { font-size: 20px; line-height: 1.35; margin-bottom: 12px; }
   .registry-summary h1 { letter-spacing: -.035em; }
   .registry-summary main .btn-primary { min-height: 48px; font: 600 17px/24px var(--font-form); padding: 10px 24px; }
