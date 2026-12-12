@@ -36,6 +36,8 @@ export default function App() {
   // The desk opens on a short summary. The full workspace is one press away, or at ?view=desk.
   const [detail, setDetail] = useState(() => new URLSearchParams(location.search).get('view') === 'desk')
   const [step, setStep] = useState<'add' | 'read' | 'decide'>('read')
+  // The record list is one press away, so the desk opens on the trace and the findings only.
+  const [records, setRecords] = useState(false)
   const [chatSession, setChatSession] = useState(0)
   const findings = useRef<HTMLElement>(null)
   const desk = useRef<HTMLElement>(null)
@@ -215,6 +217,7 @@ export default function App() {
           {echo.custom ? echo.caseFile.question : 'Assess the staff portal warning'}
         </h1>
         <button type="button" className="btn btn-small" onClick={() => setDetail(false)}>Summary</button>
+        <button type="button" className="btn btn-small" aria-pressed={records} onClick={() => setRecords(!records)}>{records ? 'Hide records' : `Records (${echo.current.derived.items.length})`}</button>
         <button type="button" className="btn btn-small" aria-haspopup="dialog" aria-expanded={shelfOpen} onClick={() => {
           setConfirmReset(false)
           setShelfOpen(true)
@@ -249,8 +252,8 @@ export default function App() {
       </header>
 
       {dialogs}
-      <main key={caseNumber} className="app-main grid min-h-0 flex-1 grid-cols-[270px_minmax(0,1fr)_360px] gap-2 p-2">
-        <Inbox echo={echo} selected={selected} onSelect={open} />
+      <main key={caseNumber} className={`app-main grid min-h-0 flex-1 gap-2 p-2 ${records ? 'grid-cols-[270px_minmax(0,1fr)_360px]' : 'grid-cols-[minmax(0,1fr)_360px]'}`}>
+        {records && <Inbox echo={echo} selected={selected} onSelect={open} />}
 
         <section ref={desk} className="flex min-h-0 flex-col">
           <div role="tablist" aria-label="Registry desk" className="no-print flex">

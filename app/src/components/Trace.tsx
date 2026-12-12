@@ -5,7 +5,7 @@ import { matchClaims } from '../engine/assess'
 import { shortDtg } from '../engine/dtg'
 import type { Echo } from '../state/useEcho'
 import { IdLink } from './common'
-import { GHOST_H, H, layoutTrace, W, type GhostNode, type SlipNode, type TraceEdge } from './traceLayout'
+import { GHOST_H, H, layoutTrace, W, type GhostNode, type SlipNode, type TraceEdge, MAX_FANNED_COPIES } from './traceLayout'
 
 type SlipData = SlipNode & { selected: boolean; expanded: boolean; toggle: () => void; exclusion?: { at: string; initials: string } }
 
@@ -300,7 +300,9 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
       )}
       <div className="flex flex-wrap items-center gap-2 border-t border-ink bg-sheet p-2">
         <span className="label min-w-28 flex-1">
-          {fanned ? 'Drag to pan. Select a copy to read it.' : echo.custom && !finding.links.length
+          {fanned && layout.undrawn
+            ? `Showing the first ${MAX_FANNED_COPIES} copies. The other ${layout.undrawn} are counted on the stack but not drawn, which keeps the page responsive.`
+            : fanned ? 'Drag to pan. Select a copy to read it.' : echo.custom && !finding.links.length
             ? 'No written references found. Records may still share a source. English rules only, without outside verification.'
             : layout.edges.length ? 'Select a slip or line to inspect it.' : 'Separate records have no recorded link.'}
         </span>
