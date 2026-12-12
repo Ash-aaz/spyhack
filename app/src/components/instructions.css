@@ -2,9 +2,9 @@
 .desk-help { display: none; }
 @media screen and (min-width: 1024px) {
   :root { --help-width: clamp(330px, 28vw, 380px); }
-  :is(.cover, .app-shell, .shell):has(.desk-help[open]) { padding-right: var(--help-width); }
-  .desk-help { display: block; flex-shrink: 0; margin-left: auto; }
-  .desk-help > summary, .desk-help button, .desk-help a {
+  .app-shell:has(.desk-help[open]) { padding-right: var(--help-width); }
+  .desk-help { display: block; flex-shrink: 0; margin-left: auto; margin-right: 24px; }
+  .desk-help > summary, .desk-help button {
     color: inherit;
     font: 500 17px/1.4 "IBM Plex Sans", sans-serif;
     text-decoration: underline;
@@ -14,7 +14,7 @@
   }
   .desk-help > summary { list-style: none; }
   .desk-help > summary::-webkit-details-marker { display: none; }
-  .desk-help > summary:hover, .desk-help button:hover, .desk-help a:hover,
+  .desk-help > summary:hover, .desk-help button:hover,
   .desk-help[open] > summary { text-decoration-thickness: 2px; }
   .desk-help > aside {
     position: fixed;

@@ -4,7 +4,6 @@ import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, sep } from 'node:path'
-import { checkDesktopInstructions } from './desktop-instructions.mjs'
 import { checkRegistry } from './registry-intake-smoke.mjs'
 import { checkIntake } from './check-intake-smoke.mjs'
 import { checkResponse } from '../response/scripts/check-response.mjs'
@@ -81,10 +80,7 @@ async function desk(name, run) {
 }
 
 try {
-  await Promise.all([
-    desk('Registry', checkRegistry), desk('Check', checkIntake), desk('Response', checkResponse),
-    desk('Desktop instructions', checkDesktopInstructions),
-  ])
+  await Promise.all([desk('Registry', checkRegistry), desk('Check', checkIntake), desk('Response', checkResponse)])
   for (const [width, height] of [[1280, 720], [390, 844], [320, 640]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' })
     page.setDefaultTimeout(5000)
@@ -188,7 +184,6 @@ try {
     await fits()
     await click('Open Registry')
     await click('Show the evidence')
-    await click('Records (24)')
     assert.match(await text(), /24 items/)
     await button('Show 20 copies of E-001').press('Enter')
     await button('Hide 20 copies of E-001').waitFor()

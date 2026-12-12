@@ -91,7 +91,7 @@ export function ResponseDemo({ onExit }: { onExit: () => void }) {
               </div>
               <p>{template(first)}</p>
             </div>
-            <p className="rd-next">Open Response to return to your current file. Choose <strong>Staff warning</strong> to check its draft. Approval sends nothing.</p>
+            <p className="rd-next">On the full desk, choose <strong>Staff warning</strong> to check the draft. Approval stays local. Nothing is sent.</p>
           </>
         )}
       </section>

@@ -1,3 +1,5 @@
+> **Current scripts are in [`docs/submission/`](submission/).** The pitch tables, submission texts and question answers there follow today's Add, Read, Decide layout and the dry runs in [`larp.md`](../larp.md). The button names and steps in this file predate that layout change, so use this file for background and ideas only.
+
 # ECHO: what is going on, and what to say in each pitch
 
 **SpyHack 2026, Manchester, Saturday 12 December.** Updated **16:41 GMT** for the AI disclosure. See [the three entries](tracks.md) for the judging criteria and prize order.

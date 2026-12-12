@@ -114,29 +114,3 @@
 .page > .flex.p-3 { padding: 0; gap: 28px; }
 .stepper + .add-step { margin: 0; }
 @media print { .page { width: auto; margin: 0; padding: 0; border: 0; background: none; } .banner { color: var(--color-ink); padding: 0 0 8px; } }
-
-/* Show the starting choices, example and first action together on a laptop. */
-.check-intro { margin-top: 8px; }
-@media screen and (min-width: 1024px) {
-  .app-shell { background: var(--color-sheet); }
-  .banner { background: var(--color-desk); justify-content: center; font-size: 14px; line-height: 20px; padding: 4px 16px; }
-  .check-header { width: min(960px, 100% - 48px); margin: auto; padding: 18px 0; border-bottom-color: var(--color-desk); }
-  .desks { align-items: center; gap: 28px; font-size: 17px; }
-  .desks > a:first-child { font-size: 26px; line-height: 1.1; font-weight: 600; letter-spacing: -.045em; }
-  .desks [aria-current] { text-underline-offset: 6px; }
-  .more-menu > summary { border: none; padding: 2px 0; font-weight: 600; font-size: 17px; }
-  .check-header .check-name { font-size: 16px; font-weight: 400; color: var(--color-desk); }
-  .page { padding: 0; border: none; width: min(706px, 100% - 48px); margin-top: clamp(28px, 6vh, 62px); }
-  .page:has(> .read-grid), .page.print-flow { width: min(960px, 100% - 48px); }
-  .stepper { gap: 28px; font-size: 17px; }
-  .stepper li { flex: 1; }
-  .stepper button { text-align: left; width: 100%; font-weight: 500; border-bottom: 2px solid var(--color-folder); padding: 0 0 10px; }
-  .stepper button:disabled { opacity: 1; color: var(--color-desk); }
-  .stepper button span, .stepper button[aria-current] span { border: none; width: auto; font-size: 15px; background: none; color: inherit; }
-  .step-title { font-size: 36px; line-height: 1.12; letter-spacing: -.035em; }
-  .add-step { gap: 18px; }
-  .add-step .check-paste textarea { min-height: 96px; max-height: 26vh; height: 14vh; font: 400 17px/1.45 var(--font-form); }
-  .add-card, .add-card form { gap: 12px; }
-  .add-actions .btn-primary { min-height: 46px; }
-  .add-actions .btn-primary:disabled { border-color: var(--color-desk); color: var(--color-desk); background: var(--color-sheet); }
-}

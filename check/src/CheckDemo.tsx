@@ -36,7 +36,7 @@ export function CheckDemo({ onExit }: { onExit: () => void }) {
     <article className="guide">
       <header className="guide-heading">
         <h1 ref={title} tabIndex={-1}>The practice reports are unavailable</h1>
-        <p>Open Check and add a report to inspect its sources.</p>
+        <p>Open Check to inspect a report in the Reading tab.</p>
       </header>
       <footer className="guide-actions"><button type="button" className="guide-primary" onClick={onExit}>Open Check</button></footer>
     </article>
@@ -49,11 +49,11 @@ export function CheckDemo({ onExit }: { onExit: () => void }) {
   const steps = [
     {
       title: 'Would you repeat this warning?',
-      intro: 'You are the duty press officer. Select the line that cites an unnamed source.',
+      intro: 'You are the duty press officer. In Reading, select the line that cites an unnamed source.',
     },
     {
       title: 'The correspondent is unnamed',
-      intro: `See why this sentence carries the ${CLS_TAG[reading.cls]} mark. Can the other reports confirm the story?`,
+      intro: `Reading shows why this sentence carries the ${CLS_TAG[reading.cls]} mark. Can the other reports confirm the story?`,
       action: `Trace all ${count} reports`,
     },
     {

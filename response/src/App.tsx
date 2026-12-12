@@ -1,4 +1,3 @@
-import { closeInstructions, guideKey } from '../../tutorial/instructions'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { changeTutorial, inTutorial } from '../../tutorial/navigation'
 import { ResponseDemo } from './ResponseDemo'
@@ -159,22 +158,6 @@ export default function App() {
         <div className="banner">Fictional exercise</div>
         <div className="masthead">
           <DeskNav confirmLeave={unsaved ? href => setModal({ kind: 'leave', href }) : undefined} />
-          <details className="desk-help" onKeyDown={guideKey}>
-            <summary>Instructions</summary>
-            <aside aria-label="Response instructions">
-              <div className="help-heading">
-                <h2>Response guide</h2>
-                <button type="button" onClick={closeInstructions} aria-label="Close instructions">Close</button>
-              </div>
-              <ol>
-                <li><strong>1. Add reports</strong>Try the example or paste one report per paragraph. For a file, choose <strong>Review reports</strong> and check the count.</li>
-                <li><strong>2. Read the evidence</strong>Choose Show the evidence. Compare <strong>Review first</strong> with <strong>Most reported</strong>. Open a report number to see what the person did.</li>
-                <li><strong>3. Decide what to send</strong>Check the cited reports in the staff warning. Edit the wording, then approve locally to copy it. You decide who receives it.</li>
-              </ol>
-              <p className="help-note">Check other files for related reports. Named cases stay in this browser. Practice edits clear on reload.</p>
-              <button type="button" className="help-link" onClick={() => tutorial(true)}>Start tutorial</button>
-            </aside>
-          </details>
           <details className="more" ref={more} onKeyDown={e => { if (e.key === 'Escape') closeMenu() }}
             onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
             <summary>More</summary>
@@ -215,7 +198,6 @@ export default function App() {
             {file.override
               ? <p className="pencil grouping">You chose {file.override.level.toLowerCase()} urgency. {file.override.note}</p>
               : <p className="machine grouping">{why}{subject ? <> in <bdi>“{subject}”</bdi></> : <> in {reason.report.id}</>}.</p>}
-            {!expanded && <p>Check the original report before approving the draft warning. Nothing is sent automatically.</p>}
             <div className="cluster">
               {!expanded && <button className="btn primary" onClick={warn}>Review warning</button>}
               <button className="link" aria-expanded={expanded} aria-controls="evidence"

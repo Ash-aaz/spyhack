@@ -137,7 +137,7 @@ export function Intake({ check, onFiled, mode }: { check: Check; onFiled: (id: s
             <span>Link to the report</span>
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
           </label>
-          <p className="note machine">Our server reads the linked page directly. If the page is unavailable, choose Paste text instead.</p>
+          <p className="note machine">We send the link to our server, which reads the page itself and doesn't keep it. Pasted text never leaves this browser.</p>
           <div className="add-actions">
             <button type="button" className="btn btn-primary" disabled={!!busy || !url.trim()} onClick={readLink}>
               Read it
@@ -161,7 +161,7 @@ export function Intake({ check, onFiled, mode }: { check: Check; onFiled: (id: s
               <input value={caption} disabled={!!busy} onChange={(e) => setCaption(e.target.value)} />
             </label>
           )}
-          <p className="note machine">Our server reads the text in a PDF. For a scan, paste the text instead. Images, clips and their captions go to Google’s Gemini when you choose Read it.</p>
+          <p className="note machine">We send an image or clip to Google's Gemini model to read it. A PDF is sent to our server, which reads its text and doesn't keep the file. A scanned PDF with no text layer comes back empty, so paste the text instead. Pasted text never leaves this browser.</p>
           <div className="add-actions">
             <button type="button" className="btn btn-primary" disabled={!!busy || !file} onClick={readFile}>
               Read it

@@ -1,13 +1,19 @@
-import { closeInstructions, guideKey } from '../../tutorial/instructions'
 import { TeamPhotos } from './TeamPhotos'
 import './cover.css'
 
 const built = new Set((import.meta.env.VITE_DESKS ?? 'registry,check,response').split(',').filter(Boolean))
 const desks = [
-  { id: 'response', name: 'Response', purpose: 'Prioritise suspicious messages and draft a staff warning.' },
-  { id: 'registry', name: 'Registry', purpose: 'Trace repeated claims to their sources and write a brief.' },
-  { id: 'check', name: 'Check', purpose: 'See who a story quotes and decide whether to share it.' },
+  { id: 'response', name: 'Response', purpose: 'Decide which staff report needs attention first.' },
+  { id: 'registry', name: 'Registry', purpose: 'Trace a claim to its sources and write a brief.' },
+  { id: 'check', name: 'Check', purpose: 'Check a claim in a document, link, image or clip.' },
 ]
+// One desk is entered in three challenges, so the cover says how it answers each of them.
+const CHALLENGES = [
+  { name: 'Intelligence Evolved', answer: 'It covers analysis, dissemination and feedback, since it traces a claim to its sources, shows which reports are copies and writes a brief that cites its evidence.' },
+  { name: 'No Time to Lie', answer: 'It shows when a story that many reports repeat comes from one source, and it works on reports you paste or upload yourself.' },
+  { name: 'From Manchester with Love', answer: 'It answers NCSC problem AI3 by grouping related reports about an incident and keeping every AI suggestion open to challenge by the analyst.' },
+]
+
 const demo = built.has('registry') ? 'registry' : desks.find(d => built.has(d.id))?.id
 
 function SourceTrace() {
@@ -33,43 +39,26 @@ export default function Home() {
         <div className="cover-mast">
           <TeamPhotos variant="wordmark" />
           <span>Northbridge</span>
-          <details className="desk-help" onKeyDown={guideKey}>
-            <summary>How to use ECHO</summary>
-            <aside aria-label="ECHO instructions">
-              <div className="help-heading">
-                <h2>ECHO guide</h2>
-                <button type="button" onClick={closeInstructions} aria-label="Close instructions">Close</button>
-              </div>
-              <ol>
-                <li><strong>1. Choose a task</strong>Use <strong>Response</strong> for suspicious messages, <strong>Registry</strong> for repeated claims or <strong>Check</strong> for a story you might share.</li>
-                <li><strong>2. Try a case</strong>Select a desk’s <strong>Tutorial</strong> for a guided example. To use your own fictional records, open the desk and select <strong>Add</strong>.</li>
-                <li><strong>3. Review the result</strong>Use <strong>Read</strong> to inspect the sources. Choose <strong>Decide</strong> to review the warning, brief or source sheet before sharing it.</li>
-              </ol>
-              <p className="help-note">Each desk stores its own cases in this browser. Switching desks leaves your case where you started it. Use public or fictional material.</p>
-              {demo && <a className="help-link" href={'./' + demo + '/?demo=1'}>Try the guided example</a>}
-            </aside>
-          </details>
         </div>
       </header>
       <main className="cover-page">
         <section className="cover-intro">
           <div>
-            <h1>Which reports<br /> should you act on?</h1>
-            <p>ECHO helps analysts decide what needs attention, what the evidence supports and what to tell staff.</p>
-            {demo && <div className="cover-call">
-              <a className="cover-start" href={'./' + demo + '/?demo=1'}>Start guided demo</a>
-              <span>{demo === 'registry' ? 'Trace a rumour in Registry.' : 'Try a fictional case.'}<br />No files needed.</span>
-            </div>}
+            <h1>Trace a report<br />to its source.</h1>
+            <p>{demo === 'registry'
+              ? 'Find out where a rumour about the staff portal started and decide what to tell your colleagues.'
+              : 'Work through a fictional case, then try it on your own records.'}</p>
+            {demo && <a className="cover-start" href={'./' + demo + '/?demo=1'}>Start guided demo</a>}
           </div>
           {demo === 'registry' && <SourceTrace />}
         </section>
         <section className="cover-desks" aria-labelledby="desks-title">
-          <h2 id="desks-title">Choose a desk</h2>
+          <h2 id="desks-title">{built.size > 1 ? 'Choose a desk' : 'Open the desk'}</h2>
           <ol>
-            {desks.map(({ id, name, purpose }) => (
+            {desks.filter(({ id }) => built.has(id)).map(({ id, name, purpose }) => (
               <li key={id} className="cover-row">
                 {built.has(id)
-                  ? <a className="cover-desk" href={'./' + id + '/'} aria-label={'Open ' + name}>{name}<span className="desk-arrow" aria-hidden="true">→</span></a>
+                  ? <a className="cover-desk" href={'./' + id + '/'} aria-label={'Open ' + name}>{name}</a>
                   : <span className="cover-desk">{name}</span>}
                 <span className="cover-purpose">{purpose}</span>
                 {built.has(id)
@@ -79,13 +68,24 @@ export default function Home() {
             ))}
           </ol>
         </section>
+        <section className="cover-desks" aria-labelledby="challenges-title">
+          <h2 id="challenges-title">How Registry answers each challenge</h2>
+          <ol>
+            {CHALLENGES.map(({ name, answer }) => (
+              <li key={name} className="cover-row">
+                <span className="cover-desk">{name}</span>
+                <span className="cover-purpose">{answer}</span>
+                <a className="cover-tutorial" href="./registry/" aria-label={'Open Registry for ' + name}>Open</a>
+              </li>
+            ))}
+          </ol>
+        </section>
         <footer className="cover-footer">
           <details>
             <summary>How to read the case files</summary>
             <p><strong>Black ink</strong> shows what the original records say. <span className="cover-machine">Violet</span> marks a suggestion. <em>Blue pencil</em> records an analyst’s decision.</p>
-            <p>Guided demos use fictional data and leave your work untouched. Select <strong>Add</strong> for your own fictional records. Each desk keeps separate cases in this browser.</p>
-            <p>Registry and Response can send records to Google’s Gemini for a second opinion. Check the quoted words before accepting anything. A match can’t prove a story is true.</p>
-            <p>PDFs go to the server for text extraction. Check can ask Gemini to read images and clips. The web check looks for named sources in public headlines and Wikipedia. Check the source before repeating a claim.</p>
+            <p>The guided demo uses fictional data and leaves your work untouched. Cases are kept in this browser. Choose <strong>New case</strong> to try public or fictional records and <strong>Open cases</strong> to switch between them.</p>
+            <p>Registry can send records to Google’s Gemini for a second opinion when you ask it to. Check the quoted words before accepting anything. A match can’t prove a story is true.</p>
           </details>
           <TeamPhotos variant="stamp" />
         </footer>

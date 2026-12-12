@@ -30,7 +30,6 @@ export async function checkRegistry(page, origin) {
   const heading = name => page.getByRole('heading', { level: 1 }).filter({ hasText: name }).waitFor()
   await page.goto(origin + '/registry/')
   await click('Show the evidence')
-  await click('Records (24)')
   await visible('24 items')
   await click('Add 10 copies')
   await visible('34 items')
