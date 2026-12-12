@@ -83,7 +83,7 @@ export default function Home() {
           <details>
             <summary>How to read the case files</summary>
             <p><strong>Black ink</strong> shows what the original records say. <span className="cover-machine">Violet</span> marks a suggestion. <em>Blue pencil</em> records an analyst’s decision.</p>
-            <p>Guided demos use fictional data and leave your work untouched. Each desk keeps separate cases in this browser. Select <strong>Add</strong> for your own fictional records. Cases stay separate across desks.</p>
+            <p>Guided demos use fictional data and leave your work untouched. Select <strong>Add</strong> for your own fictional records. Each desk keeps separate cases in this browser.</p>
             <p>Registry and Response can send records to Google’s Gemini for a second opinion. Check the quoted words before accepting anything. A match can’t prove a story is true.</p>
             <p>PDFs go to the server for text extraction. Check can ask Gemini to read images and clips. The web check looks for named sources in public headlines and Wikipedia. Check the source before repeating a claim.</p>
           </details>

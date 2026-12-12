@@ -52,7 +52,7 @@ export function RegistryDemo({ echo, onExit }: { echo: Echo; onExit: () => void 
             <div className="practice-advice">
               <h2>Suggested action</h2>
               <p>{assessment.judgement}</p>
-              <span>In Brief, select E-025 to inspect the original record before approving the wording.</span>
+              <span>This practice record stays in the demo. Open Registry to work on your own case and check the sources behind its brief.</span>
             </div>
           ) : (
             <div>

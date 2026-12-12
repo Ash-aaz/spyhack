@@ -167,11 +167,11 @@ export default function App() {
                 <button type="button" onClick={closeInstructions} aria-label="Close instructions">Close</button>
               </div>
               <ol>
-                <li><strong>1. Add reports</strong>Choose <strong>Try the example</strong> or paste one message per paragraph. For a file, choose <strong>Review reports</strong> and check the count before opening it.</li>
+                <li><strong>1. Add reports</strong>Try the example or paste one report per paragraph. For a file, choose <strong>Review reports</strong> and check the count.</li>
                 <li><strong>2. Read the evidence</strong>Choose Show the evidence. Compare <strong>Review first</strong> with <strong>Most reported</strong>. Open a report number to see what the person did.</li>
                 <li><strong>3. Decide what to send</strong>Check the cited reports in the staff warning. Edit the wording, then approve locally to copy it. You decide who receives it.</li>
               </ol>
-              <p className="help-note">Related reports can end up in different files. Check possible links before deciding. You can split or merge files and undo either decision.</p>
+              <p className="help-note">Check other files for related reports. Named cases stay in this browser. Practice edits clear on reload.</p>
               <button type="button" className="help-link" onClick={() => tutorial(true)}>Start tutorial</button>
             </aside>
           </details>

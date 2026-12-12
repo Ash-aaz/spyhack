@@ -98,7 +98,7 @@ export default function App() {
       <Banner fictional={fictional} />
       <header className="no-print check-header">
         <DeskSwitcher />
-        <span className="check-name">{hasReport && check.active ? check.active.name : ''}</span>
+        <span className="check-name">{hasReport && check.active && <span className="case-name">{check.active.name}</span>}</span>
         <details className="desk-help" onKeyDown={guideKey}>
           <summary>Instructions</summary>
           <aside aria-label="Check instructions">

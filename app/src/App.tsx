@@ -120,11 +120,11 @@ export default function App() {
                 <button type="button" onClick={closeInstructions} aria-label="Close instructions">Close</button>
               </div>
               <ol>
-                <li><strong>1. Add a case</strong>Start with the loaded example or select <strong>Add</strong>, then <strong>New case</strong>. Paste one report per paragraph or import JSON, CSV or a PDF with selectable text.</li>
-                <li><strong>2. Trace the claim</strong>Choose Show the evidence. In <strong>Trace</strong>, open a stack to inspect the copies. Select an Inbox record to grade its source and information separately.</li>
-                <li><strong>3. Decide what to say</strong>Choose <strong>Summary</strong> to come back. Under <strong>Decide</strong>, check the cited records. Select <strong>Download brief and evidence</strong> for a copy with the analyst log.</li>
+                <li><strong>1. Add a case</strong>Choose <strong>New case</strong> under <strong>Add</strong>. Paste one report per paragraph or import JSON, CSV or a text-based PDF.</li>
+                <li><strong>2. Trace the claim</strong>Choose Show the evidence. Open a stack to see the copies. Select an <strong>Inbox</strong> record to grade its source and information.</li>
+                <li><strong>3. Decide what to say</strong>Return to <strong>Summary</strong>. Choose <strong>Decide</strong>, open the brief and check the cited records before downloading it.</li>
               </ol>
-              <p className="help-note">A traced source is the earliest record Registry could find in your case. More copies tell you how far a claim travelled.</p>
+              <p className="help-note">A traced source is the earliest record found in this case. Check it before relying on it.</p>
               <button type="button" className="help-link" onClick={() => echo.startDemo()}>Start tutorial</button>
             </aside>
           </details>
@@ -177,7 +177,7 @@ export default function App() {
                     {f.short}: {count(f.mentions.length, 'report')}, {count(f.tracedOrigins, 'source')}.
                   </p>
                 ))}
-                <p className="summary-hint">Inspect the sources or choose Decide to review the brief. To use your own reports, choose Add.</p>
+                <p className="summary-hint">Choose Add for your own reports or Decide to review the brief.</p>
                 <div className="mt-6 flex flex-wrap items-center gap-6">
                   <button type="button" className="btn btn-primary" onClick={() => { setTab('trace'); setDetail(true) }}>Show the evidence</button>
                   <button type="button" className="link" onClick={() => setStep('decide')}>Review suggested action</button>

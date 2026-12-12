@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, sep } from 'node:path'
+import { checkDesktopInstructions } from './desktop-instructions.mjs'
 import { checkRegistry } from './registry-intake-smoke.mjs'
 import { checkIntake } from './check-intake-smoke.mjs'
 import { checkResponse } from '../response/scripts/check-response.mjs'
@@ -80,7 +81,10 @@ async function desk(name, run) {
 }
 
 try {
-  await Promise.all([desk('Registry', checkRegistry), desk('Check', checkIntake), desk('Response', checkResponse)])
+  await Promise.all([
+    desk('Registry', checkRegistry), desk('Check', checkIntake), desk('Response', checkResponse),
+    desk('Desktop instructions', checkDesktopInstructions),
+  ])
   for (const [width, height] of [[1280, 720], [390, 844], [320, 640]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce', serviceWorkers: 'block' })
     page.setDefaultTimeout(5000)
