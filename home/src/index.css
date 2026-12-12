@@ -46,11 +46,11 @@
 
   body {
     margin: 0;
-    background: var(--color-desk);
+    background: var(--color-sheet);
     color: var(--color-ink);
     font-family: var(--font-form);
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 17px;
+    line-height: 1.45;
   }
 
   button {
@@ -60,153 +60,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 3px solid var(--color-pencil);
     outline-offset: 2px;
-  }
-}
-
-@layer components {
-  .stamp {
-    font-family: var(--font-stamp);
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-  .label {
-    font-family: var(--font-form);
-    font-size: 13px;
-    line-height: 16px;
-    font-weight: 400;
-  }
-  .typed {
-    font-family: var(--font-typed);
-    font-size: 16px;
-    line-height: 24px;
-  }
-  .heading {
-    font-family: var(--font-form);
-    font-weight: 600;
-    font-size: 18px;
-    line-height: 24px;
-  }
-  .pencil {
-    font-family: var(--font-form);
-    font-style: italic;
-    color: var(--color-pencil);
-  }
-  .machine {
-    color: var(--color-machine);
-  }
-  .box {
-    background: var(--color-sheet);
-    border: 1px solid var(--color-ink);
-  }
-  .btn {
-    font-family: var(--font-form);
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 22px;
-    padding: 5px 12px;
-    border: 1px solid var(--color-ink);
-    background: var(--color-sheet);
-    color: var(--color-ink);
-    text-align: left;
-  }
-  .btn-primary {
-    background: var(--color-ink);
-    color: var(--color-sheet);
-  }
-  .btn:disabled {
-    border-style: dashed;
-    cursor: default;
-  }
-  .btn-small {
-    font-size: 13px;
-    line-height: 16px;
-    padding: 3px 8px;
-  }
-  .link {
-    padding: 0;
-    border: 0;
-    background: none;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    font: inherit;
-    color: inherit;
-  }
-  .tab {
-    font-family: var(--font-form);
-    font-weight: 500;
-    padding: 6px 16px;
-    border: 1px solid var(--color-ink);
-    border-bottom: 0;
-    background: var(--color-folder);
-    margin-right: -1px;
-    position: relative;
-    top: 1px;
-  }
-  .tab[aria-selected="true"] {
-    background: var(--color-sheet);
-    z-index: 1;
-  }
-  .field {
-    display: block;
-    border: 1px solid var(--color-ink);
-    background: var(--color-sheet);
-    padding: 3px 8px 5px;
-  }
-  .field > span {
-    display: block;
-    font-size: 13px;
-    line-height: 16px;
-  }
-  .field > input,
-  .field > select,
-  .field > textarea {
-    display: block;
-    width: 100%;
-    border: 0;
-    background: transparent;
-    font-family: var(--font-typed);
-    font-size: 16px;
-    line-height: 24px;
-    color: var(--color-ink);
-    resize: vertical;
-  }
-  .struck {
-    text-decoration: line-through;
-    text-decoration-color: var(--color-pencil);
-    text-decoration-thickness: 2px;
-    color: var(--color-pencil);
-  }
-}
-
-a.btn {
-  text-decoration: none;
-  display: inline-block;
-}
-
-@media print {
-  .no-print {
-    display: none !important;
-  }
-  html,
-  body,
-  #root {
-    height: auto;
-    background: #fff;
-  }
-  .app-shell {
-    height: auto !important;
-    display: block !important;
-    background: #fff !important;
-  }
-  .app-main {
-    display: block !important;
-    padding: 0 !important;
-  }
-  .print-flow {
-    overflow: visible !important;
-    height: auto !important;
-    border: 0 !important;
   }
 }
