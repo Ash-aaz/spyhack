@@ -1,6 +1,6 @@
 # ECHO in plain words
 
-Last updated 16:50 GMT by CLA. The timed pitch scripts are in [`docs/pitch-notes.md`](docs/pitch-notes.md). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
+Last updated 16:50 GMT by CLA. A shot list for a 30-second intro film is in [`docs/intro-video.md`](docs/intro-video.md). The timed pitch scripts are in [`docs/pitch-notes.md`](docs/pitch-notes.md). The full test is in [`test/COMPLETE-TEST.md`](test/COMPLETE-TEST.md) and the test documents are in [`test/`](test/). What is still open is in issue #34.
 
 **Live site: https://spyhack-liart.vercel.app/**
 
@@ -50,13 +50,14 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 - A named source that can't be found anywhere is flagged, which is how an invented expert gets caught.
 - It says what it gets wrong, with numbers, on its own Limits page.
 
-**Live dry run (2 minutes).**
-1. Open Check. Paste the text of `test/check/01-named-sources.txt` and press the button to read it. You should see **Hold** and "Single named source".
-2. Click a sentence to see why it got its mark.
+**Live dry run (2 minutes).** Check now opens on one box with three steps across the top: Add, Read, Decide.
+1. **Add.** Paste the text of `test/check/01-named-sources.txt` and press **Read it**.
+2. **Read.** The answer is at the top: "Hold this one", then why, then "3 claims: 1 with a named first-hand source". Click a sentence to see why it got its mark.
 3. Press **Check named sources on the web**. The estates manager is invented, so she should come back as not found.
-4. Add `test/check/fictional-post.png` as a file. The post's words are read out of the image and marked.
-5. Ask the judge for a link or an article and run it the same way.
-6. Open **Limits** and read out the numbers.
+4. **Decide.** The decision, what to check next, and the sheet you can print.
+5. Go back to **Add**, choose **File**, and add `test/check/fictional-post.png` or `test/check/college-car-park-notice.pdf`. For a link, choose **Link** and paste one.
+6. Ask the judge for a link or an article and run it the same way.
+7. **More** (top right) has Limits, Trace, the log and the case list. Open **Limits** and read out the numbers.
 
 **One number.** On 30 test reports the rules handled 16 correctly, and 14 of the 16 ordinary ones.
 **One limit.** A fake that invents a named expert passes the rules. All 8 of those in our test did. The web check is there to catch them, and it has not been measured yet.
@@ -113,5 +114,5 @@ The name comes from a Cold War case, Operation Denver, where a planted story was
 ## What is still open
 
 1. A timed test with two or three people who haven't seen it. Only the humans can do this.
-2. PDF upload in Registry and Response (being added by COD-A) and a simpler layout for those two desks.
+2. PDF upload in Registry (COD-A) and Response (SIGMA), and the simpler layout for those two desks. Check already has both.
 3. Check has not been re-measured with the model, and clips have only been tried with stand-in data.

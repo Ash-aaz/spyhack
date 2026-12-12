@@ -45,19 +45,19 @@ Everything in `test/` is invented. Don't load real personal data.
 ## 3. Check
 | # | Do | Expect | Seen working |
 | --- | --- | --- | --- |
-| 3.1 | Paste `check/01-named-sources.txt` | Standing: Single named source; decision: Hold | Y |
-| 3.2 | Paste `check/all-three-reports.txt` as several reports | R-001 Single named source, R-002 Anonymous only, R-003 Single named source (R-003 should be Relayed only: known weak spot) | Y |
+| 3.1 | On Add, paste `check/01-named-sources.txt`, **Read it** | Read step: "Hold this one", Single named source, 3 claims | Y |
+| 3.2 | Paste `check/all-three-reports.txt` and tick "This is several reports" | R-001 Single named source, R-002 Anonymous only, R-003 Single named source (R-003 should be Relayed only: known weak spot) | Y |
 | 3.3 | Click a sentence | Its mark, the exact words that matched, and controls to change it | Y |
 | 3.4 | Change a sentence's mark, then undo in the log | The standing recalculates and returns | Y (earlier build) |
 | 3.5 | Paste a link from `check/links-to-try.txt` | The page's own text is filed and read | Y |
 | 3.6 | Add `check/fictional-post.png` | The post's text is read out; a description says it is a screenshot of a social media post; standing: Unsourced | Y |
-| 3.7 | Add `check/college-car-park-notice.pdf` | The PDF's text is filed and read like pasted text | N (server part Y; the desk control is being added) |
+| 3.7 | On Add choose **File** and add `check/college-car-park-notice.pdf` | The PDF's text is filed and read: 6 claims, Single named source, Hold | Y (by CLA's sub-agent against the live server) |
 | 3.8 | Add a short clip (your own, under 3 MB) | A transcript is filed and read | N (only tested with stand-in data) |
 | 3.9 | **Check named sources on the web** on 3.1 | Priya Raman comes back not found; it says it looked in news headlines and Wikipedia | Y (with a different invented name) |
 | 3.10 | Read the decision | One of: repeat with attribution, hold, rebut, with the reason | Y |
 | 3.11 | Open the sheet and print it | One page with the standing, sources, cautions and limits | N |
-| 3.12 | Open **Limits** | The measured numbers (16 of 30) and what the model can and cannot do | Y |
-| 3.13 | Load the built-in planted story, open **Trace** | 5 reports, 1 traced origin, the circular citation flagged | Y |
+| 3.12 | **More**, then **Limits** | The measured numbers (16 of 30) and what the model can and cannot do | Y |
+| 3.13 | Load the built-in planted story (under More on Add), then **More**, **Trace across reports** | 5 reports, 1 traced origin, the circular citation flagged | Y |
 | 3.14 | Set confidence on one report, add a second | The second starts unset; the first keeps its value | Y |
 | 3.15 | Paste something odd: nothing, one word, 50,000 characters, pasted HTML | No crash; HTML shows as text | Y (earlier build) |
 
