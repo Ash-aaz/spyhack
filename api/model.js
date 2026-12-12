@@ -6,7 +6,7 @@
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 // Fast, inexpensive models first. A request may name one of these to be tried first.
-const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-4-neon']
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-4-neon']
 const MAX_RECORDS = 80
 const MAX_RECORD_CHARS = 4000
 const MAX_MEDIA_CHARS = 4_300_000 // base64, about 3 MB of file
@@ -216,7 +216,7 @@ async function ask(key, spec, prefer) {
     if (spec.tools) body.tools = spec.tools
     else if (spec.json) body.response_format = { type: 'text', mime_type: 'application/json' }
     const ctl = new AbortController()
-    const timer = setTimeout(() => ctl.abort(), 22_000)
+    const timer = setTimeout(() => ctl.abort(), 18_000)
     let r
     try {
       r = await fetch(API, {
