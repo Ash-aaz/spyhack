@@ -3,9 +3,8 @@ import type { Finding, Item, Link, Role } from '../engine/types'
 export const W = 208
 export const H = 104
 export const GHOST_H = 56
-const GX = 32
-const GY = 56
-const PER_ROW = 5
+const GX = 48
+const GY = 48
 
 export interface SlipNode {
   kind: 'slip'
@@ -41,6 +40,10 @@ export interface TraceEdge {
   sy: number
   tx: number
   ty: number
+  /** An optional elbow route in the gutters between slips, in diagram coordinates. */
+  path?: string
+  labelX?: number
+  labelY?: number
 }
 
 const ROLE_TEXT: Record<Role, string> = {
@@ -50,98 +53,156 @@ const ROLE_TEXT: Record<Role, string> = {
   against: 'Does not support the claim',
 }
 
-/**
- * Positions for one finding's trace. Collapsed, copies sit behind their origin
- * as a stack. Fanned out, each copy is a slip in a row under the item it leads to.
- */
+type Point = { x: number; y: number }
+
+/** Use the spaces between rows for long references. Two-way citations get separate click targets. */
+function route(a: Point, b: Point, step: number, possible: boolean, offset: number, hasGhost: boolean) {
+  const ax = a.x + W / 2
+  const bx = b.x + W / 2
+  if (a.y === b.y) {
+    const side = Math.sign(bx - ax)
+    const y = a.y + H / 2 + offset
+    if (Math.abs(bx - ax) === step && (!possible || step - W >= 120)) {
+      return { sx: ax + side * W / 2, sy: y, tx: bx - side * W / 2, ty: y }
+    }
+    // Use the space above the fan, so its dashed link never shares a solid copy line.
+    const above = a.y > 0 || hasGhost
+    const sy = above ? a.y : a.y + H
+    const lane = sy + (above ? -1 : 1) * (GY + offset) / 2
+    return {
+      sx: ax + offset, sy, tx: bx + offset, ty: sy,
+      path: `M ${ax + offset} ${sy} L ${ax + offset} ${lane} L ${bx + offset} ${lane} L ${bx + offset} ${sy}`,
+      labelX: ax + side * 56, labelY: lane,
+    }
+  }
+
+  const down = a.y < b.y
+  const [upper, lower] = down ? [a, b] : [b, a]
+  // Spread incoming lines across the width of the destination, keeping the corners clear.
+  const port = Math.max(-72, Math.min(72, (lower.x - upper.x) / step * 24))
+  const top = { x: upper.x + W / 2 + port + offset, y: upper.y + H }
+  const bottom = { x: lower.x + W / 2 + offset, y: lower.y }
+  if (bottom.y - top.y <= 96) {
+    const [s, t] = down ? [top, bottom] : [bottom, top]
+    return { sx: s.x, sy: s.y, tx: t.x, ty: t.y }
+  }
+
+  // All columns share the same x grid. Approach from the side to bypass intervening rows and ghosts.
+  const side = lower.x > upper.x ? -1 : 1
+  const end = { x: lower.x + (side > 0 ? W : 0), y: lower.y + H / 2 + offset }
+  const gutter = end.x + side * ((step - W) / 2 - 4) + offset / 2
+  const lane = top.y + GY / 2 + (offset || port / 6)
+  const points = [top, { x: top.x, y: lane }, { x: gutter, y: lane }, { x: gutter, y: end.y }, end]
+  if (!down) points.reverse()
+  const [s, t] = down ? [top, end] : [end, top]
+  return {
+    sx: s.x, sy: s.y, tx: t.x, ty: t.y,
+    path: 'M ' + points.map(p => p.x + ' ' + p.y).join(' L '),
+    labelX: (top.x + gutter) / 2, labelY: lane,
+  }
+}
+
+/** One physical slip per record, even for a cycle or a report naming several origins. */
 export function layoutTrace(f: Finding, items: Item[], fanned: boolean): { nodes: (SlipNode | GhostNode)[]; edges: TraceEdge[] } {
-  const byId = new Map(items.map((i) => [i.id, i]))
-  const explicit = f.links.filter((l) => l.kind === 'explicit')
+  const byId = new Map(items.map(i => [i.id, i]))
+  const origins = new Map(f.origins.map(o => [o.id, o]))
   const nodes: (SlipNode | GhostNode)[] = []
-  const at = new Map<string, { x: number; y: number; h: number }>()
-  /** Where a hidden copy is drawn: on its origin's stack. */
-  const standIn = new Map<string, string>()
-
-  const slip = (id: string, x: number, y: number, extra: Partial<SlipNode> = {}) => {
-    const item = byId.get(id)
-    if (!item) return
-    const role = f.roles[id]
-    const firstHand = f.origins.find((o) => o.id === id)?.firstHand
-    nodes.push({ kind: 'slip', id, x, y, item, role, roleText: role === 'origin' && firstHand ? 'First-hand record' : ROLE_TEXT[role], copies: 0, stack: 0, ...extra })
-    at.set(id, { x, y, h: H })
-  }
-
-  let x = 0
-  let bottom = 0
-  const reported = f.origins.filter((o) => !o.firstHand)
-  for (const o of reported) {
-    // Distance of every copy from the origin, following references backwards.
-    const depth = new Map<string, number>([[o.id, 0]])
-    const queue = [o.id]
-    while (queue.length) {
-      const cur = queue.shift()!
-      for (const l of explicit) {
-        if (l.to === cur && !depth.has(l.from)) {
-          depth.set(l.from, depth.get(cur)! + 1)
-          queue.push(l.from)
-        }
-      }
-    }
-    const copies = [...depth.keys()].filter((id) => id !== o.id).sort()
-    for (const id of copies) standIn.set(id, o.id)
-
-    let width = W
-    if (fanned && copies.length) {
-      const maxDepth = Math.max(...copies.map((id) => depth.get(id)!))
-      let y = H + GY
-      for (let d = 1; d <= maxDepth; d++) {
-        const level = copies.filter((id) => depth.get(id) === d)
-        for (let n = 0; n < level.length; n += PER_ROW) {
-          level.slice(n, n + PER_ROW).forEach((id, col) => slip(id, x + col * (W + GX), y))
-          y += H + GY
-        }
-      }
-      bottom = Math.max(bottom, y - GY)
-      width = Math.max(W, Math.min(copies.length, PER_ROW) * (W + GX) - GX)
-    }
-    slip(o.id, x, 0, { copies: o.copies.length, stack: fanned ? 0 : Math.min(3, o.copies.length) })
-    nodes.push({ kind: 'ghost', id: `ghost-${o.id}`, x, y: -(GHOST_H + GY), origin: o.id })
-    at.set(`ghost-${o.id}`, { x, y: -(GHOST_H + GY), h: GHOST_H })
-    bottom = Math.max(bottom, H)
-    x += width + 168
-  }
-
-  for (const id of Object.keys(f.roles).filter((k) => f.roles[k] === 'unresolved').sort()) {
-    slip(id, x, 0)
-    bottom = Math.max(bottom, H)
-    x += W + GX
-  }
-
-  // Separate records: first-hand origins and records that do not support the claim. Clear space, no decoration.
-  const separate = [...f.origins.filter((o) => o.firstHand).map((o) => o.id), ...Object.keys(f.roles).filter((k) => f.roles[k] === 'against')].sort()
-  const y2 = bottom ? bottom + 96 : 0
-  separate.forEach((id, n) => slip(id, n * (W + GX), y2))
-
-  const centre = (id: string) => {
-    const p = at.get(id)!
-    return { x: p.x + W / 2, y: p.y + p.h / 2 }
-  }
-  const shown = (id: string) => (at.has(id) ? id : standIn.get(id))
   const edges: TraceEdge[] = []
-  for (const o of reported) {
-    const a = centre(o.id)
-    const b = centre(`ghost-${o.id}`)
-    edges.push({ id: `${o.id}>ghost`, from: o.id, to: `ghost-${o.id}`, kind: 'explicit', ghostFor: o.id, sx: a.x, sy: a.y, tx: b.x, ty: b.y })
+  const at = new Map<string, Point>()
+
+  // Only an unambiguous copy can sit behind one origin. Preserve excluded slips for restoration.
+  const stack = new Map<string, string>()
+  const shared = new Set<string>()
+  if (!fanned) {
+    for (const o of f.origins) {
+      for (const id of o.copies) {
+        if (stack.has(id)) shared.add(id)
+        stack.set(id, o.id)
+      }
+    }
+    for (const id of shared) stack.delete(id)
   }
-  for (const l of f.links) {
-    const from = shown(l.from)
-    const to = shown(l.to)
-    if (!from || !to || from === to) continue
-    // Collapsed, only lines between visible slips are drawn. A possible link to a hidden copy is drawn to its stack.
-    if (l.kind === 'explicit' && (!at.has(l.from) || !at.has(l.to))) continue
-    const a = centre(from)
-    const b = centre(to)
-    edges.push({ id: l.id, from, to, kind: l.kind, link: l, sx: a.x, sy: a.y, tx: b.x, ty: b.y })
+
+  // Traverse from all origins together, so multi-source copies and cycles are visited once.
+  const copiesOf = new Map<string, string[]>()
+  const cites = new Map<string, string[]>()
+  for (const link of f.links) {
+    if (link.kind !== 'explicit') continue
+    if (!copiesOf.has(link.to)) copiesOf.set(link.to, [])
+    if (!cites.has(link.from)) cites.set(link.from, [])
+    copiesOf.get(link.to)!.push(link.from)
+    cites.get(link.from)!.push(link.to)
+  }
+  const ids = Object.keys(f.roles).filter(id => byId.has(id)).sort()
+  // If a visible copy cites an intermediate copy, keep the entire chain open to its origin.
+  const exposed = new Set(ids.filter(id => f.roles[id] === 'copy' && !stack.has(id)))
+  for (const id of exposed) {
+    for (const parent of cites.get(id) ?? []) {
+      if (stack.delete(parent)) exposed.add(parent)
+    }
+  }
+  const ordered = new Set(origins.keys())
+  for (const id of ordered) {
+    for (const copy of copiesOf.get(id)?.sort() ?? []) ordered.add(copy)
+  }
+  for (const id of ids) ordered.add(id)
+  const copies = [...ordered].filter(id => f.roles[id] === 'copy' && !stack.has(id))
+  const reported = f.origins.filter(o => !o.firstHand).map(o => o.id)
+  const heads = [...reported, ...ids.filter(id => f.roles[id] === 'unresolved')]
+  const separate = ids.filter(id => origins.get(id)?.firstHand || f.roles[id] === 'against')
+
+  // Fill complete rows instead of starting a new one at every citation depth. Keep the opening
+  // two slips fixed when the copy count changes, with room for the possible-link button.
+  const columns = Math.max(2, Math.ceil(Math.sqrt(heads.length + separate.length + copies.length)))
+  const step = W + (!copies.length && f.links.some(l => l.kind === 'possible') ? 168 : GX)
+  let y = 0
+  const rows = (group: string[]) => {
+    for (let start = 0; start < group.length; start += columns) {
+      const row = group.slice(start, start + columns)
+      if (y > 0 && row.some(id => origins.get(id)?.firstHand === false)) y += GHOST_H + GY
+      const firstCol = Math.floor((columns - row.length) / 2)
+      row.forEach((id, col) => {
+        const item = byId.get(id)
+        if (!item) return
+        const x = (firstCol + col) * step
+        const origin = origins.get(id)
+        const role = f.roles[id]
+        const hidden = origin?.copies.filter(copy => stack.has(copy)).length ?? 0
+        nodes.push({
+          kind: 'slip', id, x, y, item, role,
+          roleText: origin?.firstHand ? 'First-hand record' : ROLE_TEXT[role],
+          copies: origin?.copies.length ?? 0, stack: Math.min(3, hidden),
+        })
+        at.set(id, { x, y })
+        if (origin && !origin.firstHand) {
+          const ghost = 'ghost-' + id
+          nodes.push({ kind: 'ghost', id: ghost, x, y: y - GHOST_H - GY, origin: id })
+          edges.push({ id: id + '>ghost', from: id, to: ghost, kind: 'explicit', ghostFor: id,
+            sx: x + W / 2, sy: y, tx: x + W / 2, ty: y - GY })
+        }
+      })
+      y += H + GY
+    }
+  }
+  if (copies.length) {
+    rows([...separate, ...heads])
+    rows(copies)
+  } else {
+    rows(heads)
+    if (heads.length) y += 96 - GY
+    rows(separate)
+  }
+
+  const pairs = new Set(f.links.map(l => l.from + '>' + l.to))
+  for (const link of f.links) {
+    // Only possible links can point into a stack. A solid line must quote the actual endpoints.
+    const from = link.from
+    const to = link.kind === 'possible' ? stack.get(link.to) ?? link.to : link.to
+    const a = at.get(from), b = at.get(to)
+    if (!a || !b || from === to) continue
+    const opposite = pairs.has(to + '>' + from)
+    const offset = opposite ? (from < to ? -14 : 14) : 0
+    edges.push({ id: link.id, from, to, kind: link.kind, link, ...route(a, b, step, link.kind === 'possible', offset, reported.length > 0) })
   }
   return { nodes, edges }
 }

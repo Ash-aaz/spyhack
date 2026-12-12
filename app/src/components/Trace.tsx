@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { EdgeLabelRenderer, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react'
 import { presetItems } from '../case'
+import { matchClaims } from '../engine/assess'
 import { shortDtg } from '../engine/dtg'
 import type { Echo } from '../state/useEcho'
 import { IdLink } from './common'
@@ -48,7 +49,7 @@ function Slip({ data }: NodeProps) {
 
 function Ghost() {
   return (
-    <div className="typed flex items-center border border-ink px-2" style={{ width: W, height: GHOST_H, lineHeight: '20px' }}>
+    <div className="typed flex items-center border border-ink bg-folder px-2" style={{ width: W, height: GHOST_H, lineHeight: '20px' }}>
       [earlier source not established]
       <Handle type="target" position={Position.Top} isConnectable={false} />
       <Handle type="source" position={Position.Bottom} isConnectable={false} />
@@ -60,7 +61,7 @@ type LineData = TraceEdge & { open: boolean; onOpen: (e: TraceEdge, at: { x: num
 
 function Line({ data }: EdgeProps) {
   const d = data as unknown as LineData
-  const path = `M ${d.sx} ${d.sy} L ${d.tx} ${d.ty}`
+  const path = d.path ?? `M ${d.sx} ${d.sy} L ${d.tx} ${d.ty}`
   const possible = d.kind === 'possible'
   return (
     <>
@@ -71,7 +72,7 @@ function Line({ data }: EdgeProps) {
           <button
             type="button"
             className="machine label nodrag nopan absolute border border-dashed border-machine bg-sheet px-1"
-            style={{ transform: `translate(-50%, -50%) translate(${(d.sx + d.tx) / 2}px, ${(d.sy + d.ty) / 2}px)`, pointerEvents: 'all' }}
+            style={{ transform: `translate(-50%, -50%) translate(${d.labelX ?? (d.sx + d.tx) / 2}px, ${d.labelY ?? (d.sy + d.ty) / 2}px)`, pointerEvents: 'all' }}
             onClick={(ev) => d.onOpen(d, { x: ev.clientX, y: ev.clientY })}
           >
             Possible link
@@ -85,22 +86,14 @@ function Line({ data }: EdgeProps) {
 const nodeTypes = { slip: Slip, ghost: Ghost }
 const edgeTypes = { line: Line }
 
-/** Fit the canvas whenever the set of slips changes. */
-function Refit({ on }: { on: string }) {
-  const flow = useReactFlow()
-  useEffect(() => {
-    const t = setTimeout(() => flow.fitView({ padding: 0.12, maxZoom: 1 }), 30)
-    return () => clearTimeout(t)
-  }, [on, flow])
-  return null
-}
+const fitOptions = { padding: '14px', maxZoom: 1 } as const
 
 interface Props {
   echo: Echo
   claimId: string
   onClaim: (id: string) => void
   selected?: string
-  onSelect: (id: string) => void
+  onSelect: (id?: string) => void
   onOpen: (id: string) => void
 }
 
@@ -120,6 +113,22 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
   const canvas = useRef<HTMLDivElement>(null)
 
   const layout = useMemo(() => layoutTrace(finding, derived.items, fanned), [finding, derived.items, fanned])
+  const shape = layout.nodes.map(n => n.id).join()
+  const flow = useReactFlow()
+  // Refit on a projector resize or a new set of slips. Preserve manual zoom on unrelated edits.
+  useEffect(() => {
+    if (!canvas.current || !flow.viewportInitialized) return
+    let frame: number
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => void flow.fitView(fitOptions))
+    })
+    observer.observe(canvas.current)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [shape, flow])
 
   const openReason = (edge: TraceEdge, at: { x: number; y: number }) => {
     const box = canvas.current?.getBoundingClientRect()
@@ -148,18 +157,23 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
   const copiesPreset = echo.caseFile.presets.find((p) => p.id === 'copies')
   const recordPreset = echo.caseFile.presets.find((p) => p.fixedId)
   const recordFiled = !!recordPreset && derived.items.some((i) => i.id === recordPreset.fixedId)
-  const copiesAdded = derived.items.some((i) => i.added && i.type === 'social')
+  const copiesAdded = echo.entries.some(e => e.act.kind === 'add' && e.act.items.length > 1 && !derived.undone.has(e.id))
   const add = (presetId: string) => {
     const preset = echo.caseFile.presets.find((p) => p.id === presetId)
     if (!preset) return
     const items = presetItems(echo.caseFile, preset, derived.items, new Date(), echo.issued)
     echo.act({ kind: 'add', items, label: preset.logLabel })
+    // Follow the evidence even when the analyst was inspecting a different question.
+    const match = items.flatMap(item => matchClaims(item, echo.caseFile.claims))[0]
+    if (match) onClaim(match.claimId)
+    onSelect(items.length === 1 ? items[0].id : undefined)
+    setFanned(false)
     setReason(undefined)
   }
 
   const item = selected ? derived.items.find((i) => i.id === selected) : undefined
   const inTrace = item && finding.roles[item.id]
-  const hasCopies = finding.origins.some((o) => !o.firstHand && o.copies.length > 0)
+  const hasCopies = Object.values(finding.roles).includes('copy')
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -189,54 +203,63 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen }: Prop
           minZoom={0.2}
           maxZoom={1.5}
           fitView
-          fitViewOptions={{ padding: 0.12, maxZoom: 1 }}
+          fitViewOptions={fitOptions}
           proOptions={{ hideAttribution: true }}
           onNodeClick={(_, n) => { if (n.type === 'slip') onSelect(n.id); else openReason(layout.edges.find((e) => e.to === n.id)!, { x: 0, y: 0 }) }}
           onNodeDoubleClick={(_, n) => n.type === 'slip' && onOpen(n.id)}
           onEdgeClick={(ev, e) => openReason(e.data as unknown as TraceEdge, { x: ev.clientX, y: ev.clientY })}
           onPaneClick={() => setReason(undefined)}
-        >
-          <Refit on={`${finding.claimId}/${fanned}/${layout.nodes.map((n) => n.id).join()}`} />
-        </ReactFlow>
+        />
 
-        {reason && <ReasonSlip edge={reason.edge} x={reason.x} y={reason.y} onClose={() => setReason(undefined)} onOpen={onOpen} />}
+        {reason && layout.edges.some(edge => edge.id === reason.edge.id) && <ReasonSlip edge={reason.edge} x={reason.x} y={reason.y} onClose={() => setReason(undefined)} onOpen={onOpen} />}
       </div>
 
-      <div className="label flex gap-4 border-t border-ink bg-sheet px-2 py-1">
+      {layout.edges.length > 0 && <div className="label flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-ink bg-sheet px-2 py-1">
         <span className="flex items-center gap-2">
           <svg width="36" height="4" aria-hidden="true"><line x1="0" y1="2" x2="36" y2="2" stroke="var(--color-ink)" strokeWidth="1.5" /></svg>
           Recorded reference
         </span>
-        <span className="machine flex items-center gap-2">
+        {layout.edges.some(e => e.kind === 'possible') && <span className="machine flex items-center gap-2">
           <svg width="36" height="4" aria-hidden="true"><line x1="0" y1="2" x2="36" y2="2" stroke="var(--color-machine)" strokeWidth="1.5" strokeDasharray="7 5" /></svg>
-          Possible link, suggested by the machine
-        </span>
-      </div>
+          Possible link, machine suggestion
+        </span>}
+        {fanned && hasCopies && (
+          <span className="ml-auto flex gap-1">
+            <button type="button" className="btn btn-small" onClick={() => void flow.fitView(fitOptions)}>Fit all</button>
+            <button type="button" className="btn btn-small" onClick={() => {
+              const target = layout.nodes.find(n => n.id === item?.id) ?? layout.nodes.find(n => n.kind === 'slip')
+              if (target) void flow.setCenter(target.x + W / 2, target.y + H / 2, { zoom: 1 })
+            }}>100%</button>
+          </span>
+        )}
+      </div>}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-ink bg-sheet p-2">
-        {item ? (
-          <>
-            <span className="typed">
+      {item && inTrace && (
+        <div className="border-t border-ink bg-sheet px-2 py-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="typed min-w-0 flex-1 truncate">
               <b>{item.id}</b> {item.source.name}
             </span>
             <button type="button" className="btn btn-small" onClick={() => onOpen(item.id)}>
               Open item
             </button>
-            {inTrace &&
-              (derived.excluded.has(item.id) ? (
-                <button type="button" className="btn btn-small" onClick={() => echo.act({ kind: 'restore', itemId: item.id })}>
-                  Restore
-                </button>
-              ) : (
-                <button type="button" className="btn btn-small" onClick={() => echo.act({ kind: 'exclude', itemId: item.id })}>
-                  Exclude from assessment
-                </button>
-              ))}
-          </>
-        ) : (
-          <span className="label">Select a slip to inspect it. Select a line to see why it is there.</span>
-        )}
-        <span className="flex-1" />
+            {derived.excluded.has(item.id) ? (
+              <button type="button" className="btn btn-small" onClick={() => echo.act({ kind: 'restore', itemId: item.id })}>
+                Restore
+              </button>
+            ) : (
+              <button type="button" className="btn btn-small" onClick={() => echo.act({ kind: 'exclude', itemId: item.id })}>
+                Exclude from assessment
+              </button>
+            )}
+          </div>
+          <p className="typed line-clamp-2 wrap-anywhere">{item.text.replace(/^Statement\s*\n+/, '')}</p>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2 border-t border-ink bg-sheet p-2">
+        <span className="label min-w-28 flex-1">
+          {fanned ? 'Select a copy to read it. Scroll to zoom.' : layout.edges.length ? 'Select a slip or line to inspect it.' : 'Separate records have no recorded link.'}
+        </span>
         {copiesPreset && (
           <button type="button" className={`btn btn-small ${copiesAdded ? '' : 'btn-primary'}`} onClick={() => add('copies')}>
             {copiesAdded ? 'Add 10 more copies' : copiesPreset.label}
