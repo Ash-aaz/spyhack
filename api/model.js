@@ -37,6 +37,84 @@ function records(body) {
 }
 const dataBlock = (recs) => recs.map((r) => `[${r.id}]${r.source ? ` source: ${r.source}` : ''}${r.time ? ` time: ${r.time}` : ''}\n${r.text}`).join('\n\n')
 
+
+// ---- Fetching pages ourselves, so the text we return is the page's own and not a model's recollection.
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/i
+function publicUrl(raw) {
+  let u
+  try {
+    u = new URL(raw)
+  } catch {
+    throw new Refuse('That does not look like a web address.')
+  }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Refuse('The link has to start with http:// or https://.')
+  if (PRIVATE_HOST.test(u.hostname) || !u.hostname.includes('.')) throw new Refuse('That address is not on the public web.')
+  return u
+}
+async function get(url, ms = 9000) {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), ms)
+  try {
+    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ECHO-Check/1.0)', Accept: 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.5' } })
+    publicUrl(r.url) // a redirect must not lead somewhere private
+    if (!r.ok) return { ok: false, status: r.status, text: '' }
+    const text = (await r.text()).slice(0, 2_500_000)
+    return { ok: true, status: r.status, text, type: r.headers.get('content-type') ?? '', url: r.url }
+  } catch (e) {
+    if (e instanceof Refuse) throw e
+    return { ok: false, status: 0, text: '' }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', lsquo: "'", rsquo: "'", ldquo: '"', rdquo: '"', hellip: '...' }
+const decode = (t) =>
+  t
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m)
+const strip = (h) => decode(h.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+function readable(html) {
+  const meta = (names) => {
+    for (const n of names) {
+      const m = new RegExp(`<meta[^>]+(?:property|name)=["']${n}["'][^>]*content=["']([^"']+)["']`, 'i').exec(html) ?? new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${n}["']`, 'i').exec(html)
+      if (m) return decode(m[1]).trim()
+    }
+    return ''
+  }
+  const title = meta(['og:title', 'twitter:title']) || strip(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '')
+  const publisher = meta(['og:site_name', 'application-name'])
+  const date = meta(['article:published_time', 'og:published_time', 'date', 'pubdate', 'dc.date']) || (/<time[^>]+datetime=["']([^"']+)["']/i.exec(html)?.[1] ?? '')
+  let scope = /<article[\s\S]*<\/article>/i.exec(html)?.[0] ?? /<main[\s\S]*<\/main>/i.exec(html)?.[0] ?? html
+  scope = scope.replace(/<(script|style|noscript|svg|nav|footer|aside|form|button|figcaption|iframe)[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
+  const paras = [...scope.matchAll(/<(p|h1|h2|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => ({ tag: m[1].toLowerCase(), text: strip(m[2]) })).filter((x) => x.text.length > 25)
+  const seen = new Set()
+  const text = paras.map((x) => x.text).filter((t) => !seen.has(t) && seen.add(t)).join('\n\n')
+  return { title, publisher, date, text }
+}
+// Public news headlines and encyclopaedia titles for a query. No key needed.
+async function lookUp(query) {
+  const q = encodeURIComponent(query.slice(0, 200))
+  const [news, wiki] = await Promise.all([get(`https://news.google.com/rss/search?q=${q}&hl=en-GB&gl=GB&ceid=GB:en`, 7000), get(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${q}&limit=3&format=json`, 7000)])
+  const found = []
+  if (news.ok) {
+    for (const m of [...news.text.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 5)) {
+      const pick = (tag) => decode((new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`).exec(m[1])?.[1] ?? '').replace(/<!\[CDATA\[|\]\]>/g, '')).trim()
+      const url = pick('link')
+      if (/^https?:\/\//.test(url)) found.push({ kind: 'news headline', title: pick('title').slice(0, 220), outlet: pick('source').slice(0, 80), date: pick('pubDate').slice(0, 40), url })
+    }
+  }
+  if (wiki.ok) {
+    try {
+      const [, titles, , urls] = JSON.parse(wiki.text)
+      titles.forEach((t, n) => found.push({ kind: 'encyclopaedia entry', title: String(t).slice(0, 200), outlet: 'Wikipedia', date: '', url: String(urls[n]) }))
+    } catch {
+      // No usable answer from the encyclopaedia search.
+    }
+  }
+  return { reached: news.ok || wiki.ok, found }
+}
+
 const TASKS = {
   // Which claims a set of records is about, and which records mention each one.
   claims(body) {
@@ -94,17 +172,18 @@ const TASKS = {
     const caption = typeof body.caption === 'string' ? body.caption.slice(0, 500) : ''
     const shape = '{"title":"","publisher":"","date":"","text":"","description":"","notes":[""]}'
     if (body.url) {
-      const url = str(body.url, 2000, 'The link')
-      if (!/^https?:\/\/[^\s]+$/i.test(url)) throw new Refuse('The link has to start with http:// or https://.')
+      const u = publicUrl(str(body.url, 2000, 'The link'))
       return {
-        input:
-          `Open this page and read it: ${url}\n` +
-          `"text" is the body of the article or post copied word for word, without navigation, adverts or comments, with paragraphs separated by a blank line. ` +
-          `"title", "publisher" and "date" are as the page gives them, or "" if it does not. "description" is one sentence on what kind of page it is. ` +
-          `"notes" lists anything a fact-checker should know, for example that the page could not be read in full. If the page cannot be read at all, set "text" to "" and say why in "notes". ` +
-          `Do not judge whether it is true. JSON shape: ${shape}. ${DATA_RULE}`,
-        tools: [{ type: 'url_context' }],
-        finish: finishExtract,
+        // No model here: the text is taken from the page itself.
+        direct: async () => {
+          const page = await get(u.href)
+          if (!page.ok) throw new Refuse(page.status ? `We couldn't read that page because the site answered with ${page.status}.` : "We couldn't reach that page.")
+          if (!/html|xml/i.test(page.type)) throw new Refuse('That link is not a web page we can read. Paste the text instead.')
+          const r = readable(page.text)
+          const notes = []
+          if (r.text.length < 400) notes.push('Very little text could be read from this page. It may load its content with scripts or sit behind a sign-in, so paste the text instead.')
+          return { title: r.title.slice(0, 300), publisher: (r.publisher || u.hostname.replace(/^www\./, '')).slice(0, 200), date: r.date.slice(0, 80), text: r.text.slice(0, 60000), description: `The text of the page at ${u.hostname}, read directly from the site.`, notes }
+        },
       }
     }
     const m = body.media
@@ -132,38 +211,59 @@ const TASKS = {
     }
   },
 
-  // Look on the web for the named sources of a report and for its main claim.
-  verify(body) {
+  // Look up the named sources of a report and its main claim in public news headlines and Wikipedia,
+  // then ask the model to judge only what was found. Links can only come from what we fetched.
+  async verify(body) {
     const claim = str(body.claim, 600, 'The claim')
-    const sources = (Array.isArray(body.sources) ? body.sources : []).slice(0, 6).map((s) => ({
+    const sources = (Array.isArray(body.sources) ? body.sources : []).slice(0, 5).map((s) => ({
       name: str(s?.name, 160, 'A source name'),
       sentence: typeof s?.sentence === 'string' ? s.sentence.slice(0, 600) : '',
     }))
+    const keywords = claim.replace(/[^\p{L}\p{N}\s'-]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 10).join(' ')
+    const looked = await Promise.all([lookUp(keywords || claim), ...sources.map((s) => lookUp(`"${s.name}"`))])
+    const results = []
+    const section = looked.map((l, i) => {
+      const label = i === 0 ? `Search for the claim (${keywords || claim})` : `Search for the source "${sources[i - 1].name}"`
+      const lines = l.found.map((f) => {
+        results.push(f)
+        return `  [${results.length}] ${f.kind}: ${f.title}${f.outlet ? ` (${f.outlet}${f.date ? `, ${f.date}` : ''})` : ''}`
+      })
+      return `${label}:\n${lines.length ? lines.join('\n') : l.reached ? '  (nothing found)' : '  (the search could not be reached)'}`
+    })
+    const reached = looked.some((l) => l.reached)
     return {
       input:
-        `Search the web to help a press officer check a report. Do not rely on memory; search.\n` +
-        `For each named source decide: "found" if a page you found shows that this person or organisation exists and said or published what the sentence attributes to them; ` +
-        `"different" if they exist but what you found differs from or contradicts the sentence; "not_found" if you found nothing that shows it. ` +
-        `For the claim decide: "supported" if independent reliable pages report it, "disputed" if reliable pages contradict it, "not_found" otherwise. ` +
-        `"evidence" is one plain sentence saying what you found and where. "links" lists only pages you actually found in this search, never an invented address. ` +
-        `JSON shape: {"sources":[{"name":"","status":"found","evidence":"","links":[{"url":"","title":""}]}],"claim":{"status":"not_found","evidence":"","links":[{"url":"","title":""}]}}. ` +
-        `${DATA_RULE}\n\nDATA\nClaim: ${claim}\nNamed sources:\n${sources.map((s, n) => `${n + 1}. ${s.name}${s.sentence ? `: ${s.sentence}` : ''}`).join('\n') || '(none)'}`,
-      tools: [{ type: 'google_search' }],
-      finish(out, cited) {
-        const links = (v) =>
-          (Array.isArray(v) ? v : [])
-            .filter((l) => typeof l?.url === 'string' && /^https?:\/\//i.test(l.url))
+        `A press officer is checking a report. Below are the report's main claim, its named sources, and the results of searching public news headlines and an encyclopaedia for each. ` +
+        `Judge only from these results. Do not use memory and do not assume a result says more than its title shows.\n` +
+        `For each named source: "found" if a result shows this person or organisation exists and is reported saying or doing what the sentence says; ` +
+        `"different" if results show they exist but nothing matches what the sentence attributes to them, or a result contradicts it; "not_found" if no result is about them. ` +
+        `For the claim: "supported" if two or more separate outlets in the results report it, "disputed" if a result contradicts it, "not_found" otherwise. ` +
+        `"evidence" is one plain sentence saying what the results show. "refs" lists the numbers of the results you relied on. ` +
+        `JSON shape: {"sources":[{"name":"","status":"not_found","evidence":"","refs":[1]}],"claim":{"status":"not_found","evidence":"","refs":[1]}}. ${DATA_RULE}\n\n` +
+        `DATA\nClaim: ${claim}\nNamed sources:\n${sources.map((s, n) => `${n + 1}. ${s.name}${s.sentence ? `: ${s.sentence}` : ''}`).join('\n') || '(none)'}\n\nRESULTS\n${section.join('\n')}`,
+      json: true,
+      finish(out) {
+        const links = (refs) =>
+          [...new Set((Array.isArray(refs) ? refs : []).map(Number))]
+            .filter((n) => Number.isInteger(n) && n >= 1 && n <= results.length)
             .slice(0, 4)
-            .map((l) => ({ url: l.url.slice(0, 600), title: String(l.title ?? '').slice(0, 200) }))
+            .map((n) => ({ url: results[n - 1].url, title: `${results[n - 1].title}${results[n - 1].outlet ? ` (${results[n - 1].outlet})` : ''}` }))
         const status = (v, allowed) => (allowed.includes(v) ? v : 'not_found')
+        const unreached = "We couldn't reach the search pages, so nothing was checked."
         return {
           sources: sources.map((s) => {
             const hit = (Array.isArray(out.sources) ? out.sources : []).find((o) => norm(o?.name ?? '') === norm(s.name)) ?? {}
-            return { name: s.name, status: status(hit.status, ['found', 'different', 'not_found']), evidence: String(hit.evidence ?? '').slice(0, 400), links: links(hit.links) }
+            const l = links(hit.refs)
+            // A source cannot be 'found' without a result to point at.
+            const st = status(hit.status, ['found', 'different', 'not_found'])
+            return { name: s.name, status: st !== 'not_found' && l.length === 0 ? 'not_found' : st, evidence: reached ? String(hit.evidence ?? '').slice(0, 400) : unreached, links: l }
           }),
-          claim: { status: status(out.claim?.status, ['supported', 'disputed', 'not_found']), evidence: String(out.claim?.evidence ?? '').slice(0, 400), links: links(out.claim?.links) },
-          // Pages the search tool itself reported, whatever the model wrote.
-          searched: cited.slice(0, 8),
+          claim: (() => {
+            const l = links(out.claim?.refs)
+            const st = status(out.claim?.status, ['supported', 'disputed', 'not_found'])
+            return { status: st !== 'not_found' && l.length === 0 ? 'not_found' : st, evidence: reached ? String(out.claim?.evidence ?? '').slice(0, 400) : unreached, links: l }
+          })(),
+          searched: { where: 'Google News headlines and Wikipedia titles', results: results.length, reached },
         }
       },
     }
@@ -305,7 +405,8 @@ export default async function handler(req, res) {
 
   let spec
   try {
-    spec = TASKS[task](body)
+    spec = await TASKS[task](body)
+    if (spec.direct) return res.status(200).json({ ok: true, task, model: 'none: read directly from the page', result: await spec.direct() })
   } catch (e) {
     return res.status(400).json({ ok: false, reason: e instanceof Refuse ? e.message : 'The request could not be read.' })
   }
