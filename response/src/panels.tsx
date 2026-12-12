@@ -1,19 +1,16 @@
 import { useState } from 'react'
 import { total, type Desk } from './desk'
-import { levelOf, rank, titleOf, type CaseFile } from './files'
-import { assess } from './rules'
+import type { FileOrders, QueueEntry } from './files'
 
-interface FileProps {
-  file: CaseFile
+interface QueueProps {
+  desk: Desk
+  orders: FileOrders
   choose: (id: string) => void
 }
 
-function Level({ file }: { file: CaseFile }) {
-  return <span className={file.override ? 'pencil' : 'rule-stamp'}>{levelOf(file)}</span>
-}
-
-export function Queue({ desk, choose }: { desk: Desk, choose: FileProps['choose'] }) {
+export function Queue({ desk, orders, choose }: QueueProps) {
   const [volume, setVolume] = useState(false)
+  const rows = volume ? orders.volume : orders.urgency
   return (
     <aside className="queue" aria-label="Report queue">
       <div className="queue-head">
@@ -30,16 +27,16 @@ export function Queue({ desk, choose }: { desk: Desk, choose: FileProps['choose'
         </div>
       </div>
       <ol className="scroll">
-        {rank(desk.files, volume).map(file => (
+        {rows.map(({ file, level, title }) => (
           <li key={file.id}>
             <button className="queue-line" aria-current={file.id === desk.selected || undefined}
               onClick={() => choose(file.id)}>
               <span className="row">
                 <b className="typed">{file.id}</b>
-                <Level file={file} />
+                <span className={file.override ? 'pencil' : 'rule-stamp'}>{level}</span>
               </span>
               <b className="number" aria-label={file.reports.length + ' reports'}>{file.reports.length}</b>
-              <span className="cut" title={titleOf(file)} dir="auto">{titleOf(file)}</span>
+              <span className="cut" title={title} dir="auto">{title}</span>
             </button>
           </li>
         ))}
@@ -48,12 +45,11 @@ export function Queue({ desk, choose }: { desk: Desk, choose: FileProps['choose'
   )
 }
 
-function First({ file, choose, label }: FileProps & { label: string }) {
-  const reason = assess(file.reports)
-  const count = file.reports.length
+function First({ entry, choose, label }: { entry: QueueEntry, choose: QueueProps['choose'], label: string }) {
+  const { file, reason } = entry
   return (
     <button className="first" onClick={() => choose(file.id)}>
-      <span className="number">{count}</span>
+      <span className="number">{file.reports.length}</span>
       <span className="first-text">
         <span className="row"><strong>{label}</strong><u className="typed">{file.id}</u></span>
         <span className={file.override ? 'pencil cut' : 'machine cut'}>
@@ -64,24 +60,22 @@ function First({ file, choose, label }: FileProps & { label: string }) {
   )
 }
 
-interface FindingsProps extends FileProps {
-  desk: Desk
+interface FindingsProps extends QueueProps {
+  selected: QueueEntry
   inspect: (id: string) => void
   adjust: () => void
   undo: () => void
 }
 
-export function Findings({ file, choose, desk, inspect, adjust, undo }: FindingsProps) {
-  const first = rank(desk.files)[0]
-  const largest = rank(desk.files, true)[0]
-  const decision = assess(file.reports)
+export function Findings({ selected, orders, choose, desk, inspect, adjust, undo }: FindingsProps) {
+  const { file, reason: decision } = selected
   const undone = new Set(desk.log.map(e => e.undoOf))
   return (
     <aside className="findings scroll" aria-label="Decisions">
       <section className="paper comparison">
         <div className="row ruled"><h2>Queue comparison</h2><span className="label">Reports</span></div>
-        <First file={first} choose={choose} label="Review first" />
-        <First file={largest} choose={choose} label="Most reported" />
+        <First entry={orders.urgency[0]} choose={choose} label="Review first" />
+        <First entry={orders.volume[0]} choose={choose} label="Most reported" />
       </section>
       <section className="paper decision">
         <div className="row ruled">

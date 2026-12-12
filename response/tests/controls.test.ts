@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest'
 import { apply, start, total, type Action, type Desk } from '../src/desk'
-import { group, levelOf, placement } from '../src/files'
+import { group, levelOf, orderFiles, placement } from '../src/files'
 import { blank, capacity, dtg, makeReport, validate, type Submission } from '../src/records'
-import { destination, mailbox, matching, reason } from '../src/rules'
-import { checkWording, indicatorCopy, template, warningCopy } from '../src/warning'
+import { batchMatcher, destination, mailbox, reason } from '../src/rules'
+import { checkWording, indicatorCopy, indicators, template, warningCopy, warningText } from '../src/warning'
 
 const clock = new Date('2026-12-12T09:05:12Z')
 const sample: Submission = {
@@ -40,11 +40,22 @@ it('does not accept an ambiguous mailbox or host as an indicator', () => {
 })
 
 it('never treats two missing fields as shared marks or counts wording alone', () => {
+  const matching = batchMatcher()
   const fields = { sender: '', destination: '' }
   const a = record(1, fields), b = record(2, fields)
   expect(matching(a, b)).toEqual(['wording'])
   expect(group([a, b])).toHaveLength(2)
   expect(matching(record(3, { ...fields, subject: 'hello' }), record(4, { ...fields, subject: 'hello' }))).toEqual([])
+})
+
+it('previews the same placement as filing and reads changes between previews', () => {
+  const input = { ...sample, subject: '  ', sender: '  ', text: '  Winter opening day  ' }
+  const preview = placement(initial.files, input)
+  expect(preview.target?.id).toBe(initial.selected)
+  expect(preview).toEqual(placement(initial.files, makeReport(input, 2, clock)))
+  input.text = 'Different words this time.'
+  expect(placement(initial.files, input).target).toBeUndefined()
+  expect(placement(initial.files, input)).toEqual(placement(initial.files, makeReport(input, 2, clock)))
 })
 
 it('holds a bridge report apart when it matches more than one file', () => {
@@ -59,6 +70,20 @@ it('free text may suggest review but cannot assert a staff action', () => {
   expect(reason(record(1, { text: 'A payment was mentioned.' })).level).toBe('Priority')
   expect(reason(record(1, { impact: 'paid' })).level).toBe('Immediate')
   expect(levelOf(group(Array.from({ length: 80 }, (_, i) => record(i + 1)))[0])).toBe('Routine')
+})
+
+it('keeps urgency and file order for a volume tie without losing the original suggestion', () => {
+  const files = [
+    { id: 'C-003', reports: [record(3, { impact: 'opened' })] },
+    { id: 'C-001', reports: [record(1, { impact: 'paid' })], override: { level: 'Routine' as const, note: 'Reviewed' } },
+    { id: 'C-002', reports: [record(2, { impact: 'opened' })] },
+    { id: 'C-004', reports: [record(4), record(5)] },
+  ]
+  const { urgency, volume } = orderFiles(files)
+  expect(urgency.map(row => row.file.id)).toEqual(['C-002', 'C-003', 'C-001', 'C-004'])
+  expect(volume.map(row => row.file.id)).toEqual(['C-004', 'C-002', 'C-003', 'C-001'])
+  expect(urgency[2]).toMatchObject({ level: 'Routine', reason: { level: 'Immediate' } })
+  expect(files[0].id).toBe('C-003')
 })
 
 it('keeps input text, paths, query strings and unverified instructions out of both exports', () => {
@@ -83,6 +108,22 @@ it('guards an approved file against silent intake and revokes approval on edits'
   expect(after.files[0]).toEqual(approved.files[0])
   expect(act(approved, { kind: 'edit', text: 'Consult the desk about R-001.' }).files[0].approved).toBeUndefined()
   expect(act(approved, { kind: 'rank', level: 'Priority', note: 'Follow up.' }).files[0].approved).toBeUndefined()
+})
+
+it('uses only the decisive host in staff copy and keeps all citations on the desk', () => {
+  const urgent = record(3, { impact: 'shared', destination: 'https://new.example/private' })
+  const [file] = group([record(1), record(2), urgent])
+  expect(indicators(file).filter(row => row.kind === 'Host')).toEqual([
+    { kind: 'Host', value: 'desk[.]example', refs: ['R-001', 'R-002'] },
+    { kind: 'Host', value: 'new[.]example', refs: ['R-003'] },
+  ])
+  expect(warningText(file)).toContain('new[.]example')
+  expect(warningCopy(file)).not.toMatch(/private|desk\[\.\]example/)
+  const [missing] = group([record(1), { ...urgent, destination: '' }])
+  expect(warningText(missing)).not.toContain('desk[.]example')
+  const edited = { ...file, draft: 'Review R-003 with the service desk.' }
+  expect(warningCopy(edited)).toContain(warningText(edited))
+  expect(warningCopy(edited)).not.toContain('new[.]example')
 })
 
 it('uses fresh report and file IDs even when an intake is undone', () => {

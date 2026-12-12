@@ -1,6 +1,5 @@
 // Read one offline JSON batch on stdin. No case labels or exercise records are loaded.
-import { createServer } from 'vite'
-import { fileURLToPath } from 'node:url'
+import { loadSources } from './offline.mjs'
 
 async function readInput() {
   const parts = []
@@ -19,42 +18,31 @@ async function readInput() {
 
 async function run() {
   const input = await readInput()
-  const root = fileURLToPath(new URL('../', import.meta.url))
-  const server = await createServer({
-    root, configFile: false, appType: 'custom', logLevel: 'silent',
-    server: { middlewareMode: true, hmr: false, watch: null, ws: false },
-    optimizeDeps: { noDiscovery: true },
-  })
-  try {
-    const { capacity, makeReport } = await server.ssrLoadModule('/src/records.ts')
-    const { group, rank } = await server.ssrLoadModule('/src/files.ts')
-    const { assess } = await server.ssrLoadModule('/src/rules.ts')
-    if (!Array.isArray(input) || input.length > capacity) throw new Error(`Supply up to ${capacity} records.`)
-    const reports = [], rejected = [], ids = new Set()
-    for (const [index, row] of input.entries()) {
-      const id = row?.id
-      if (!Number.isInteger(id) || id < 1 || id > 999 || ids.has(id)) {
-        rejected.push({ index, error: 'Use a unique integer id from 1 to 999.' })
-        continue
-      }
-      ids.add(id)
-      try {
-        if (typeof row.impact !== 'string') throw new Error('Choose a reported staff action.')
-        const report = makeReport(row, id, new Date(Date.UTC(2026, 11, 12, 9, index)))
-        reports.push(report)
-      } catch (error) {
-        rejected.push({ index, id, error: error.message })
-      }
+  const { records, files } = await loadSources('records', 'files')
+  const { capacity, makeReport } = records
+  const { group, orderFiles } = files
+  if (!Array.isArray(input) || input.length > capacity) throw new Error(`Supply up to ${capacity} records.`)
+  const reports = [], rejected = [], ids = new Set()
+  for (const [index, row] of input.entries()) {
+    const id = row?.id
+    if (!Number.isInteger(id) || id < 1 || id > 999 || ids.has(id)) {
+      rejected.push({ index, error: 'Use a unique integer id from 1 to 999.' })
+      continue
     }
-    const idOf = r => Number(r.id.slice(2))
-    const groups = rank(group(reports)).map(file => {
-      const { report, level, text } = assess(file.reports)
-      return { ids: file.reports.map(idOf), level, decisive: idOf(report), reason: text }
-    })
-    console.log(JSON.stringify({ accepted: reports.length, rejected, groups }, null, 2))
-  } finally {
-    await server.close()
+    ids.add(id)
+    try {
+      if (typeof row.impact !== 'string') throw new Error('Choose a reported staff action.')
+      const report = makeReport(row, id, new Date(Date.UTC(2026, 11, 12, 9, index)))
+      reports.push(report)
+    } catch (error) {
+      rejected.push({ index, id, error: error.message })
+    }
   }
+  const idOf = r => Number(r.id.slice(2))
+  const groups = orderFiles(group(reports)).urgency.map(({ file, level, reason }) => ({
+    ids: file.reports.map(idOf), level, decisive: idOf(reason.report), reason: reason.text,
+  }))
+  console.log(JSON.stringify({ accepted: reports.length, rejected, groups }, null, 2))
 }
 
 run().catch(error => {

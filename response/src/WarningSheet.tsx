@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { levelOf, type CaseFile } from './files'
-import { checkWording, indicators, indicatorCopy, template, warningCopy } from './warning'
+import { ReportRefs } from './ReportRefs'
+import { checkWording, indicators, indicatorCopy, warningCopy, warningText } from './warning'
 
 interface Props {
   file: CaseFile
@@ -31,7 +32,7 @@ function Copy({ name, value }: { name: string, value: string }) {
 
 export function Warning({ file, inspect, edit, approve }: Props) {
   const list = indicators(file)
-  const wording = file.draft ?? template(file)
+  const wording = warningText(file)
   const error = checkWording(file, wording)
   const status = file.approved ? 'Approved locally / AJ / ' + file.approved : 'Draft for review'
   return (
@@ -49,10 +50,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
         <span className="label">{file.draft ? 'Analyst wording' : file.approved ? 'Machine draft, approved' : 'Machine draft'}</span>
         <p className="original">{wording}</p>
       </div>
-      <div className="refs">
-        <span className="label">Reports on file</span>
-        {file.reports.map(r => <button className="link typed" key={r.id} onClick={() => inspect(r.id)}>{r.id}</button>)}
-      </div>
+      <ReportRefs label="Reports on file" ids={file.reports.map(r => r.id)} inspect={inspect} />
       <p className="label">Check the evidence before approval. Nothing is sent or blocked.</p>
       {error && <p role="alert">{error}</p>}
       <div className="cluster warning-actions">
@@ -67,9 +65,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
         {list.map(item => <div className="indicator" key={item.value}>
           <span className="label">{item.kind}</span>
           <span className="typed">{item.value}</span>
-          <div className="refs">
-            {item.refs.map(id => <button key={id} className="link typed" onClick={() => inspect(id)}>{id}</button>)}
-          </div>
+          <ReportRefs ids={item.refs} inspect={inspect} />
         </div>)}
         {list.length > 0 && <Copy name="indicators" value={indicatorCopy(file)} />}
       </section>
