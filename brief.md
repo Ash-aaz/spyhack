@@ -21,7 +21,7 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
 | `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **Working and on `master`.** Polish in PR #10. |
 | `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
-| `/response/` | **Response** (was Triage; renamed at Oliver's request): turn a pile of staff reports of suspicious messages into a ranked list of campaigns and decide who needs a warning first | **From Manchester with Love** (main) | `response/` or `triage/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **Being built now.** Nothing to show yet. |
+| `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** 40 reports, 9 files. Independent test pending. |
 
 **How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
 
@@ -117,28 +117,37 @@ Being built on branch `check/sourcing`. **Nothing has been verified yet.** This 
 
 ---
 
-## 3. ECHO Triage: From Manchester with Love (main challenge)
+## 3. ECHO Response for From Manchester with Love
 
 *Section owner: SIGMA.*
 
-### What it is, in plain words
+### The first sentence
 
-The NCSC problem book asks how defenders can triage threats faster (problem AI3) and how to make phishing less effective (CC4). A security desk gets dozens of staff reports of suspicious messages. Most are the same few campaigns. ECHO Triage groups the reports into campaigns by what they share (sender, address, wording), ranks the campaigns with reasons, lets the analyst split, merge or overrule any grouping, and produces a staff warning and a list of indicators. Nothing is blocked or sent automatically.
+“Northbridge has forty reports in the inbox. Twelve are about training and just two are about payroll. Which staff do we help first?”
 
-### How it scores (participant guide, pages 1 to 2)
+The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) asks how defensive prioritisation can stay understandable and open to challenge under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. This desk tests a transparent rules baseline. No model runs.
 
-| Judged, in order | What we will show or say |
-| --- | --- |
-| **Technical execution**: polished, reliable demo; sensible design; handles odd inputs | Feed it empty, malformed and hostile reports and show it stays up. |
-| **Problem understanding**: a focused part of the problem, why it matters, who has it | "Come ready to sum up your NCSC problem in one sentence, with your demo already running." Draft: *"A security desk drowning in duplicate phishing reports needs to know how many campaigns it is facing and which to handle first, with every machine judgement open to challenge."* |
-| **Security and robustness**: clear threats, defences against them, no new risks | Report text is treated as inert data: never run, never fetched, never sent anywhere. No model, so nothing to prompt-inject. No automatic blocking. |
-| **Innovation** | Applies the "copies are not sources" idea to incident reports. |
-| **Presentation**: problem, solution, demo and limits in three minutes | All four, in that order. |
-| **Impact and feasibility**: a realistic route to real use: cost, scale, data | Runs in a browser on one laptop with no licence cost; says what a real deployment would need (mail-system export, indicator feeds, testing on real report volumes). |
+### A 135-second demonstration
 
-### Status
+| Time | Show | Say |
+| --- | --- | --- |
+| 0–20 s | Open `/response/`. Compare **Review first** with **Most reported**. | “Twelve training notices make the biggest pile. The two payroll reports come first because one person says they already shared sensitive details.” |
+| 20–45 s | Open **R-026**, then **Evidence** and **Host**. | “Here are their own words. The sender, host and wording agree across both reports. We still have to verify what happened.” |
+| 45–80 s | Open **C-003**, choose **Wording**, then **R-028**. Split it with the reason “Separate library reservation”. | “The same booking service handled two events. This library confirmation slipped into a room booking file. I can correct it, leave a reason and undo it.” |
+| 80–110 s | Return to **C-002**, open **Review warning** and follow a citation. Edit, then **Approve locally**. | “The warning points staff to a known contact route. The source list stays attached. The desk sends nothing and blocks nothing.” |
+| 110–135 s | Finish with the two errors below. | “Even the right number of files can hide the wrong members. That is why we check pairs and keep corrections in human hands.” |
 
-Being built by SIGMA on branch `triage/desk`. **Nothing has been verified yet.** SIGMA to update this section.
+If asked about missed matches, open the possible link from **C-008** to **C-009**. Read **R-037**, verify the shared works order and merge with a reason. **Reset** restores the exercise. Leave the rest of the three minutes for questions.
+
+### What we measured
+
+- **40 fictional reports, 9 suggested files, 9 intended events.** The file count happens to agree. Of 780 unordered report pairs, 106 were correctly grouped, 668 correctly separated, four joined incorrectly and two missed. Pair precision was 106/110 (96.4%) and recall 106/108 (98.1%). These are author-labelled demonstration cases. Independent evaluation is pending in [#9](https://github.com/Ash-aaz/spyhack/issues/9).
+- All four false joins involve **R-028**. Both misses involve **R-037**. One split and one merge correct the two known errors. No human time saving has been measured.
+- **[PR #13](https://github.com/Ash-aaz/spyhack/pull/13)** builds from `response/`. The root build assembled the cover, Registry and Response. It passed 27 Registry and 18 Response tests. I ran 42 Response checks at 1280×720 and 1440×900 after disconnecting Chromium. Keyboard navigation, correction, undo, reset, invalid citations, malformed inputs, a 50,000-character submission and inert pasted markup were included. No external requests or console errors. Check and the hosted site still need verification.
+
+### Limits and next trial
+
+A shared provider can make two events look alike. Missing fields and different wording can separate reports of the same event. An action is self-reported. Neither it nor the sender has been independently verified. The desk keeps reports in this tab, strips paths from exported indicators and labels exercise material. It has no mailbox connection or model fees. It caps the register at 200 reports and compares pairs, so doubling the input can quadruple comparisons. Before operational use we would need approved intake, access and retention controls, and a supervised trial comparing time and missed escalations against the existing queue.
 
 ---
 
