@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-12T13:31:30.748Z",
+  "corpusSize": 30,
+  "counts": {
+    "fakeFlagged": 6,
+    "fakePassed": 9,
+    "realFlagged": 5,
+    "realPassed": 10
+  },
+  "byStanding": {
+    "Single named source": {
+      "real": 8,
+      "fake": 1
+    },
+    "Corroborated in the text": {
+      "real": 2,
+      "fake": 8
+    },
+    "Unsourced": {
+      "real": 5,
+      "fake": 1
+    },
+    "Anonymous only": {
+      "real": 0,
+      "fake": 4
+    },
+    "Relayed only": {
+      "real": 0,
+      "fake": 1
+    }
+  },
+  "misses": [
+    {
+      "id": "R-06",
+      "label": "real",
+      "standing": "Unsourced"
+    },
+    {
+      "id": "R-08",
+      "label": "real",
+      "standing": "Unsourced"
+    },
+    {
+      "id": "R-09",
+      "label": "real",
+      "standing": "Unsourced"
+    },
+    {
+      "id": "R-11",
+      "label": "real",
+      "standing": "Unsourced"
+    },
+    {
+      "id": "R-14",
+      "label": "real",
+      "standing": "Unsourced"
+    },
+    {
+      "id": "F-02",
+      "label": "fake",
+      "standing": "Single named source"
+    },
+    {
+      "id": "F-06",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-07",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-10",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-11",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-12",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-13",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-14",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    },
+    {
+      "id": "F-15",
+      "label": "fake",
+      "standing": "Corroborated in the text"
+    }
+  ]
+}
