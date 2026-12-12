@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { readPdf, isPdf } from '../case/pdf'
 import { exampleCase, MAX_CASE_BYTES, parseCase, parseCSV, parseRecords, serializeCase, type CustomInput } from '../case/custom'
 import type { CaseFile, ItemType, Reliability } from '../engine/types'
 import { CaseError, CaseModal, ClaimFields, Decision, type Claims } from './EditClaims'
@@ -25,17 +26,27 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
   const [reports, setReports] = useState<string | Report[]>('')
   const [index, setIndex] = useState(0)
   const [error, setError] = useState('')
-  const [reading, setReading] = useState(false)
+  const [progress, setProgress] = useState('')
+  const reading = !!progress
+  const upload = useRef<AbortController | null>(null)
+  const reportBox = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => () => upload.current?.abort(), [])
   const importer = useRef<HTMLDetailsElement>(null)
   const claimPanel = useRef<HTMLDetailsElement>(null)
   const metadata = useRef<HTMLDetailsElement>(null)
   const record = typeof reports === 'string' ? undefined : reports[index]
 
-  function replace(input: CustomInput, suggestedName: string) {
-    setName(name.trim() || suggestedName.slice(0, 80))
-    if (input.question !== undefined) setQuestion(input.question)
-    if (input.claims !== undefined) setClaims(input.claims)
-    setReports(input.records)
+  function replace(input: CustomInput | string, suggestedName: string) {
+    setName(current => current.trim() || suggestedName.slice(0, 80))
+    if (typeof input === 'string') {
+      setReports(input)
+      if (metadata.current) metadata.current.open = false
+      requestAnimationFrame(() => reportBox.current?.focus())
+    } else {
+      if (input.question !== undefined) setQuestion(input.question)
+      if (input.claims !== undefined) setClaims(input.claims)
+      setReports(input.records)
+    }
     setAskGemini(false)
     setIndex(0)
     setError('')
@@ -43,12 +54,23 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
   }
 
   async function readFile(file: File) {
-    setReading(true)
+    const pdf = isPdf(file)
+    if (pdf && !online) return setError('PDF import needs the online desk. Paste the report text instead.')
+    upload.current?.abort()
+    const controller = new AbortController()
+    upload.current = controller
+    setProgress(pdf ? 'Reading the PDF.' : 'Reading file…')
     setError('')
     try {
+      if (pdf) {
+        const text = await readPdf(file, controller.signal)
+        if (!controller.signal.aborted) replace(text, file.name.replace(/\.pdf$/i, ''))
+        return
+      }
       const csv = /\.csv$/i.test(file.name) || file.type === 'text/csv'
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Choose a file no larger than 2 MB.')
       const text = await file.text()
+      if (controller.signal.aborted) return
       const title = file.name.replace(/\.(csv|json)$/i, '')
       if (csv) return replace({ records: parseCSV(text) }, title)
       let data: unknown
@@ -63,9 +85,12 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
       }
       replace(serializeCase(parseCase(text)), title)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not read the file. Try another JSON or CSV file.')
+      if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Could not read the file. Try another file or paste the report text.')
     } finally {
-      setReading(false)
+      if (upload.current === controller) {
+        upload.current = null
+        setProgress('')
+      }
     }
   }
 
@@ -85,6 +110,7 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
   }
 
   function open() {
+    if (reading) return
     if (typeof reports === 'string' && !reports.trim()) return setError('Type or paste a report, choose a file or use the example.')
     let file: CaseFile
     try {
@@ -116,7 +142,7 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
         <Decision value={question} onChange={setQuestion} />
         {typeof reports === 'string' ? <>
           <label className="field"><span>Reports</span>
-            <textarea rows={5} spellCheck={false} aria-describedby="report-help" value={reports}
+            <textarea ref={reportBox} rows={5} readOnly={reading} spellCheck={false} aria-describedby="report-help" value={reports}
               placeholder="Type or paste your first report here." onChange={e => setReports(e.target.value)} />
           </label>
           <p className="label" id="report-help">Separate reports with a blank line or three dashes (---) on a line of their own.</p>
@@ -138,7 +164,7 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
             }}>Remove report</button>}
           </div>
           <label className="field"><span>Report text</span>
-            <textarea rows={3} spellCheck={false} value={record?.text ?? ''} onChange={e => changeRecord({ text: e.target.value })} />
+            <textarea rows={3} readOnly={reading} spellCheck={false} value={record?.text ?? ''} onChange={e => changeRecord({ text: e.target.value })} />
           </label>
         </>}
         {online && <div className="case-consent">
@@ -151,15 +177,18 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
         </div>}
         <div className="case-options">
           <details ref={importer}>
-            <summary>Import JSON or CSV</summary>
-            <label>Choose a JSON or CSV file
-              <input type="file" accept=".json,.csv,application/json,text/csv" disabled={reading} onChange={event => {
-                const file = event.target.files?.[0]
-                if (file) void readFile(file)
-                event.target.value = ''
-              }} />
+            <summary>{online ? 'Import JSON, CSV or PDF' : 'Import JSON or CSV'}</summary>
+            {online && <p id="pdf-notice" className="label">Choose a PDF up to 3 MB with selectable text. Our server extracts the text without keeping the file. Review the text before opening the case.</p>}
+            <label>{online ? 'Choose a JSON, CSV or PDF file' : 'Choose a JSON or CSV file'}
+              <input type="file" aria-describedby={online ? 'pdf-notice' : undefined}
+                accept={online ? '.json,.csv,.pdf,application/json,text/csv,application/pdf' : '.json,.csv,application/json,text/csv'}
+                disabled={reading} onChange={event => {
+                  const file = event.target.files?.[0]
+                  if (file) void readFile(file)
+                  event.target.value = ''
+                }} />
             </label>
-            <p className="label">Up to {MAX_CASE_BYTES / 1024} KB per case. CSV needs a text column. Registry backups can be up to 2 MB.</p>
+            <p className="label">Up to {MAX_CASE_BYTES / 1024} KB of case data. CSV needs a text column. Registry backups can be up to 2 MB.</p>
             <div className="case-tools">
               <a className="link" href={'data:application/json;charset=utf-8,' + encodeURIComponent(exampleCase)} download="registry-example.json">Download JSON example</a>
               <a className="link" href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csvExample)} download="registry-example.csv">Download CSV example</a>
@@ -177,10 +206,11 @@ export function CaseDialog({ onLoad, onClose, onImportBackup }: Props) {
               <p>Enter your reports above, then <button className="link" type="button" onClick={split}>edit reports separately</button>.</p>}
           </details>
         </div>
+        {reading && <p role="status">{progress}</p>}
         <CaseError message={error} />
         <footer>
           <p className="label">Use fictional or public material only. English rules check wording and citations. Registry cannot verify reports against outside sources.</p>
-          <button type="submit" className="btn btn-primary" disabled={reading}>{reading ? 'Reading file…' : 'Open case'}</button>
+          <button type="submit" className="btn btn-primary" disabled={reading}>Open case</button>
         </footer>
       </form>
     </CaseModal>
