@@ -88,6 +88,44 @@ const TASKS = {
     }
   },
 
+  // Response sends the text and ID only. Each suggestion needs evidence from the selected file.
+  response(body) {
+    const recs = records(body).map(({ id, text }) => ({ id, text }))
+    const byId = new Map(recs.map(r => [r.id, r.text]))
+    const focus = new Set(Array.isArray(body.focusIds) ? body.focusIds : [])
+    if (byId.size !== recs.length || !recs.every(r => /^R-\d{3,}$/.test(r.id))
+      || !focus.size || [...focus].some(id => !byId.has(id))) {
+      throw new Refuse('Supply unique report numbers and select a file from these reports.')
+    }
+    const cited = (id, quote) => typeof quote === 'string' && quote.trim().length >= 3
+      && quote.length <= 320 && byId.get(id)?.includes(quote)
+    const clean = (value, max) => typeof value === 'string' && value.trim().length <= max ? value.trim() : ''
+    return {
+      input:
+        'Review fictional staff reports in any language. Give advice in plain British English. ' +
+        'For the selected file only, suggest urgency and a short staff warning. Quote exact, untranslated words from the cited text for each, up to 160 characters. ' +
+        'Immediate requires reported disclosure of sensitive information or payment. Priority means possible exposure or a request for sensitive action. Otherwise use Routine. Never rank by volume. ' +
+        'The warning should advise safe verification through a known staff directory. Include no URLs, addresses, personal details or claims of confirmed wrongdoing. ' +
+        'Find up to five pairs where a selected report and a report outside the file describe the same specific event, including paraphrases or translations. Shared topics alone are insufficient. ' +
+        'Use null for unsupported urgency or warning, and [] for no links. ' +
+        'JSON shape: {"links":[{"from":"","to":"","quote_from":"","quote_to":"","reason":""}],"urgency":{"id":"","level":"","quote":"","reason":""},"warning":{"id":"","quote":"","text":""}}. ' +
+        DATA_RULE + '\n\nDATA\n' + JSON.stringify({ selected: [...focus], reports: recs }),
+      json: true,
+      finish(out) {
+        const links = (Array.isArray(out.links) ? out.links : [])
+          .filter(l => focus.has(l?.from) !== focus.has(l?.to) && cited(l.from, l.quote_from) && cited(l.to, l.quote_to))
+          .slice(0, 5).map(l => ({ from: l.from, to: l.to, quote_from: l.quote_from, quote_to: l.quote_to, reason: clean(l.reason, 300) }))
+        const u = out.urgency
+        const w = out.warning
+        const urgency = focus.has(u?.id) && cited(u.id, u.quote) && ['Immediate', 'Priority', 'Routine'].includes(u.level)
+          ? { id: u.id, level: u.level, quote: u.quote, reason: clean(u.reason, 300) } : null
+        const warning = focus.has(w?.id) && cited(w.id, w.quote) && clean(w.text, 1200)
+          ? { id: w.id, quote: w.quote, text: w.text.trim() } : null
+        return { links, urgency, warning }
+      },
+    }
+  },
+
   // Read a link, an image or a short clip into text plus a description of what is shown.
   extract(body) {
     const caption = typeof body.caption === 'string' ? body.caption.slice(0, 500) : ''
