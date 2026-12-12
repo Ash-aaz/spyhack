@@ -102,8 +102,11 @@ function route(a: Point, b: Point, step: number, possible: boolean, offset: numb
   }
 }
 
-/** One physical slip per record, even for a cycle or a report naming several origins. */
-export function layoutTrace(f: Finding, items: Item[], fanned: boolean | ReadonlySet<string>): { nodes: (SlipNode | GhostNode)[]; edges: TraceEdge[] } {
+/** Drawing hundreds of slips can stall the browser, so an opened stack draws at most this many copies. */
+export const MAX_FANNED_COPIES = 50
+
+/** One physical slip per record, even for a cycle or a report naming several origins. `undrawn` is how many copies stayed on their stack because of the limit. */
+export function layoutTrace(f: Finding, items: Item[], fanned: boolean | ReadonlySet<string>): { nodes: (SlipNode | GhostNode)[]; edges: TraceEdge[]; undrawn?: number } {
   const byId = new Map(items.map(i => [i.id, i]))
   const origins = new Map(f.origins.map(o => [o.id, o]))
   const nodes: (SlipNode | GhostNode)[] = []
@@ -149,7 +152,14 @@ export function layoutTrace(f: Finding, items: Item[], fanned: boolean | Readonl
     for (const copy of copiesOf.get(id)?.sort() ?? []) ordered.add(copy)
   }
   for (const id of ids) ordered.add(id)
-  const copies = [...ordered].filter(id => f.roles[id] === 'copy' && !stack.has(id))
+  const open = [...ordered].filter(id => f.roles[id] === 'copy' && !stack.has(id))
+  const copies = open.slice(0, MAX_FANNED_COPIES)
+  // Copies past the limit go back behind their origin, so its count and its stack stay right.
+  const undrawn = open.slice(MAX_FANNED_COPIES)
+  for (const id of undrawn) {
+    const origin = f.origins.find(o => o.copies.includes(id))
+    if (origin) stack.set(id, origin.id)
+  }
   const reported = f.origins.filter(o => !o.firstHand).map(o => o.id)
   const heads = [...reported, ...ids.filter(id => f.roles[id] === 'unresolved')]
   const separate = ids.filter(id => origins.get(id)?.firstHand || f.roles[id] === 'against')
@@ -207,5 +217,5 @@ export function layoutTrace(f: Finding, items: Item[], fanned: boolean | Readonl
     const offset = opposite ? (from < to ? -14 : 14) : 0
     edges.push({ id: link.id, from, to, kind: link.kind, link, ...route(a, b, step, link.kind === 'possible', offset, reported.length > 0) })
   }
-  return { nodes, edges }
+  return undrawn.length ? { nodes, edges, undrawn: undrawn.length } : { nodes, edges }
 }

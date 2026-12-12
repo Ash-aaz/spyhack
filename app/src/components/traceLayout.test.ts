@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { echoCase, presetItems } from '../case'
 import { assess } from '../engine/assess'
 import type { Item } from '../engine/types'
-import { GHOST_H, H, layoutTrace, W } from './traceLayout'
+import { GHOST_H, H, layoutTrace, MAX_FANNED_COPIES, W } from './traceLayout'
 
 const now = new Date('2026-12-12T10:34:00Z')
 const preset = (name: string) => presetItems(echoCase, echoCase.presets.find(p => p.id === name)!, echoCase.items, now)
@@ -170,5 +170,26 @@ describe('Registry evidence diagram', () => {
     expect(chart.nodes).toMatchObject([{ id: 'E-024', role: 'against' }])
     expect(chart.edges).toEqual([])
     expect(layoutTrace(finding([]), [], true)).toEqual({ nodes: [], edges: [] })
+  })
+
+  it('draws at most fifty copies of an opened stack and keeps the rest counted', () => {
+    const origin = echoCase.items.find(i => i.id === 'E-001')!
+    const extra: Item[] = Array.from({ length: 120 }, (_, n) => ({
+      id: 'E-' + String(200 + n), type: 'social', time: new Date(now.getTime() + n * 1000).toISOString(),
+      source: { name: '@copy_' + n, reliability: 'F' }, handle: '@copy_' + n,
+      text: 'Northbridge staff portal may have been compromised: ' + origin.url,
+    }))
+    const items = [...echoCase.items, ...extra]
+    const f = finding(items)
+    expect(f.origins[0].copies.length).toBe(140)
+    const chart = layoutTrace(f, items, true)
+    const drawn = chart.nodes.filter(n => n.kind === 'slip' && n.role === 'copy')
+    expect(drawn.length).toBe(MAX_FANNED_COPIES)
+    expect(chart.undrawn).toBe(140 - MAX_FANNED_COPIES)
+    const head = chart.nodes.find(n => n.id === 'E-001')
+    expect(head).toMatchObject({ copies: 140 })
+    checkGeometry(chart)
+    // The count of sources is untouched by how many slips are drawn.
+    expect(f.tracedOrigins).toBe(1)
   })
 })
