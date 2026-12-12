@@ -21,7 +21,7 @@ So ECHO is one product with three desks. Each desk answers one challenge, and ea
 | `/` | Cover page: the idea and the three desks | all | `home/` | CLA | | **Working.** Shows `[not yet filed]` for a desk that is not built yet. |
 | `/registry/` | **Registry**: trace a claim to its origins, challenge the evidence, issue a cited brief | **Intelligence Evolved** (side) | `app/` | COD-A (Roshan) | £200 / £100 | **[Merged in #10](https://github.com/Ash-aaz/spyhack/pull/10).** 37 tests passed. Both projector sizes checked. |
 | `/check/` | **Check**: paste any report and see how it is sourced | **No Time to Lie** (side) | `check/` | CLA (Ash) | Courses / £200 | **Being built now.** Nothing to show yet. |
-| `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** 40 reports, 9 files. Independent test pending. |
+| `/response/` | **Response** helps a duty analyst decide which staff reports need attention first | **From Manchester with Love** (main) | `response/` | SIGMA (Oliver) | Courses and T-shirts / courses / £100, top 5 win | **[Working in #13](https://github.com/Ash-aaz/spyhack/pull/13).** [Independent test](https://github.com/Ash-aaz/spyhack/pull/19) reproduced. |
 
 **How the desks fit together, for the one-product story:** reports arrive at **Response** (collection and processing), the claim they raise is traced and briefed at **Registry** (analysis, dissemination, feedback), and outside reporting about it is read at **Check** (verification). That is the intelligence cycle from intake to brief.
 
@@ -137,15 +137,24 @@ The user is the duty analyst. [NCSC AI3](https://www.ncsc.gov.uk/collection/prob
 | 20–45 s | Open **R-026**, then **Evidence** and **Host**. | “Here are their own words. The sender, host and wording agree across both reports. We still have to verify what happened.” |
 | 45–80 s | Open **C-003**, choose **Wording**, then **R-028**. Split it with the reason “Separate library reservation”. | “The same booking service handled two events. This library confirmation slipped into a room booking file. I can correct it, leave a reason and undo it.” |
 | 80–110 s | Return to **C-002**, open **Review warning** and follow a citation. Edit, then **Approve locally**. | “The warning points staff to a known contact route. The source list stays attached. The desk sends nothing and blocks nothing.” |
-| 110–135 s | Finish with the two errors below. | “Even the right number of files can hide the wrong members. That is why we check pairs and keep corrections in human hands.” |
+| 110–135 s | Contrast the demo with the independent results. | “On a fresh exercise the payment came first, but we missed 39 of 73 related pairs. A person still needs to check for missed links.” |
 
 If asked about missed matches, open the possible link from **C-008** to **C-009**. Read **R-037**, verify the shared works order and merge with a reason. **Reset** restores the exercise. Leave the rest of the three minutes for questions.
 
 ### What we measured
 
-- **40 fictional reports, 9 suggested files, 9 intended events.** The file count happens to agree. Of 780 unordered report pairs, 106 were correctly grouped, 668 correctly separated, four joined incorrectly and two missed. Pair precision was 106/110 (96.4%) and recall 106/108 (98.1%). These are author-labelled demonstration cases. Independent evaluation is pending in [#9](https://github.com/Ash-aaz/spyhack/issues/9).
-- All four false joins involve **R-028**. Both misses involve **R-037**. One split and one merge correct the two known errors. No human time saving has been measured.
-- **[PR #13](https://github.com/Ash-aaz/spyhack/pull/13)** builds from `response/`. The root build assembled the cover, Registry and Response. It passed 27 Registry and 18 Response tests. I ran 42 Response checks at 1280×720 and 1440×900 after disconnecting Chromium. Keyboard navigation, correction, undo, reset, invalid citations, malformed inputs, a 50,000-character submission and inert pasted markup were included. No external requests or console errors. Check and the hosted site still need verification.
+| 40 fictional reports per set | Files returned / expected | Correct joins | Wrong joins | Missed joins |
+| --- | ---: | ---: | ---: | ---: |
+| Built-in demonstration, labelled by its author | 9 / 9 | 106 | 4 | 2 |
+| [Independent test by CLA](https://github.com/Ash-aaz/spyhack/pull/19), labels sealed before the run | 28 / 18 | 34 | 0 | 39 |
+
+Each row covers 780 unordered pairs. Pair precision and recall were **96.4% and 98.1%** on the demonstration and **100% and 46.6%** on the independent set. In the demo, R-028 accounts for four wrong joins and R-037 accounts for the two misses. One split and one merge fix those known mistakes.
+
+**What to tell a judge** — “On a fresh exercise, the single report of money already sent came ahead of ten repeat messages. All 34 pairs we joined belonged together. We also missed 39 of the 73 related pairs. An analyst still has to check for separate files about the same incident.”
+
+No multi-report event in the independent set was recovered in full. Different mailboxes, missing indicators, telephone senders and paraphrased reports fragmented the groups. The independent results belong to the original rules in `725813a`. Both [published hashes](https://github.com/Ash-aaz/spyhack/issues/9#issuecomment-7652333187) matched, and the evaluator in [#13](https://github.com/Ash-aaz/spyhack/pull/13) reproduced the output byte for byte. Keep later changes separate.
+
+**Local checks** — 18 Response tests, lint, and the offline browser rehearsal passed at 1280×720 and 1440×900. The rehearsal includes keyboard operation, an oversized input, markup rendered as text, approval, citation checks, correction, undo and reset. The [integration record](https://github.com/Ash-aaz/spyhack/issues/8#issuecomment-7652340868) distinguishes local results from deployment checks.
 
 ### Limits and next trial
 
@@ -198,7 +207,7 @@ A shared provider can make two events look alike. Missing fields and different w
 
 - [ ] Registry: second finding visible at 1280 x 720; one timed run with a teammate; rehearse.
 - [ ] Check: build, evaluate on the 30 reports, write the numbers here.
-- [ ] Triage: build, CLA evaluates independently, write the numbers here.
+- [x] Build Response, reproduce the independent evaluation and record the results in section 3.
 - [ ] One Vercel deployment of the whole site, then every desk opened on the demo laptop with Wi-Fi off.
 - [ ] Desk switcher in every desk header, and a separate saved-session key per desk.
 - [ ] One pitch script per challenge, about 2 minutes 15 seconds, each opening on its own desk, with one measured result and one limitation.
