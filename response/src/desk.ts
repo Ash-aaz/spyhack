@@ -1,4 +1,4 @@
-import { group, levelOf, mergeReports, placement, rank, splitReports, type CaseFile } from './files'
+import { group, levelOf, linkKey, mergeReports, placement, rank, splitReports, type CaseFile } from './files'
 import { capacity, dtg, invalidText, makeReport, serial, type Report, type Submission } from './records'
 import { priorities, type Priority } from './rules'
 import { checkWording, template, warningText } from './warning'
@@ -6,6 +6,7 @@ import { checkWording, template, warningText } from './warning'
 interface Snapshot {
   files: CaseFile[]
   selected: string
+  keptApart: string[]
 }
 
 interface Entry {
@@ -37,6 +38,7 @@ export type Action =
   | { kind: 'add', input: Submission }
   | { kind: 'edit', text: string }
   | { kind: 'approve' }
+  | { kind: 'keep-apart', fileId: string }
   | { kind: 'undo' }
   | { kind: 'select', id: string }
 
@@ -46,7 +48,7 @@ export function start(reports: Report[]): Desk {
     files, selected: rank(files)[0]?.id ?? '',
     nextFile: files.length + 1,
     nextReport: 1 + Math.max(0, ...reports.map(r => Number(r.id.slice(2)))),
-    history: [], log: [],
+    history: [], log: [], keptApart: [],
   }
 }
 
@@ -85,7 +87,8 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
     return {
       files: next, selected: focus, nextFile: desk.nextFile + Number(newFile),
       nextReport: desk.nextReport + Number(action.kind === 'add'),
-      history: [...history.slice(-49), { n, before: { files, selected } }],
+      keptApart: desk.keptApart,
+      history: [...history.slice(-49), { n, before: { files, selected, keptApart: desk.keptApart } }],
       log: [...log, { n, when, text }],
     }
   }
@@ -112,6 +115,13 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
     note = action.note.trim()
   }
   switch (action.kind) {
+    case 'keep-apart': {
+      const other = find(files, action.fileId)
+      const key = linkKey(file, other)
+      if (file === other || desk.keptApart.includes(key)) return desk
+      const saved = save(`Kept ${selected} and ${other.id} separate.`, files, selected)
+      return { ...saved, keptApart: [...desk.keptApart, key] }
+    }
     case 'split': {
       const { report, remaining } = splitReports(file, action.reportId)
       const original = { id: selected, grouping: note, reports: remaining }

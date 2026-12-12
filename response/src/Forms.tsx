@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { checkNote, reasonLimit, type Action, type Decision } from './desk'
-import { levelOf, mergeReports, placement, splitReports, titleOf, type CaseFile, type Link } from './files'
+import { levelOf, linkReason, mergeReports, placement, splitReports, titleOf, type CaseFile, type Link } from './files'
 import { blank, capacity, channels, impacts, limits, validate, type Submission } from './records'
-import { assess, destination, labels, mailbox, priorities } from './rules'
+import { assess, destination, priorities, senderKey } from './rules'
 import { checkWording, template, warningLimit, warningText } from './warning'
 
 export function Dialog({ title, children, close }: { title: string, children: ReactNode, close: () => void }) {
@@ -65,9 +65,9 @@ export function Intake({ files, commit, full }: { files: CaseFile[], commit: Com
         <input {...field('subject')} />
       </label>
       <div className="fields">
-        <label className="field">Sender mailbox (optional)
+        <label className="field">Sender mailbox or phone (optional)
           <input {...field('sender')} />
-          {input.sender && !mailbox(input.sender) && <span>Unrecognised. Kept as text only.</span>}
+          {input.sender && !senderKey(input.sender) && <span>Unrecognised. Kept as text only.</span>}
         </label>
         <label className="field">Destination host or URL (optional)
           <input {...field('destination')} />
@@ -118,8 +118,9 @@ function DecisionFields({ file, decision, links, change }: {
             {links.map(({ file: f }) => <option key={f.id} value={f.id}>{f.id} / {titleOf(f)}</option>)}
           </select>
         </label>
-        <p className="machine grouping">{pair.from.id} and {pair.to.id} / {pair.marks.map(m => labels[m]).join(', ') || 'No shared marks'}.
+        <p className="machine grouping">{pair.from.id} and {pair.to.id} / {linkReason(pair)}.
           {' '}After merge / {reports.length} reports. Suggested urgency {assess(reports).level}.</p>
+        <p className="typed preview-text">{pair.from.id} / {pair.from.text}</p>
         <p className="typed preview-text">{pair.to.id} / {pair.to.text}</p>
       </>
     }

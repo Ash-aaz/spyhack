@@ -10,6 +10,7 @@ import { useCaseBook } from './caseBook'
 import { OpenCases } from './OpenCases'
 import { alternatives, orderFiles } from './files'
 import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
+import { Guide, SideGuide } from './Guide'
 import { Findings, Queue } from './panels'
 import { capacity } from './records'
 import { Warning } from './WarningSheet'
@@ -50,28 +51,6 @@ function DeskNav({ confirmLeave }: { confirmLeave?: (href: string) => void }) {
   )
 }
 
-function Guide() {
-  return (
-    <div className="guide">
-      <h3>Decide who needs a warning first</h3>
-      <p>Start with the 40 fictional staff reports or load a custom case. Each file is a possible campaign. Open a report to read the original, then challenge the grouping or review a staff warning.</p>
-      <h3>Read the marks</h3>
-      <p className="typed">Ink records what staff reported.</p>
-      <p className="machine grouping">Dashed violet marks show rules and draft wording. No language model runs here.</p>
-      <p className="pencil">Blue pencil records your decisions under exercise initials AJ.</p>
-      <h3>Test a suggestion</h3>
-      <p>Reports need two matching fields against every member of one file. The desk compares sender, destination host and wording. Wording uses the subject or the first 40 terms of the text if no subject is given.</p>
-      <p>A shared service can join unrelated reports. Missing details can keep related reports apart. Split a report or merge two files with a reason.</p>
-      <h3>Separate urgency from volume</h3>
-      <p>Reported disclosure or payment suggests Immediate. Opening a file or link, or a sensitive phrase, suggests Priority. Other reports start at Routine. A match may be wrong. Absence of a cue does not establish safety.</p>
-      <h3>Keep it local</h3>
-      <p>Use fictional data only. No lookup, sending or blocking. The latest 50 changes can be undone. Reloading resets the example. The tutorial never changes your cases.</p>
-      <h3>Where are my cases saved?</h3>
-      <p>Custom cases stay in this browser on this device. Others using this browser profile can see them. Open cases shows the save status. Closing a case removes its saved data. Clearing site data also removes it. Export reports before leaving if storage is unavailable.</p>
-    </div>
-  )
-}
-
 export default function App() {
   const [demo, setDemo] = useState(inTutorial)
   function tutorial(show: boolean) {
@@ -88,6 +67,7 @@ export default function App() {
   const [encore, setEncore] = useState(false)
   const closeEncore = useCallback(() => setEncore(false), [])
   const [notice, setNotice] = useState('')
+  const tabs = useRef<Partial<Record<View, HTMLButtonElement | null>>>({})
   const panel = useRef<HTMLDivElement>(null)
   const orders = useMemo(() => orderFiles(desk.files), [desk.files])
   const selected = orders.urgency.find(row => row.file.id === desk.selected)!
@@ -99,6 +79,12 @@ export default function App() {
     setView(next)
     setRecord(id)
     if (panel.current) panel.current.scrollTop = 0
+  }
+  function followStep(next: View) {
+    show(next, report.id)
+    const tab = tabs.current[next]
+    tab?.focus({ preventScroll: true })
+    tab?.scrollIntoView({ block: 'start' })
   }
   function choose(id: string) {
     book.dispatch({ kind: 'select', id })
@@ -137,12 +123,13 @@ export default function App() {
       </main>
     )}
     <div hidden={demo} className="shell">
+      <header>
       <div className="banner stamp case-banner">Fictional exercise / {current
         ? <>Custom case / <bdi>{current.source.name}</bdi> / {current.saved ? 'Saved on this device' : 'Changes only in this tab'}</>
         : 'Example case'}</div>
-      <header className="masthead">
+      <div className="masthead">
         <DeskNav confirmLeave={unsaved ? href => setModal({ kind: 'leave', href }) : undefined} />
-        <h1>Prioritise staff reports</h1>
+        <h1>Review staff reports by urgency</h1>
         <div className="cluster">
           <button type="button" className="guide-entry" onClick={() => tutorial(true)}>Tutorial</button>
           <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
@@ -151,15 +138,22 @@ export default function App() {
           {!current && <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>}
           <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
         </div>
+        </div>
       </header>
       <main>
-        <Queue key={resetCount} orders={orders} desk={desk} choose={choose} />
+        <div className="queue-column" key={resetCount}>
+          <Queue orders={orders} desk={desk} choose={choose} />
+          <SideGuide file={file} reportId={report.id} read={() => followStep('Report')}
+            compare={() => followStep('Evidence')} review={() => followStep('Staff warning')} />
+        </div>
         <section className="folder" aria-label="Selected file">
           <nav className="tabs" aria-label="File views">
-            {views.map(tab => <button key={tab} aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
+            {views.map(tab => <button key={tab} ref={node => { tabs.current[tab] = node }}
+              aria-pressed={tab === view} onClick={() => show(tab, record)}>{tab}</button>)}
           </nav>
           <div className="paper panel scroll" key={resetCount + file.id + view} ref={panel}>
             {view === 'Evidence' && <Evidence file={file} links={links} inspect={inspect} split={split}
+              keptApart={desk.keptApart} separate={fileId => commit({ kind: 'keep-apart', fileId })}
               merge={fileId => setModal({ kind: 'merge', fileId })} review={() => show('Staff warning')} />}
             {view === 'Report' && <ReportSheet file={file} report={report} inspect={inspect} split={split} />}
             {view === 'Staff warning' && <Warning key={file.id + desk.log.length} file={file} inspect={inspect}
@@ -169,7 +163,7 @@ export default function App() {
         <Findings selected={selected} orders={orders} choose={choose} desk={desk} inspect={inspect}
           adjust={() => setModal({ kind: 'rank', level: file.override?.level })} undo={() => commit({ kind: 'undo' })} />
       </main>
-      <div className="banner stamp">Fictional exercise</div>
+      <footer className="banner stamp">Fictional exercise</footer>
       <div className="sr-only" role="status">{notice}</div>
       {!current && encore && <EncoreDialog close={closeEncore} />}
       {modal && <Dialog title={titles[modal.kind]} close={() => setModal(undefined)}>

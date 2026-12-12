@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest'
 import { apply, start, total, type Action, type Desk } from '../src/desk'
-import { group, levelOf, orderFiles, placement } from '../src/files'
+import { alternatives, group, levelOf, linkKey, orderFiles, placement } from '../src/files'
 import { blank, capacity, dtg, makeReport, validate, type Submission } from '../src/records'
-import { batchMatcher, destination, mailbox, reason } from '../src/rules'
+import { batchMatcher, destination, mailbox, reason, senderKey } from '../src/rules'
 import { checkWording, indicatorCopy, indicators, template, warningCopy, warningText } from '../src/warning'
 
 const clock = new Date('2026-12-12T09:05:12Z')
@@ -16,6 +16,43 @@ const act = (desk: Desk, action: Action) => apply(desk, action, clock)
 const add = { kind: 'add', input: sample } as const
 
 it('uses UTC for the exercise log', () => expect(dtg(clock)).toBe('120905Z DEC 26'))
+
+it('treats case variants as one sender for comparison but keeps the original record', () => {
+  const a = record(1), b = record(2, { sender: 'DeSk@TEAM.EXAMPLE', subject: 'Other subject' })
+  expect(group([a, b])).toHaveLength(1)
+  expect(b.sender).toBe('DeSk@TEAM.EXAMPLE')
+  expect(senderKey('desk+queue@team.example')).not.toBe(senderKey(a.sender))
+  expect(group([a, { ...b, destination: '' }])).toHaveLength(2)
+})
+
+it('compares complete phone numbers without inventing country codes or extra marks', () => {
+  const a = record(1, { sender: '+44 (7700) 900 103', destination: '' })
+  const b = record(2, { sender: '+447700900103', destination: '' })
+  expect(group([a, b])).toHaveLength(1)
+  expect(group([a, { ...b, subject: 'Completely different event' }])).toHaveLength(2)
+  for (const value of ['+447700900104', '07700900103', '447700900103']) {
+    expect(senderKey(value)).not.toBe(senderKey(a.sender))
+  }
+  for (const value of ['2026-12-12', '12345', '1'.repeat(16), 'Call 07700900103', '12@34567']) {
+    expect(senderKey(value)).toBe('')
+  }
+})
+
+it('keeps different addresses on one domain separate until a person decides', () => {
+  const a = record(1)
+  const b = record(2, { sender: 'notices@team.example', destination: '', subject: 'Other subject' })
+  const desk = start([a, b])
+  const [left, right] = desk.files
+  const [link] = alternatives(left, desk.files)
+  expect(link.senderDomain).toBe('team.example')
+  expect(link.marks).toEqual([])
+  expect(group([a, { ...b, destination: a.destination }])).toHaveLength(2)
+  const separate = act(desk, { kind: 'keep-apart', fileId: right.id })
+  expect(separate.keptApart).toContain(linkKey(right, left))
+  expect(separate.files).toBe(desk.files)
+  expect(separate.log.at(-1)?.text).toContain('Kept C-001 and C-002 separate')
+  expect(act(separate, { kind: 'undo' }).keptApart).toEqual([])
+})
 
 it('rejects blank, oversized, invisible and reordered text without truncation', () => {
   for (const text of ['', '   \n ', '\t', '\u200B', '\u202Ereport', '\uFE0F', 'a'.repeat(4001), '\ud800']) {

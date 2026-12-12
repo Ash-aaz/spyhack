@@ -24,6 +24,17 @@ export function mailbox(value: string): string {
   return domain ? local + '@' + domain : ''
 }
 
+// Keep the reported value intact. Only the comparison key folds case or removes
+// telephone formatting. Never infer a country code or match a number by suffix.
+export function senderKey(value: string): string {
+  const address = mailbox(value)
+  if (address) return address.toLowerCase()
+  const raw = value.trim()
+  if (!/^\+?[\d ().-]+$/.test(raw) || /^\d{4}-\d{2}-\d{2}$/.test(raw)) return ''
+  const number = raw.replace(/[ ().-]/g, '')
+  return /^\+?\d{7,15}$/.test(number) ? number : ''
+}
+
 export function destination(value: string): string {
   const raw = value.trim()
   if (/\s|\\/.test(raw)) return ''
@@ -38,7 +49,7 @@ function words(report: Submission): Set<string> {
 }
 
 export function signals(report: Submission) {
-  return { sender: mailbox(report.sender), destination: destination(report.destination), words: words(report) }
+  return { sender: senderKey(report.sender), destination: destination(report.destination), words: words(report) }
 }
 
 type Signals = ReturnType<typeof signals>
