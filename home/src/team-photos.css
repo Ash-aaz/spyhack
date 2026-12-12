@@ -32,6 +32,7 @@
 }
 
 .team-photos strong {
+  margin-right: auto;
   font: 700 22px/26px var(--font-stamp);
 }
 
