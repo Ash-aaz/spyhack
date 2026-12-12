@@ -46,6 +46,9 @@ async function instructions(page) {
   }
 
   await onScreen(guide)
+  for (const role of ['banner', 'contentinfo']) {
+    await onScreen(page.getByRole(role).getByText('Fictional exercise'))
+  }
   const height = await queueHeight()
   assert.equal(await button('Hide instructions').getAttribute('aria-expanded'), 'true')
   await click('Hide instructions')
@@ -70,6 +73,7 @@ async function instructions(page) {
   assert.match(await guide.innerText(), /before approval/)
   await page.emulateMedia({ media: 'print' })
   assert(await guide.isHidden())
+  assert(await panel.getByText(/Open a report number/).isHidden())
   assert(await panel.getByRole('heading', { name: 'Staff warning' }).isVisible())
   await page.emulateMedia({ media: 'screen' })
   await click('Hide instructions')

@@ -98,14 +98,16 @@ export default function App() {
 
   return (
     <div className="shell">
-      <div className="banner stamp">Fictional exercise</div>
-      <header className="masthead">
-        <DeskNav confirmLeave={desk.log.length ? href => setModal({ kind: 'leave', href }) : undefined} />
-        <h1>Review staff reports by urgency</h1>
-        <div className="cluster">
-          <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
-          <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>
-          <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
+      <header>
+        <div className="banner stamp">Fictional exercise</div>
+        <div className="masthead">
+          <DeskNav confirmLeave={desk.log.length ? href => setModal({ kind: 'leave', href }) : undefined} />
+          <h1>Review staff reports by urgency</h1>
+          <div className="cluster">
+            <button className="link" onClick={() => setModal({ kind: 'help' })}>How it works</button>
+            <button className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset</button>
+            <button className="btn primary" onClick={() => setModal({ kind: 'add' })}>Add report</button>
+          </div>
         </div>
       </header>
       <main>
@@ -130,7 +132,7 @@ export default function App() {
         <Findings file={file} choose={choose} desk={desk} inspect={inspect}
           adjust={() => setModal({ kind: 'rank' })} undo={() => commit({ kind: 'undo' })} />
       </main>
-      <div className="banner stamp">Fictional exercise</div>
+      <footer className="banner stamp">Fictional exercise</footer>
       <div className="sr-only" role="status">{notice}</div>
       {encore && <EncoreDialog close={closeEncore} />}
       {modal && <Dialog title={titles[modal.kind]} close={() => setModal(undefined)}>

@@ -53,7 +53,7 @@ export function Warning({ file, inspect, edit, approve }: Props) {
         <span className="label">Reports on file</span>
         {file.reports.map(r => <button className="link typed" key={r.id} onClick={() => inspect(r.id)}>{r.id}</button>)}
       </div>
-      <p className="label">Open a report number to check the wording. Approval lets you copy the warning and sends nothing.</p>
+      <p className="label warning-help">Open a report number to check the wording. Approval lets you copy the warning and sends nothing.</p>
       {error && <p role="alert">{error}</p>}
       <div className="cluster warning-actions">
         {!file.approved && <button className="btn primary" disabled={!!error} onClick={approve}>Approve locally</button>}
