@@ -8,7 +8,7 @@ export type Act =
   | { kind: 'remark'; reportId: string; sentence: number; mark: Mark | 'machine'; speaker?: string; was: string }
   | { kind: 'exclude'; reportId: string }
   | { kind: 'restore'; reportId: string }
-  | { kind: 'confidence'; level: Level }
+  | { kind: 'confidence'; level: Level; reportId?: string }
   | { kind: 'undo'; target: number }
 
 export interface Entry {
@@ -24,7 +24,8 @@ export interface Derived {
   excluded: Set<string>
   exclusions: Record<string, { at: string; initials: string }>
   remarks: Record<string, Remark>
-  confidence?: { level: Level; at: string; initials: string }
+  /** Analyst confidence per report. Set only by entries that name a report. */
+  confidence: Record<string, { level: Level; at: string; initials: string }>
   undone: Set<number>
 }
 
@@ -32,7 +33,7 @@ export interface Derived {
 export function derive(entries: Entry[]): Derived {
   const undone = new Set<number>()
   for (const e of entries) if (e.act.kind === 'undo') undone.add(e.act.target)
-  const d: Derived = { reports: [], excluded: new Set(), exclusions: {}, remarks: {}, undone }
+  const d: Derived = { reports: [], excluded: new Set(), exclusions: {}, remarks: {}, confidence: {}, undone }
   for (const e of entries) {
     if (undone.has(e.id)) continue
     const a = e.act
@@ -55,7 +56,8 @@ export function derive(entries: Entry[]): Derived {
         delete d.exclusions[a.reportId]
         break
       case 'confidence':
-        d.confidence = { level: a.level, at: e.at, initials: e.initials }
+        // An entry from before confidence was kept per report names no report, so it applies to none.
+        if (a.reportId) d.confidence[a.reportId] = { level: a.level, at: e.at, initials: e.initials }
         break
       case 'undo':
         break
@@ -95,7 +97,7 @@ export function describe(act: Act, entries: Entry[]): string {
     case 'restore':
       return `Restored ${act.reportId} to the check.`
     case 'confidence':
-      return `Set analyst confidence to ${act.level}.`
+      return act.reportId ? `Set confidence in ${act.reportId} to ${act.level}.` : `Set confidence to ${act.level}, which applies to no report since the entry predates per-report confidence.`
     case 'undo': {
       const target = entries.find((e) => e.id === act.target)
       return target ? `Undid: ${describe(target.act, entries)}` : 'Undid an earlier action.'

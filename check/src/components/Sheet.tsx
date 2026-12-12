@@ -35,6 +35,7 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
   const remarked = live.flatMap((a) => a.readings.filter((r) => r.remark).map((r) => ({ id: a.report.id, r })))
   const t = full.trace
   const me = live[0]?.report
+  const conf = me ? derived.confidence[me.id] : undefined
 
   return (
     <article className="cable box mx-auto my-3 max-w-[80ch] px-5 py-4" aria-label="Sourcing sheet">
@@ -77,9 +78,9 @@ export function Sheet({ check, story, onRef }: { check: Check; story?: Story; on
           </p>
         ))}
         <p className="pencil">
-          {derived.confidence ? `Analyst confidence: ${derived.confidence.level}. ${derived.confidence.initials} ${dtg(derived.confidence.at)}.` : ''}
+          {conf ? `Analyst confidence in ${me?.id}: ${conf.level}. ${conf.initials} ${dtg(conf.at)}.` : ''}
         </p>
-        {!derived.confidence && <p>Analyst confidence: [not set by the analyst]</p>}
+        {!conf && <p>Analyst confidence in {me?.id}: [not set by the analyst]</p>}
       </Para>
 
       <Para n={2} heading="Named sources" fiction={me?.example}>

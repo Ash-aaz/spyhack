@@ -222,3 +222,43 @@ describe('desk switcher', () => {
     expect([...builtDesks('registry, check')].sort()).toEqual(['check', 'registry'])
   })
 })
+
+describe('analyst confidence per report', () => {
+  const at = (n: number) => `2026-12-12T11:0${n}:00Z`
+  const e = (id: number, act: Entry['act']): Entry => ({ id, at: at(id), initials: 'AJ', act })
+  const lib = e(1, { kind: 'file', reports: [rep('R-001', 'The library will close early on Friday, the council said.')], label: 'test' })
+  const high = e(2, { kind: 'confidence', level: 'high', reportId: 'R-001' })
+  const garden = e(3, { kind: 'file', reports: [rep('R-002', 'The community garden opens on Saturday, its volunteers said.')], label: 'test' })
+  const low = e(4, { kind: 'confidence', level: 'low', reportId: 'R-002' })
+
+  it('two reports keep different confidence', () => {
+    const d = derive([lib, high, garden, low])
+    expect(d.confidence['R-001']).toMatchObject({ level: 'high', initials: 'AJ', at: at(2) })
+    expect(d.confidence['R-002']).toMatchObject({ level: 'low', at: at(4) })
+  })
+  it('a newly filed report starts unset', () => {
+    expect(derive([lib, high, garden]).confidence['R-002']).toBeUndefined()
+  })
+  it('undo restores the previous confidence of that report only', () => {
+    const moderate = e(5, { kind: 'confidence', level: 'moderate', reportId: 'R-002' })
+    const undo = e(6, { kind: 'undo', target: 5 })
+    const d = derive([lib, high, garden, low, moderate, undo])
+    expect(d.confidence['R-002'].level).toBe('low')
+    expect(d.confidence['R-001'].level).toBe('high')
+    expect(derive([lib, high, e(3, { kind: 'undo', target: 2 })]).confidence['R-001']).toBeUndefined()
+  })
+  it('excluding and restoring keeps the stored confidence', () => {
+    const d = derive([lib, high, e(3, { kind: 'exclude', reportId: 'R-001' }), e(4, { kind: 'restore', reportId: 'R-001' })])
+    expect(d.confidence['R-001'].level).toBe('high')
+  })
+  it('a legacy entry without a report id is ignored', () => {
+    const legacy = e(2, { kind: 'confidence', level: 'high' })
+    expect(() => view([lib, legacy, garden])).not.toThrow()
+    expect(derive([lib, legacy, garden]).confidence).toEqual({})
+  })
+  it('survives a round trip through the serialised log', () => {
+    const log = [lib, high, garden, low]
+    const back = JSON.parse(JSON.stringify(log)) as Entry[]
+    expect(derive(back).confidence).toEqual(derive(log).confidence)
+  })
+})

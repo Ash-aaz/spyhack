@@ -9,8 +9,9 @@ import { cap } from '../lib/text.ts'
 const LEVELS: Level[] = ['low', 'moderate', 'high']
 
 export function StandingBox({ check, story, before, onRef }: { check: Check; story?: Story; before?: Story; onRef: OnRef }) {
-  const conf = check.current.derived.confidence
-  const confBefore = check.previous?.derived.confidence
+  const id = story?.reports[0]?.report.id
+  const conf = id ? check.current.derived.confidence[id] : undefined
+  const confBefore = id ? check.previous?.derived.confidence[id] : undefined
   const confChanged = check.previous && confBefore?.level !== conf?.level
   const all = check.current.story.trace.counts
   const allBefore = check.previous?.story.trace.counts
@@ -58,9 +59,9 @@ export function StandingBox({ check, story, before, onRef }: { check: Check; sto
         </p>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-ink pt-2">
-        <span className="label flex-1">Analyst confidence</span>
+        <span className="label flex-1">Analyst confidence{id ? ` in ${id}` : ''}</span>
         {LEVELS.map((l) => (
-          <button key={l} type="button" className="btn btn-small" aria-pressed={conf?.level === l} onClick={() => check.act({ kind: 'confidence', level: l })}>
+          <button key={l} type="button" className="btn btn-small" aria-pressed={conf?.level === l} disabled={!id} onClick={() => id && check.act({ kind: 'confidence', level: l, reportId: id })}>
             {cap(l)}
           </button>
         ))}
