@@ -4,5 +4,10 @@
   "installCommand": "echo \"each desk installs its own dependencies during the build\"",
   "buildCommand": "node scripts/build-all.mjs",
   "outputDirectory": "dist",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "functions": {
+    "api/model.js": {
+      "maxDuration": 60
+    }
+  }
 }
