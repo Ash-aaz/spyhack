@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react'
+import { CheckDemo } from './CheckDemo'
+import { changeTutorial, inTutorial } from '../../tutorial/navigation'
+import '../../tutorial/guide.css'
 import { focusStory } from './engine/analyse.ts'
 import type { Ref } from './engine/types.ts'
 import { Banner, DeskSwitcher } from './components/common.tsx'
 import { Limits } from './components/Limits.tsx'
 import { Reading } from './components/Reading.tsx'
 import { Register } from './components/Register.tsx'
+import { NewCase, OpenCases } from './components/Cases.tsx'
+import './first-report.css'
 import { Sheet } from './components/Sheet.tsx'
 import { AnalystLog, CautionsBox, NextBox, SourcesBox, StandingBox } from './components/Side.tsx'
 import { Trace } from './components/Trace.tsx'
@@ -19,13 +24,19 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 export default function App() {
+  const [demo, setDemo] = useState(inTutorial)
+  function tutorial(show: boolean) {
+    changeTutorial(show)
+    setDemo(show)
+  }
   const check = useCheck()
   const [tab, setTab] = useState<Tab>('reading')
   const [selected, setSelected] = useState<string | undefined>()
   const [sentence, setSentence] = useState<number | undefined>()
-  const [confirmReset, setConfirmReset] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const intake = creating || !check.active
   const reports = check.current.derived.reports
-  const fictional = reports.some((r) => r.example)
+  const fictional = !intake && reports.some((r) => r.example)
   const current = reports.find((r) => r.id === selected)?.id ?? reports[reports.length - 1]?.id
   // The standing is read for the selected report alone, so a pasted article is never pooled with an example.
   const now = check.current
@@ -43,39 +54,41 @@ export default function App() {
     setSentence(r.sentence)
     setTab('reading')
   }
-  const reset = () => {
-    check.reset()
-    setSelected(undefined)
+  const switchCase = (id?: string) => {
+    setCreating(false)
+    setSelected(id)
     setSentence(undefined)
     setTab('reading')
-    setConfirmReset(false)
   }
 
   return (
-    <div className="app-shell flex h-screen flex-col bg-desk">
+    <>
+    {demo && (
+      <main className="guide-page">
+        <header className="guide-bar">
+          {import.meta.env.VITE_DESKS ? <a href="../" aria-label="ECHO home">ECHO</a> : <strong>ECHO</strong>}
+          <span>Guided demo / Fictional data</span>
+          <button type="button" onClick={() => tutorial(false)}>Exit demo</button>
+        </header>
+        <CheckDemo onExit={() => tutorial(false)} />
+      </main>
+    )}
+    <div hidden={demo} className="app-shell flex h-screen flex-col bg-desk">
       <Banner fictional={fictional} />
-      <header className="no-print flex items-center gap-4 border-y border-ink bg-sheet px-4 py-2">
+      <header className="no-print check-header flex items-center gap-4 border-y border-ink bg-sheet px-4 py-2">
         <DeskSwitcher />
         <span className="stamp border border-ink px-2 text-heading">ECHO Check</span>
-        <h1 className="flex-1 font-form text-question font-semibold">ECHO Check shows which sources a report gives for each of its claims.</h1>
-        {confirmReset ? (
-          <span className="flex items-center gap-2">
-            <span className="label">Clear every filed report and the analyst log, and start a new case?</span>
-            <button type="button" className="btn btn-small btn-primary" onClick={reset}>
-              New case
-            </button>
-            <button type="button" className="btn btn-small" onClick={() => setConfirmReset(false)}>
-              Cancel
-            </button>
-          </span>
-        ) : (
-          <button type="button" className="btn btn-small" onClick={() => setConfirmReset(true)}>
-            New case
-          </button>
-        )}
+        <h1 className="min-w-0 flex-1 truncate font-form text-question font-semibold">{intake ? 'Trace the sources behind a report.' : check.active?.name}</h1>
+        {!intake && <button type="button" className="btn" onClick={() => setCreating(true)}>New case</button>}
+        <OpenCases check={check} onSwitch={() => switchCase()} onNew={() => setCreating(true)} />
+        <button type="button" className="guide-entry" onClick={() => tutorial(true)}>Tutorial</button>
       </header>
-
-      <main className="app-main grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_360px] gap-2 p-2">
+      {check.warning && <p role="alert" className="no-print bg-folder px-4 py-1">{check.warning}</p>}
+      {intake ? <NewCase check={check} onOpen={data => {
+        check.create(data)
+        switchCase(data.entries.length === 1 ? 'R-001' : undefined)
+      }} onCancel={check.active ? () => setCreating(false) : undefined} /> : (
+      <main key={check.active?.id} className="app-main grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)_360px] gap-2 p-2">
         <Register check={check} selected={current} onSelect={openReport} />
 
         <section className="flex min-h-0 flex-col">
@@ -102,7 +115,9 @@ export default function App() {
           <AnalystLog check={check} onRef={onRef} />
         </aside>
       </main>
-      <Banner fictional={fictional} />
+      )}
+      {fictional && <Banner fictional />}
     </div>
+    </>
   )
 }
