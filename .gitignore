@@ -5,3 +5,6 @@ claude/.env
 
 node_modules
 dist
+
+# Local Claude Code settings
+.claude/

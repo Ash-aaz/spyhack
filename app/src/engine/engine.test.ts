@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest'
+import { echoCase, presetItems, manualItem } from '../case'
+import key from '../case/answer-key.json'
+import { assess } from './assess'
+import { extractReferences } from './references'
+import { dtg } from './dtg'
+import { view, previousView, type Entry, type Act } from '../state/log'
+import type { Item } from './types'
+
+const run = (items: Item[] = echoCase.items, excluded: string[] = []) =>
+  assess({ caseFile: echoCase, items, excluded: new Set(excluded), analystConfidence: {} })
+const finding = (a: ReturnType<typeof run>, id: string) => a.findings.find((f) => f.claimId === id)!
+const preset = (id: string) => echoCase.presets.find((p) => p.id === id)!
+const now = new Date('2026-12-12T10:34:00Z')
+const sorted = (xs: string[]) => [...xs].sort()
+
+describe('reference extraction against the answer key', () => {
+  const links = extractReferences(echoCase.items)
+  it('finds exactly the expected direct references', () => {
+    const found: Record<string, string[]> = {}
+    for (const l of links) found[l.from] = sorted([...(found[l.from] ?? []), l.to])
+    expect(found).toEqual(key.directReferences)
+  })
+  it('gives every link a reason and a quote from the item', () => {
+    for (const l of links) {
+      expect(l.reason.length).toBeGreaterThan(10)
+      const from = echoCase.items.find((i) => i.id === l.from)!
+      expect(from.text).toContain(l.quote)
+      for (const m of l.matches) expect(from.text).toContain(m)
+    }
+  })
+  it('marks the E-001 and E-003 references as circular', () => {
+    expect(links.find((l) => l.id === 'E-001>E-003')?.circular).toBe(true)
+    expect(links.find((l) => l.id === 'E-003>E-001')?.circular).toBe(true)
+    expect(links.find((l) => l.id === 'E-002>E-001')?.circular).toBe(true) // E-003 also names City Ledger
+    expect(links.find((l) => l.id === 'E-005>E-001')?.circular).toBeFalsy()
+  })
+})
+
+describe('opening assessment against the answer key', () => {
+  const a = run()
+  for (const id of ['C1', 'C2'] as const) {
+    it(`${id} matches`, () => {
+      const f = finding(a, id)
+      const k = key[id]
+      expect(f.mentions).toEqual(k.mentions)
+      expect(f.origins.map((o) => o.id)).toEqual(k.origins)
+      expect(sorted(f.origins.flatMap((o) => o.copies))).toEqual(k.copies)
+      expect(f.unresolved.map((l) => [l.from, l.to])).toEqual(k.unresolved)
+      expect(f.against).toEqual(k.against)
+      expect(f.confidence.level).toBe(k.confidence)
+    })
+  }
+  it('counts 22 mentions, 1 traced origin, 1 unresolved link for the allegation', () => {
+    const f = finding(a, 'C1')
+    expect([f.mentions.length, f.tracedOrigins, f.unresolvedLinks]).toEqual([22, 1, 1])
+  })
+  it('cautions staff and leaves the breach unverified', () => {
+    expect(a.judgement).toBe('Caution staff while we check the replacement messages.')
+  })
+})
+
+describe('plan test 1: many reports trace to one claim source', () => {
+  it('adding ten copies raises mentions and nothing else', () => {
+    const before = run()
+    const items = [...echoCase.items, ...presetItems(echoCase, preset('copies'), echoCase.items, now)]
+    const after = run(items)
+    const [b, f] = [finding(before, 'C1'), finding(after, 'C1')]
+    expect(items.length).toBe(34)
+    expect(f.mentions.length).toBe(32)
+    expect(f.tracedOrigins).toBe(1)
+    expect(f.unresolvedLinks).toBe(1)
+    expect(f.confidence).toEqual({ ...b.confidence, reasons: f.confidence.reasons })
+    expect(f.confidence.level).toBe('low')
+    expect(f.gaps).toEqual(b.gaps)
+    expect(after.judgement).toBe(before.judgement)
+    expect(after.nextAction).toBe(before.nextAction)
+    expect(finding(after, 'C2')).toEqual(finding(before, 'C2'))
+  })
+  it('numbers the copies E-026 to E-035 and keeps E-025 for the statement', () => {
+    const copies = presetItems(echoCase, preset('copies'), echoCase.items, now)
+    expect(copies[0].id).toBe('E-026')
+    expect(copies[9].id).toBe('E-035')
+    expect(presetItems(echoCase, preset('statement'), echoCase.items, now)[0].id).toBe('E-025')
+  })
+})
+
+describe('plan test 2: three genuinely independent reports', () => {
+  it('keeps three first-hand records separate even when their wording is similar', () => {
+    const text = 'Audit log extract. We observed unauthorised access to the staff portal administration account before the morning shift.'
+    let items = [...echoCase.items]
+    for (const name of ['Network team', 'Identity team', 'Hosting provider']) {
+      items = [...items, manualItem(echoCase, { type: 'internal', source: { name, reliability: 'B' }, text }, items, now)]
+    }
+    const f = finding(run(items), 'C1')
+    expect(f.tracedOrigins).toBe(4)
+    expect(f.origins.filter((o) => o.firstHand).length).toBe(3)
+    expect(f.origins.filter((o) => o.firstHand).every((o) => o.copies.length === 0)).toBe(true)
+    // Similar wording is reported as possible links, never merged.
+    expect(f.unresolvedLinks).toBeGreaterThanOrEqual(3)
+  })
+})
+
+describe('plan test 3: a legitimate statement is widely shared', () => {
+  it('repetition of the statement adds mentions, not origins, and no verdict', () => {
+    const statement = presetItems(echoCase, preset('statement'), echoCase.items, now)
+    let items = [...echoCase.items, ...statement]
+    const before = finding(run(items), 'C2')
+    for (let n = 0; n < 10; n++) {
+      items = [
+        ...items,
+        manualItem(
+          echoCase,
+          { type: 'social', source: { name: `@sharer_${n}`, reliability: 'F' }, text: 'Northbridge Registry has authorised no replacement staff portal. The messages announcing a replacement do not represent our instructions.' },
+          items,
+          now,
+        ),
+      ]
+    }
+    const a = run(items)
+    const after = finding(a, 'C2')
+    expect(after.mentions.length).toBe(before.mentions.length + 10)
+    expect(after.tracedOrigins).toBe(before.tracedOrigins)
+    expect(after.confidence.level).toBe(before.confidence.level)
+    expect(JSON.stringify(a)).not.toMatch(/malicious|coordinated/i)
+  })
+})
+
+describe('plan test 4: exclude and restore one source', () => {
+  it('changes only the dependent finding and restores exactly', () => {
+    const before = run()
+    const during = run(echoCase.items, ['E-001'])
+    const f = finding(during, 'C1')
+    expect(f.mentions.length).toBe(21)
+    expect(f.tracedOrigins).toBe(0)
+    expect(f.dependOnExcluded.length).toBe(20)
+    expect(f.excluded).toEqual(['E-001'])
+    expect(finding(during, 'C2')).toEqual(finding(before, 'C2'))
+    expect(run(echoCase.items, [])).toEqual(before)
+  })
+  it('excluding a copy in the middle of a chain removes one mention only', () => {
+    const f = finding(run(echoCase.items, ['E-004']), 'C1')
+    expect([f.mentions.length, f.tracedOrigins, f.dependOnExcluded.length]).toEqual([21, 1, 0])
+  })
+})
+
+describe('the independent record', () => {
+  it('the Registry statement changes the replacement finding and the action, not the allegation', () => {
+    const before = run()
+    const after = run([...echoCase.items, ...presetItems(echoCase, preset('statement'), echoCase.items, now)])
+    expect(finding(after, 'C1')).toEqual(finding(before, 'C1'))
+    const f = finding(after, 'C2')
+    expect([f.mentions.length, f.tracedOrigins, f.unresolvedLinks]).toEqual([2, 2, 0])
+    expect(f.confidence.level).toBe('high')
+    expect(f.gaps).toEqual([{ text: 'Unauthorised replacement.', ids: ['E-025'], open: false }])
+    expect(after.judgement).toBe('Warn staff about the unauthorised replacement messages.')
+  })
+  it('one first-hand record of a compromise changes the allegation where ten copies did not', () => {
+    const record = manualItem(
+      echoCase,
+      { type: 'internal', source: { name: 'Infrastructure team', reliability: 'B' }, text: 'Administration console audit log shows unauthorised access to the staff portal at 0412Z.' },
+      echoCase.items,
+      now,
+    )
+    const a = run([...echoCase.items, record])
+    const f = finding(a, 'C1')
+    expect(f.tracedOrigins).toBe(2)
+    expect(f.confidence.level).toBe('moderate')
+    expect(a.judgement).toMatch(/portal may be compromised/)
+  })
+})
+
+describe('analyst log', () => {
+  let n = 0
+  const entry = (act: Act): Entry => ({ id: ++n, at: now.toISOString(), initials: 'AJ', act })
+  it('undo restores the earlier view and keeps the log', () => {
+    const opening = view(echoCase, [])
+    const e1 = entry({ kind: 'exclude', itemId: 'E-001' })
+    const excluded = view(echoCase, [e1])
+    expect(excluded.assessment.findings[0].tracedOrigins).toBe(0)
+    expect(previousView(echoCase, [e1])!.assessment).toEqual(opening.assessment)
+    const e2 = entry({ kind: 'undo', target: e1.id })
+    const undone = view(echoCase, [e1, e2])
+    expect(undone.assessment).toEqual(opening.assessment)
+    expect(undone.derived.undone.has(e1.id)).toBe(true)
+  })
+  it('a change to the findings after approval withdraws the approval', () => {
+    const opening = view(echoCase, [])
+    const approve = entry({ kind: 'approve', signature: opening.signature })
+    expect(view(echoCase, [approve]).approved).toBe(true)
+    const add = entry({ kind: 'add', items: presetItems(echoCase, preset('statement'), echoCase.items, now), label: 'x' })
+    expect(view(echoCase, [approve, add]).approved).toBe(false)
+  })
+  it('every judgement in the brief cites evidence that exists', () => {
+    const v = view(echoCase, [])
+    const ids = new Set(v.derived.items.map((i) => i.id))
+    const cited = v.signature.match(/E-\d{3}/g) ?? []
+    expect(cited.length).toBeGreaterThan(5)
+    for (const id of cited) expect(ids.has(id)).toBe(true)
+  })
+})
+
+describe('date-time groups', () => {
+  it('formats as DDHHMMZ MON YY', () => {
+    expect(dtg('2026-12-12T11:30:00Z')).toBe('121130Z DEC 26')
+  })
+})
