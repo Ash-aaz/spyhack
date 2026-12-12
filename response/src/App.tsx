@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState, type MouseEvent } from 'react'
-import { apply, decisive, start, total, type Action } from './desk'
+import { apply, decisive, start, total, type Action, type Decision } from './desk'
 import { Evidence, ReportSheet } from './Evidence'
 import { exercise } from './exercise'
 import { alternatives } from './files'
-import { DecisionForm, Dialog, EditForm, Intake, type Decision } from './Forms'
+import { DecisionForm, Dialog, EditForm, Intake } from './Forms'
 import { Findings, Queue } from './panels'
 import { capacity } from './records'
 import { Warning } from './WarningSheet'
@@ -130,7 +130,7 @@ export default function App() {
           </div>
         </section>
         <Findings file={file} choose={choose} desk={desk} inspect={inspect}
-          adjust={() => setModal({ kind: 'rank' })} undo={() => commit({ kind: 'undo' })} />
+          adjust={() => setModal({ kind: 'rank', level: file.override?.level })} undo={() => commit({ kind: 'undo' })} />
       </main>
       <div className="banner stamp">Fictional exercise</div>
       <div className="sr-only" role="status">{notice}</div>

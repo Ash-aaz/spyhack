@@ -66,7 +66,7 @@ function Comparison({ file, inspect }: Pick<FileView, 'file' | 'inspect'>) {
 }
 
 export function Evidence({ file, inspect, links, merge, review, split }: FileView & {
-  links: Link[], merge: (id?: string) => void, review: () => void
+  links: Link[], merge: (id: string) => void, review: () => void
 }) {
   const n = file.reports.length
   const [first] = file.reports
@@ -106,7 +106,7 @@ export function Evidence({ file, inspect, links, merge, review, split }: FileVie
         </div>}
       </div>
       <div className="actions">
-        {links.length > 0 && <button className="btn" onClick={() => merge()}>Merge files</button>}
+        {links.length > 0 && <button className="btn" onClick={() => merge(links[0].file.id)}>Merge files</button>}
         <button className="btn primary" onClick={review}>Review warning</button>
       </div>
     </article>

@@ -18,6 +18,18 @@ export function levelOf(file: CaseFile) {
   return file.override?.level ?? assess(file.reports).level
 }
 
+// The decision preview and the saved file must use identical memberships.
+export function splitReports(file: CaseFile, reportId: string) {
+  const report = file.reports.find(r => r.id === reportId)
+  if (!report || file.reports.length === 1) throw new Error('Choose a report from a file with at least two reports.')
+  return { report, remaining: file.reports.filter(r => r !== report) }
+}
+
+export function mergeReports(file: CaseFile, other: CaseFile) {
+  if (file.id === other.id) throw new Error('Choose a different file to merge.')
+  return [...file.reports, ...other.reports].sort((a, b) => a.id.localeCompare(b.id))
+}
+
 export function rank(files: CaseFile[], byVolume = false) {
   const rows = files.map(file => ({ file, level: levelOf(file) }))
   return rows.sort((a, b) =>
