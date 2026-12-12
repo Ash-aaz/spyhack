@@ -7,7 +7,7 @@ const policy = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'",
   "img-src data:",
   "frame-src https://www.youtube.com/embed/dQw4w9WgXcQ",
-  "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "object-src 'none'",
+  "connect-src 'self'", "form-action 'none'", "base-uri 'none'", "object-src 'none'",
 ].join('; ')
 
 export default defineConfig({

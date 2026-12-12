@@ -1,4 +1,4 @@
-import { impacts, type Report } from './records'
+import { impacts, type Report, type Submission } from './records'
 
 export const priorities = ['Immediate', 'Priority', 'Routine'] as const
 export type Priority = typeof priorities[number]
@@ -24,6 +24,17 @@ export function mailbox(value: string): string {
   return domain ? local + '@' + domain : ''
 }
 
+// Keep the reported value intact. Only the comparison key folds case or removes
+// telephone formatting. Never infer a country code or match a number by suffix.
+export function senderKey(value: string): string {
+  const address = mailbox(value)
+  if (address) return address.toLowerCase()
+  const raw = value.trim()
+  if (!/^\+?[\d ().-]+$/.test(raw) || /^\d{4}-\d{2}-\d{2}$/.test(raw)) return ''
+  const number = raw.replace(/[ ().-]/g, '')
+  return /^\+?\d{7,15}$/.test(number) ? number : ''
+}
+
 export function destination(value: string): string {
   const raw = value.trim()
   if (/\s|\\/.test(raw)) return ''
@@ -31,14 +42,14 @@ export function destination(value: string): string {
   return host(authority)
 }
 
-function words(report: Report): Set<string> {
-  const phrase = report.subject || report.text
+function words(report: Submission): Set<string> {
+  const phrase = report.subject.trim() || report.text
   return new Set((phrase.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
     .filter(w => w.length >= 3).slice(0, 40))
 }
 
-export function signals(report: Report) {
-  return { sender: mailbox(report.sender), destination: destination(report.destination), words: words(report) }
+export function signals(report: Submission) {
+  return { sender: senderKey(report.sender), destination: destination(report.destination), words: words(report) }
 }
 
 type Signals = ReturnType<typeof signals>
@@ -54,8 +65,17 @@ export function compare(a: Signals, b: Signals): Mark[] {
   return shared
 }
 
-export function matching(a: Report, b: Report) {
-  return compare(signals(a), signals(b))
+// Reuse parsed fields within one batch. A later edit or reset starts afresh.
+export function batchMatcher() {
+  const cache = new Map<Submission, Signals>()
+  function read(input: Submission) {
+    const cached = cache.get(input)
+    if (cached) return cached
+    const parsed = signals(input)
+    cache.set(input, parsed)
+    return parsed
+  }
+  return (a: Submission, b: Submission) => compare(read(a), read(b))
 }
 
 export interface Reason {

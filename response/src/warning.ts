@@ -1,6 +1,6 @@
 import { levelOf, type CaseFile } from './files'
 import { invalidText } from './records'
-import { assess, signals } from './rules'
+import { assess, destination, mailbox } from './rules'
 
 export function defang(value: string) {
   return value.replaceAll('.', '[.]').replaceAll('@', '[@]').replaceAll(':', '[:]')
@@ -14,16 +14,15 @@ export interface Indicator {
 
 export function indicators(file: CaseFile): Indicator[] {
   const rows = new Map<string, Indicator>()
+  function add(kind: Indicator['kind'], value: string, id: string) {
+    if (!value) return
+    const row = rows.get(value)
+    if (row) row.refs.push(id)
+    else rows.set(value, { kind, value: defang(value), refs: [id] })
+  }
   for (const report of file.reports) {
-    const { sender, destination } = signals(report)
-    const add = (kind: Indicator['kind'], value: string) => {
-      if (!value) return
-      const row = rows.get(value) ?? { kind, value: defang(value), refs: [] }
-      row.refs.push(report.id)
-      rows.set(value, row)
-    }
-    add('Sender', sender)
-    add('Host', destination)
+    add('Sender', mailbox(report.sender), report.id)
+    add('Host', destination(report.destination), report.id)
   }
   return [...rows.values()]
 }
@@ -32,12 +31,16 @@ export function indicators(file: CaseFile): Indicator[] {
 // the staff copy. Each factual line has an attached, immutable source list.
 export function template(file: CaseFile): string {
   const { report } = assess(file.reports)
-  const item = indicators(file).find(row => row.kind === 'Host' && row.refs.includes(report.id))
-  const clue = item ? `A reported message refers to ${item.value}.` : 'A message has been referred for review.'
+  const host = destination(report.destination)
+  const clue = host ? `A member of staff reported a message referring to ${defang(host)}.` : 'A member of staff reported a message for review.'
   const action = report.impact === 'paid' || report.impact === 'shared'
-    ? 'If you sent money or shared details, contact the service desk immediately using the staff directory.'
-    : 'If you have already acted on it, contact the service desk using the staff directory.'
-  return `${clue} Its authenticity is unverified.\n\nPause before acting. Check with the named team through a known contact route. ${action}`
+    ? 'If you sent money or shared details, contact the service desk immediately.'
+    : 'If you have already acted on the message, contact the service desk.'
+  return `${clue} We have not confirmed that the message is genuine.\n\nBefore you act, contact the team named in the message using the staff directory. ${action}`
+}
+
+export function warningText(file: CaseFile) {
+  return file.draft ?? template(file)
 }
 
 export const warningLimit = 1200
@@ -60,9 +63,9 @@ export function warningCopy(file: CaseFile) {
   return [
     banner, `Staff warning / ${file.id} / ${levelOf(file)}`,
     file.approved ? `Reviewed locally ${file.approved}` : 'DRAFT / for review only',
-    '', file.draft ?? template(file), '',
+    '', warningText(file), '',
     'Reports on file / ' + file.reports.map(r => r.id).join(', '),
-    file.draft ? 'Analyst wording' : 'Machine draft', banner,
+    file.modelSource ? 'Gemini draft / ' + file.modelSource.reportId : file.draft ? 'Analyst wording' : 'Machine draft', banner,
   ].join('\n')
 }
 

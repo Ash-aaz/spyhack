@@ -1,8 +1,8 @@
 # ECHO Response
 
-**Fictional exercise.** Northbridge’s security desk has 40 reports. The biggest pile concerns an annual training notice. An employee in a much smaller group says they already shared bank details. Who needs help first?
+**Fictional exercise.** Response helps the duty analyst decide which staff need help first. Northbridge has 40 reports. Twelve concern an annual training notice, but one of the two payroll reports says a member of staff has already shared bank details.
 
-Response is one desk on the ECHO site. Start on `/response/` for the Manchester challenge. The [NCSC AI3 question](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) motivates a transparent baseline for prioritising reports under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. The prototype uses local rules. It cannot establish that a message is genuine or that the sender controls the reported mailbox.
+Response is one desk on the ECHO site. Start on `/response/` for the Manchester challenge. The [NCSC AI3 question](https://www.ncsc.gov.uk/collection/problem-book/ai-cyber/ai3-ai-strengthen-threat-detection-response) motivates a transparent baseline for prioritising reports under pressure. [CC4](https://www.ncsc.gov.uk/collection/problem-book/cross-cutting/cc4-make-phishing-thing-past) supplies the phishing context. The prototype uses local rules by default. An analyst can request an optional Gemini review. It cannot establish that a message is genuine or that the sender controls the reported mailbox.
 
 ## Run the desk
 
@@ -28,6 +28,8 @@ If autoplay is blocked, press Play. **Hide video** removes the player and **Clos
 
 ## Rehearse the decision
 
+The **How to use Response** guide sits below the report queue. Its links follow the selected file and open the report, evidence or staff warning without changing the exercise. Choose **Hide** for more queue space and **Show** to bring the steps back. **How it works** explains the rules and how to correct a decision.
+
 1. Compare **Review first** (C-002, two payroll reports) with **Most reported** (C-001, twelve training notices). Select **Volume** and **Urgency** to see the two orderings. Volume does not change the rule suggestion.
 2. Open **R-026** from the right column. The reported staff action is separate from the words of the message. Return to **Evidence** to inspect the sender, host and wording comparison.
 3. Select **C-003**, then **Wording**. Open **R-028**, the library reservation on a shared booking service. Split it and record the reason. The new file leaves the original reports intact. **Undo last** restores the old grouping and retains the correction in the log.
@@ -38,7 +40,8 @@ If autoplay is blocked, press Play. **Hide video** removes the player and **Clos
 ## What the rules do
 
 - A batch replays fixed report IDs in numerical order. Intake appends one new report. An automatic join requires two of three matching fields against **every** existing member of exactly one file. An ambiguous match starts a separate file. Analyst decisions and edits protect an existing file from automatic additions.
-- Fields are the exact reported mailbox, destination host, and wording. The mailbox domain ignores case. The local part is preserved. Only conservative ASCII mailbox and host forms count. Paths and query strings are ignored. No address is visited.
+- The sender comparison ignores capitalisation across a reported mailbox and removes formatting from complete phone numbers of 7 to 15 digits. Original reports keep the supplied spelling. A telephone prefix is never inferred. Distinct addresses that differ only by case can therefore be confused. Destination comparisons use the host and ignore paths and query strings. No reported address is visited.
+- A shared mailbox domain or a single matching field can suggest that you compare two files. Neither is sufficient to join them automatically. **Keep separate** dismisses the suggestion on both files, writes to the log and can be undone. Adding or moving reports lets the desk suggest the link again.
 - Wording uses the subject if present, otherwise the report text. Compare sets built from the first 40 terms of at least three characters. At least three terms must match and the intersection must cover two thirds of the union. A possible link is a prompt to inspect particular reports.
 - A reported disclosure or payment suggests **Immediate**. Opening a link or file, or an English cue about sensitive activity, suggests **Priority**. Everything else starts at **Routine**. The strongest cue sets the file's suggested urgency. Ties between files use the file number. Any of these judgements can be wrong.
 - The immutable source list belongs to the current file. Splitting or merging starts fresh drafts and urgency decisions. **Undo last** restores the previous state without reusing report IDs. Up to 50 recent changes can be undone. Reset starts a new exercise.
@@ -54,7 +57,14 @@ The built-in register produces nine files for nine labelled events. Four erroneo
 
 The independent test of `725813a` identified the urgent single report first, yet returned 28 groups for 18 intended events. It joined 34 of 73 related pairs. All 34 automatic joins were correct on that small set. Variations in sender, missing fields, telephone numbers and paraphrases split related reports. A single shared service can also merge unrelated events. **Inspect other files before acting.** Both tests use synthetic data. Neither measures time saved by an analyst or field accuracy.
 
-The [sealed hashes](https://github.com/Ash-aaz/spyhack/issues/9#issuecomment-7652333187) match [both independent files and the recorded output](https://github.com/Ash-aaz/spyhack/tree/b7381185c63f2a08941101f62d1cc5df11e527ee/docs/evaluation/triage). The current rules reproduced the output byte for byte. Keep that result with the evaluated version when comparing later changes.
+The [sealed hashes](https://github.com/Ash-aaz/spyhack/issues/9#issuecomment-7652333187) match [both independent files and the recorded output](https://github.com/Ash-aaz/spyhack/tree/b7381185c63f2a08941101f62d1cc5df11e527ee/docs/evaluation/triage). The original rules reproduced the output byte for byte. Keep that result with the evaluated version when comparing later changes.
+
+### Review after changing sender comparison
+
+We ran the same 40 published reports again after allowing capitalisation differences and formatted telephone numbers. The revised rules joined 38 related pairs, joined no unrelated pairs and missed 35 of 73 related pairs. They still put the reported payment first. These figures are a retrospective comparison on known synthetic data.
+
+Run `node scripts/review-links.mjs` from this directory to count the suggestions before a person acts. The desk suggested 16 distinct pairs of files. Eleven connected related reports and covered the 35 missed report pairs. Five suggestions connected unrelated files. Accepting everything would therefore introduce mistakes. Suggested links are excluded from the automatic results.
+
 ## Repeat the checks
 
 ```sh
@@ -64,7 +74,7 @@ npm run --silent evaluate < /path/to/fictional-reports.json
 npm run test:browser
 ```
 
-The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files under a loopback sub-path and rehearses the exercise offline with an unavailable clipboard. It then simulates the YouTube response locally and rejects any other external requests. It checks both 1280×720 and 1440×900.
+The first command prints the demonstration pair audit. The browser rehearsal requires Playwright and Chromium on the review machine. Set `PLAYWRIGHT_PATH` to the absolute Playwright package directory if it is installed elsewhere. Build first. The script serves the production files on loopback, exercises the desk offline, simulates an unavailable clipboard and intercepts YouTube and model requests with test responses. It checks both 1280×720 and 1440×900.
 
 The evaluator accepts a JSON array of at most 200 records (4 MiB). Use unique integer IDs from 1 to 999 and blank strings for missing optional fields. The fields `channel` and `impact` use the choices in [records.ts](src/records.ts). The result gives rejected rows and ranked groups with their member IDs, decisive report and reason. The evaluator does not load the exercise or its answer key.
 
@@ -72,9 +82,17 @@ The evaluator accepts a JSON array of at most 200 records (4 MiB). Use unique in
 [{"id":1,"channel":"Email","impact":"unknown","subject":"Winter room booking","sender":"office@centre.example","destination":"rooms.centre.example","text":"A booking reminder was reported."}]
 ```
 
+## Optional AI review
+
+Select a file and open **AI review** to see the scope before clicking **Ask Gemini**. Only this button sends data to `/api/model/` for Google Gemini. The request contains IDs and full report text for up to 80 reports, selected file first, and the IDs of the reports under review. Details entered in free text are shared. Only use fictional examples.
+
+Expand each quotation to inspect the original report. The server and client check citations. An exact quote can still support a mistaken conclusion. Review both sides before merging. A proposed urgency or draft requires a separate decision. Approval is always local. Rejections are remembered for that report grouping until another review or reset.
+
+The standalone preview has no model endpoint. Cancelling, a missing service or a 25-second client timeout leaves local rules available. **Threats and defences** explains the limits of the checks.
+
 ## Operating boundaries
 
-- Use fictional information only. Report text is rendered as text nodes. The production content policy allows one fixed YouTube frame and prohibits data connections from the desk, inline scripts, form submissions and embedded objects. The application keeps no report data in browser storage. Manual copying or printing puts information outside the desk. Inspect it first.
+- Use fictional information only. Report text is rendered as text nodes. The production content policy permits same-origin connections and the single YouTube embed described above. It prohibits inline scripts, form submissions and embedded objects. The application keeps no report data in browser storage. Manual copying or printing puts information outside the desk. Inspect it first.
 - Unknown addresses remain inspectable text. Indicator exports omit paths and query strings and break up addresses. The editable draft is human-authored once changed. The visible checks for addresses and invalid references do not guarantee an edit is correct or safe to distribute.
 - Reports are limited to 4,000 UTF-16 code units and the register to 200 reports. Pairwise comparisons can grow quadratically. On one arm64 Mac running Node 22.14, grouping, ranking and computing the first file’s alternatives took a median 0.56 ms for 40 exercise records and 6.96 ms for 200 (five copies with fresh IDs). The 95th percentiles were 1.27 ms and 7.25 ms. These are 31 local runs after three warm-ups. The measurements exclude the UI, startup and I/O.
 - There are no per-report service charges. An operational trial would need authorised intake, access restrictions, retention controls and representative multilingual data. Measure missed escalations and analyst decision time against the existing process before considering wider use.

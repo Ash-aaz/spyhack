@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { checkNote, reasonLimit, type Action } from './desk'
-import { levelOf, placement, titleOf, type CaseFile, type Link } from './files'
-import { blank, capacity, channels, impacts, limits, makeReport, validate, type Submission } from './records'
-import { assess, destination, labels, mailbox, priorities, type Priority } from './rules'
-import { checkWording, template, warningLimit } from './warning'
+import { checkNote, reasonLimit, type Action, type Decision } from './desk'
+import { levelOf, linkReason, mergeReports, placement, splitReports, titleOf, type CaseFile, type Link } from './files'
+import { blank, capacity, channels, impacts, limits, validate, type Submission } from './records'
+import { assess, destination, priorities, senderKey } from './rules'
+import { checkWording, template, warningLimit, warningText } from './warning'
 
 export function Dialog({ title, children, close }: { title: string, children: ReactNode, close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -43,15 +43,15 @@ export function Intake({ files, commit, full }: { files: CaseFile[], commit: Com
     value: input[key],
     onChange: (e: { target: { value: string } }) => setInput({ ...input, [key]: e.target.value }),
   })
-  const error = validate(input)
-  const suggestion = error ? undefined : placement(files, makeReport(input, 0, new Date(0)))
   if (full) return <p>The register holds {capacity} reports. Undo an addition or reset the exercise.</p>
+  const error = validate(input)
+  const suggestion = error ? undefined : placement(files, input)
   return (
     <form autoComplete="off" spellCheck={false} onSubmit={e => {
       e.preventDefault()
       if (!error) commit({ kind: 'add', input })
     }}>
-      <p>Use fictional details only. Your report stays in this tab and the desk never opens links in it.</p>
+      <p>Use fictional details only. The desk never visits reported links. Ask Gemini shares report text with Google.</p>
       <div className="fields">
         <label className="field">Channel
           <select {...field('channel')}>{channels.map(c => <option key={c}>{c}</option>)}</select>
@@ -65,9 +65,9 @@ export function Intake({ files, commit, full }: { files: CaseFile[], commit: Com
         <input {...field('subject')} />
       </label>
       <div className="fields">
-        <label className="field">Sender mailbox (optional)
+        <label className="field">Sender mailbox or phone (optional)
           <input {...field('sender')} />
-          {input.sender && !mailbox(input.sender) && <span>Unrecognised. Kept as text only.</span>}
+          {input.sender && !senderKey(input.sender) && <span>Unrecognised. Kept as text only.</span>}
         </label>
         <label className="field">Destination host or URL (optional)
           <input {...field('destination')} />
@@ -83,66 +83,74 @@ export function Intake({ files, commit, full }: { files: CaseFile[], commit: Com
   )
 }
 
-export type Decision =
-  | { kind: 'split', reportId: string }
-  | { kind: 'merge', fileId?: string }
-  | { kind: 'rank' }
+const submitLabel = { split: 'Split report', merge: 'Merge files', rank: 'Save urgency' }
 
-export function DecisionForm({ file, mode, links, commit }: {
-  file: CaseFile, mode: Decision, links: Link[], commit: Commit
+function DecisionFields({ file, decision, links, change }: {
+  file: CaseFile, decision: Decision, links: Link[], change: (value: Decision) => void
 }) {
-  const [note, setNote] = useState('')
-  const [target, setTarget] = useState(mode.kind === 'merge' ? mode.fileId || links[0]?.file.id : '')
-  const [level, setLevel] = useState<Priority | ''>(file.override?.level || '')
-  const pair = links.find(l => l.file.id === target)
-  const other = pair?.file
-  const report = mode.kind === 'split' ? file.reports.find(r => r.id === mode.reportId) : undefined
-  const after = report ? file.reports.filter(r => r !== report) : [...file.reports, ...other?.reports ?? []]
-  const error = checkNote(note)
-  function submit() {
-    if (error) return
-    if (mode.kind === 'split') commit({ ...mode, note })
-    if (mode.kind === 'merge' && other) commit({ kind: 'merge', fileId: other.id, note })
-    if (mode.kind === 'rank') commit({ kind: 'rank', level: level || undefined, note })
-  }
-  return (
-    <form onSubmit={e => { e.preventDefault(); submit() }}>
-      <p className="typed">{file.id} / {titleOf(file)}</p>
-      {mode.kind === 'rank' && <>
+  switch (decision.kind) {
+    case 'rank':
+      return <>
         <label className="field">Analyst urgency
-          <select value={level} onChange={e => setLevel(e.target.value as Priority | '')}>
+          <select value={decision.level ?? ''} onChange={e =>
+            change({ kind: 'rank', level: priorities.find(level => level === e.target.value) })}>
             <option value="">Use rule suggestion ({assess(file.reports).level})</option>
             {priorities.map(p => <option key={p}>{p}</option>)}
           </select>
         </label>
         <p>Current urgency is {levelOf(file)}. Saving a decision withdraws local approval.</p>
-      </>}
-      {report && <>
+      </>
+    case 'split': {
+      const { report, remaining } = splitReports(file, decision.reportId)
+      return <>
         <div className="typed preview-text">{report.id} / {report.subject || '[subject not given]'}<br />{report.text}</div>
-        <p className="machine grouping">After split / {file.id} keeps {after.length}. Suggested urgency {assess(after).level}.
+        <p className="machine grouping">After split / {file.id} keeps {remaining.length}. Suggested urgency {assess(remaining).level}.
           {' '}{report.id} opens a separate file at {assess([report]).level}.</p>
-      </>}
-      {mode.kind === 'merge' && pair && other && <>
+      </>
+    }
+    case 'merge': {
+      const pair = links.find(link => link.file.id === decision.fileId)
+      if (!pair) throw new Error('Choose a file from the current queue.')
+      const reports = mergeReports(file, pair.file)
+      return <>
         <label className="field">Merge into {file.id}
-          <select value={target} onChange={e => setTarget(e.target.value)}>
+          <select value={decision.fileId} onChange={e => change({ kind: 'merge', fileId: e.target.value })}>
             {links.map(({ file: f }) => <option key={f.id} value={f.id}>{f.id} / {titleOf(f)}</option>)}
           </select>
         </label>
-        <p className="machine grouping">{pair.from.id} and {pair.to.id} / {pair.marks.map(m => labels[m]).join(', ') || 'No shared marks'}.
-          {' '}After merge / {after.length} reports. Suggested urgency {assess(after).level}.</p>
+        <p className="machine grouping">{pair.from.id} and {pair.to.id} / {linkReason(pair)}.
+          {' '}After merge / {reports.length} reports. Suggested urgency {assess(reports).level}.</p>
+        <p className="typed preview-text">{pair.from.id} / {pair.from.text}</p>
         <p className="typed preview-text">{pair.to.id} / {pair.to.text}</p>
-      </>}
-      {mode.kind !== 'rank' && <p>These files will get fresh drafts and urgency suggestions. Existing edits and approvals can be recovered with Undo last.</p>}
+      </>
+    }
+  }
+}
+
+export function DecisionForm({ file, mode, links, commit }: {
+  file: CaseFile, mode: Decision, links: Link[], commit: Commit
+}) {
+  const [decision, setDecision] = useState(mode)
+  const [note, setNote] = useState('')
+  const error = checkNote(note)
+  return (
+    <form onSubmit={e => {
+      e.preventDefault()
+      if (!error) commit({ ...decision, note })
+    }}>
+      <p className="typed">{file.id} / {titleOf(file)}</p>
+      <DecisionFields file={file} decision={decision} links={links} change={setDecision} />
+      {decision.kind !== 'rank' && <p>These files will get fresh drafts and urgency suggestions. Existing edits and approvals can be recovered with Undo last.</p>}
       <label className="field">Reason for decision
         <textarea rows={2} value={note} spellCheck={false} maxLength={reasonLimit} onChange={e => setNote(e.target.value)} />
       </label>
-      <Submit error={error} label={mode.kind === 'split' ? 'Split report' : mode.kind === 'merge' ? 'Merge files' : 'Save urgency'} />
+      <Submit error={error} label={submitLabel[decision.kind]} />
     </form>
   )
 }
 
 export function EditForm({ file, commit }: { file: CaseFile, commit: Commit }) {
-  const [text, setText] = useState(file.draft ?? template(file))
+  const [text, setText] = useState(() => warningText(file))
   const error = checkWording(file, text)
   return (
     <form onSubmit={e => { e.preventDefault(); if (!error) commit({ kind: 'edit', text }) }}>

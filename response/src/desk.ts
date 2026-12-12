@@ -1,11 +1,12 @@
-import { group, levelOf, placement, rank, type CaseFile } from './files'
+import { group, levelOf, linkKey, mergeReports, placement, rank, splitReports, type CaseFile } from './files'
 import { capacity, dtg, invalidText, makeReport, serial, type Report, type Submission } from './records'
-import { assess, priorities, type Priority } from './rules'
-import { checkWording, template } from './warning'
+import { priorities, type Priority } from './rules'
+import { checkWording, template, warningText } from './warning'
 
 interface Snapshot {
   files: CaseFile[]
   selected: string
+  keptApart: string[]
 }
 
 interface Entry {
@@ -27,13 +28,18 @@ export interface Desk extends Snapshot {
   log: Entry[]
 }
 
+export type Decision =
+  | { kind: 'split', reportId: string }
+  | { kind: 'merge', fileId: string }
+  | { kind: 'rank', level?: Priority }
+
 export type Action =
+  | (Decision & { note: string })
   | { kind: 'add', input: Submission }
-  | { kind: 'split', reportId: string, note: string }
-  | { kind: 'merge', fileId: string, note: string }
-  | { kind: 'rank', level?: Priority, note: string }
   | { kind: 'edit', text: string }
+  | { kind: 'adopt', text: string, reportId: string, quote: string }
   | { kind: 'approve' }
+  | { kind: 'keep-apart', fileId: string }
   | { kind: 'undo' }
   | { kind: 'select', id: string }
 
@@ -43,7 +49,7 @@ export function start(reports: Report[]): Desk {
     files, selected: rank(files)[0]?.id ?? '',
     nextFile: files.length + 1,
     nextReport: 1 + Math.max(0, ...reports.map(r => Number(r.id.slice(2)))),
-    history: [], log: [],
+    history: [], log: [], keptApart: [],
   }
 }
 
@@ -82,7 +88,8 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
     return {
       files: next, selected: focus, nextFile: desk.nextFile + Number(newFile),
       nextReport: desk.nextReport + Number(action.kind === 'add'),
-      history: [...history.slice(-49), { n, before: { files, selected } }],
+      keptApart: desk.keptApart,
+      history: [...history.slice(-49), { n, before: { files, selected, keptApart: desk.keptApart } }],
       log: [...log, { n, when, text }],
     }
   }
@@ -102,34 +109,49 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
   }
 
   const file = find(files, selected)
+  let note = ''
   if ('note' in action) {
     const error = checkNote(action.note)
     if (error) throw new Error(error)
+    note = action.note.trim()
   }
   switch (action.kind) {
+    case 'keep-apart': {
+      const other = find(files, action.fileId)
+      const key = linkKey(file, other)
+      if (file === other || desk.keptApart.includes(key)) return desk
+      const saved = save(`Kept ${selected} and ${other.id} separate.`, files, selected)
+      return { ...saved, keptApart: [...desk.keptApart, key] }
+    }
     case 'split': {
-      const report = file.reports.find(r => r.id === action.reportId)
-      if (!report || file.reports.length === 1) throw new Error('Choose a report from a file with at least two reports.')
-      const note = action.note.trim()
-      const original = { id: selected, grouping: note, reports: file.reports.filter(r => r !== report) }
+      const { report, remaining } = splitReports(file, action.reportId)
+      const original = { id: selected, grouping: note, reports: remaining }
       const separate = { id: fresh, grouping: note, reports: [report] }
       return save(`Split ${report.id} from ${selected} into ${fresh}. ${note}`, [...replace(original), separate], fresh, true)
     }
     case 'merge': {
       const other = find(files, action.fileId)
-      if (other === file) throw new Error('Choose a different file to merge.')
-      const reports = [...file.reports, ...other.reports].sort((a, b) => a.id.localeCompare(b.id))
-      const note = action.note.trim()
+      const reports = mergeReports(file, other)
       const merged = { id: selected, reports, grouping: note }
       return save(`Merged ${other.id} into ${selected}. ${note}`, replace(merged).filter(f => f !== other), selected)
     }
     case 'rank': {
       if (action.level && !priorities.includes(action.level)) throw new Error('Select an urgency from the list.')
-      const note = action.note.trim()
       const override = action.level ? { level: action.level, note } : undefined
       const next = { ...file, override, approved: undefined }
       const verb = action.level ? 'Set' : 'Returned'
       return save(`${verb} ${selected} to ${levelOf(next)}. ${note}`, replace(next), selected)
+    }
+    case 'adopt': {
+      const { text, reportId, quote } = action
+      const report = file.reports.find(r => r.id === reportId)
+      if (!report || quote.trim().length < 3 || quote.length > 320 || !report.text.includes(quote)) {
+        throw new Error('Check the quotation against a report in this file.')
+      }
+      const error = checkWording(file, text)
+      if (error) throw new Error(error)
+      const next = { ...file, draft: text, modelSource: { reportId, quote }, approved: undefined }
+      return save(`Used a Gemini draft for ${selected} citing ${reportId}. Awaiting approval.`, replace(next), selected)
     }
     case 'edit': {
       const error = checkWording(file, action.text)
@@ -138,17 +160,13 @@ export function apply(desk: Desk, action: Action, now: Date): Desk {
       const draft = value === template(file) ? undefined : value
       if (draft === file.draft) return desk
       const verb = draft ? 'Edited the warning' : 'Restored the template'
-      return save(`${verb} for ${selected}.`, replace({ ...file, draft, approved: undefined }), selected)
+      return save(`${verb} for ${selected}.`, replace({ ...file, draft, modelSource: undefined, approved: undefined }), selected)
     }
     case 'approve': {
       if (file.approved) return desk
-      const error = checkWording(file, file.draft ?? template(file))
+      const error = checkWording(file, warningText(file))
       if (error) throw new Error(error)
       return save(`Approved the warning for ${selected} locally. Nothing sent.`, replace({ ...file, approved: when }), selected)
     }
   }
-}
-
-export function decisive(file: CaseFile) {
-  return assess(file.reports).report
 }
