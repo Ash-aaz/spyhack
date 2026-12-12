@@ -34,7 +34,7 @@ describe('brief review', () => {
     const item = typedPortal()
     act({ kind: 'add', items: [item], label: 'a typed internal report' })
     const checked = act(counter)
-    expect(describeAction(counter, [])).toBe('Reviewed E-026 for "Alleged portal compromise" — Counterevidence.')
+    expect(describeAction(counter, [])).toBe('Reviewed E-026 for "Alleged portal compromise" and selected "Counterevidence".')
     expect(checked.derived.items.at(-1)?.review).toEqual({ C1: 'against' })
     expect(item.review).toEqual({ C1: 'unverified' })
     expect(act({ kind: 'undo', target: 2 }).derived.items.at(-1)?.review).toEqual({ C1: 'unverified' })

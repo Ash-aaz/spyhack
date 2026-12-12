@@ -163,7 +163,7 @@ export function describe(act: Act, entries: Entry[]): string {
       return ids.length === 1 ? `Added ${ids[0]}, ${act.label}.` : `Added ${ids[0]} to ${ids[ids.length - 1]}, ${act.label}.`
     }
     case 'review':
-      return `Reviewed ${act.itemId} for "${act.claimShort}" — ${act.label}.`
+      return `Reviewed ${act.itemId} for "${act.claimShort}" and selected "${act.label}".`
     case 'confidence':
       return `Set confidence in "${act.claimShort}" to ${act.level}.`
     case 'edit':

@@ -172,7 +172,7 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
           relation: 'possible link to',
           quote,
           matches: [],
-          reason: `${self.id} and ${best.to.id} share the words "${quote}". ${self.id} gives no reference. Similar wording alone does not establish a common origin.`,
+          reason: `${self.id} and ${best.to.id} both use "${quote}". Since ${self.id} gives no reference, we cannot tell whether the two reports used the same source.`,
         })
       }
       const copies = dependents(n)
@@ -227,7 +227,7 @@ export function assess({ caseFile, items, excluded, analystConfidence }: AssessI
       if (dependOnExcluded.length) reasons.push('The remaining mentions depend on an excluded source.')
     } else if (firstHand.length === 0) {
       level = 'low'
-      reasons.push(`Every traced mention leads to ${plural(counted.length, 'origin')} (${list(counted.map((o) => o.id))}). Repetition shows reach, not corroboration.`)
+      reasons.push(`We traced the reports to ${plural(counted.length, 'origin')} (${list(counted.map((o) => o.id))}).`)
       reasons.push('No first-hand record supports the claim.')
     } else if (firstHand.length === 1) {
       level = 'moderate'

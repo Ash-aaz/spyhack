@@ -49,7 +49,7 @@ export default function App() {
         <h1 className="flex-1 font-form text-question font-semibold">{echo.caseFile.question}</h1>
         {confirmReset ? (
           <span className="flex items-center gap-2">
-            <span className="label">{echo.pendingEdit ? 'Discard the unsaved edit and clear the log?' : 'Clear the log and return to the opening case?'}</span>
+            <span className="label">{echo.pendingEdit ? 'Reset will discard this draft and clear the log.' : 'Reset will clear the log and restore the opening case.'}</span>
             <button type="button" className="btn btn-small btn-primary" onClick={reset}>
               Reset case
             </button>

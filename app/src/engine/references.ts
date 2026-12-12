@@ -66,7 +66,7 @@ export function extractReferences(items: Item[]): Link[] {
         relation: 'names',
         match: name,
         reason: later
-          ? `${from.id} names ${name}, the outlet that published ${to.id}. ${to.id} is the later item, so the words were added after first publication.`
+          ? `${from.id} names ${name}, which published ${to.id} later. The dates alone cannot tell us when the reference was added.`
           : `${from.id} names ${name}, the outlet that published ${to.id}.`,
       })
     }
@@ -119,7 +119,7 @@ function markCircular(links: Link[]) {
   for (const l of links) {
     if (reaches(l.to, l.from)) {
       l.circular = true
-      l.reason += ` Circular: ${l.to} also refers back to ${l.from}, so the two do not add an origin.`
+      l.reason += ` The reference is circular because ${l.to} also refers back to ${l.from}. We count the two reports as one origin.`
     }
   }
 }

@@ -101,7 +101,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
           </p>
           {reviews.map(({ claim, options, choice }) => (
             <div className="registry-bar" key={claim.id}>
-              <p className="pencil" aria-live="polite">{claim.short} — {choice.label}
+              <p className="pencil" aria-live="polite">{claim.short} / {choice.label}
                 {choice.value === 'unverified' && ' (held out of findings)'}
               </p>
               <select className="btn btn-small no-print" value={choice.value}
@@ -141,7 +141,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
           <h3 className="stamp">Machine suggestions</h3>
           {matches.map(m => <p key={m.claimId}>
             {echo.caseFile.claims.find(c => c.id === m.claimId)?.short}
-            {' / '}{m.stance === 'against' ? 'possible counterevidence' : 'possible mention'} — “{m.matched}”
+            {' / '}{m.stance === 'against' ? 'possible counterevidence' : 'possible mention'} (“{m.matched}”)
           </p>)}
           {possible.map(l => <p key={l.id}>Possible link with {ref(l.from === itemId ? l.to : l.from)}. {l.reason}</p>)}
         </section>

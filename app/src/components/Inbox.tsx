@@ -86,7 +86,7 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
       type, source: { name: name.trim(), reliability }, text,
       review: isFirstHand({ type }) ? review : undefined,
     }, echo.current.derived.items, new Date(), echo.issued)
-    const decisions = questions.map(({ claim, choice }) => claim.short + ' — ' + choice.label)
+    const decisions = questions.map(({ claim, choice }) => claim.short + ' / ' + choice.label)
     const label = [`a typed ${TYPE_WORDS[type]}`, ...decisions].join('. ')
     echo.act({ kind: 'add', items: [item], label })
     onDone()
