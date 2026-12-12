@@ -52,13 +52,13 @@ Use IBM Plex Sans for forms, its condensed bold cut for stamps and Courier Prime
 | E-025 | The late statement establishes that no replacement was authorised. It says nothing about a breach. |
 | E-026 to E-035 | Ten optional exercise copies, each citing E-001. |
 
-**Proposed refinement for review.** The action plan has 25 base items. Load 24 and hold E-025 for the reveal. Split the 21 repetitions into 20 explicit copies and one unresolved echo to demonstrate why similar wording is insufficient. The ten extra copies are a separate experiment. Counts describe records in this file, never the total number of independent sources in the world.
+**Shared MVP case.** The action plan has 25 base items. Load 24 and hold E-025 for the reveal. Split the 21 repetitions into 20 explicit copies and one unresolved echo to demonstrate why similar wording is insufficient. The ten extra copies are a separate experiment. Counts describe records in this file, never the total number of independent sources in the world.
 
 ## Behaviour to preserve
 
 - For the allegation the starting counts are 22 mentions, 1 traced origin and 1 unresolved link. Adding copies changes 22 to 32. The gap, confidence and brief stay unchanged.
 - For the replacement messages use the independent case records. E-023 establishes receipt. E-025 changes the finding from authorisation unknown to unauthorised. The review E-024 only qualifies the allegation.
-- Excluding E-001 leaves the historical trace intact. Show that zero traced origins remain eligible for the assessment. Preserve the independent records. Undo restores the original assessment.
+- Excluding E-001 leaves the historical trace intact. In the shared app, active mentions fall by one and traced origins fall to zero. Preserve one unresolved link and the independent records. Undo restores the original assessment. The archived HTML retains historical counts instead. See [the acceptance checks](ACCEPTANCE.md).
 - Identify the author of each mark. Machine suggestions stay violet, original references stay black and analyst judgements stay blue. The template is clearly labelled. Evidence changes that affect the recommendation invalidate approval.
 - Use the case data and a separate test answer key for any production implementation. This walkthrough encodes expected relationships and cannot measure a model.
 

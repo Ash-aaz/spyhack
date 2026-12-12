@@ -42,6 +42,8 @@ Select **Add 10 copies**. The register rises to 34 items. Mentions rise from 22 
 
 Select **Exclude from assessment**. The original stays on file under a blue-pencil stroke. No traced article remains eligible. The service desk record still stands. Select **Restore** before the next step.
 
+**Shared app update** — The image below shows the archived reference. In the shared app the register still holds 34 items, but the active counts strike out 32 mentions and 1 traced origin and replace them with 31 and 0. The unresolved link remains.
+
 ![Excluded article retained in the carbon stack with analyst initials and an unchanged independent finding](excluded.png)
 
 ## 6. File one independent statement / 56–72 seconds
