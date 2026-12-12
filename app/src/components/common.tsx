@@ -38,16 +38,15 @@ export function Banner({ custom = false }: { custom?: boolean }) {
 /** Keep the standalone demo usable when the other desks aren't installed beside it. */
 export function DeskNav() {
   if (!/\/registry\/(?:index\.html)?$/.test(window.location.pathname)) return null
-  const present = import.meta.env.VITE_DESKS?.split(',')
-  const desks = [['Response', 'response'], ['Registry', 'registry'], ['Check', 'check']] as const
+  // Only desks that are part of this build are listed. With Registry alone there is just the way home.
+  const present = import.meta.env.VITE_DESKS?.split(',') ?? ['registry']
+  const desks = ([['Response', 'response'], ['Registry', 'registry'], ['Check', 'check']] as const).filter(([, path]) => present.includes(path))
   return (
     <nav aria-label="Desks" className="no-print flex items-center gap-1 pr-4">
       <a className="btn btn-small" href="../">ECHO</a>
-      {desks.map(([name, path]) => name === 'Registry'
+      {desks.length > 1 && desks.map(([name, path]) => name === 'Registry'
         ? <span key={name} className="btn btn-small btn-primary" aria-current="page">{name}</span>
-        : present && !present.includes(path)
-          ? <span key={name} className="btn btn-small" aria-disabled="true" title="Not included in this build">{name}</span>
-          : <a key={name} className="btn btn-small" href={'../' + path + '/'}>{name}</a>)}
+        : <a key={name} className="btn btn-small" href={'../' + path + '/'}>{name}</a>)}
     </nav>
   )
 }
