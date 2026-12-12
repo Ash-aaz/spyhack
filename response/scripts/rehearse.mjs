@@ -191,6 +191,48 @@ async function photo(page) {
   }
 }
 
+// Exercise the production frame policy without contacting YouTube in the test suite.
+async function player(page) {
+  const { click, dialog, queue } = controls(page)
+  const url = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1'
+  const frame = dialog.locator('iframe')
+  const requests = []
+  await page.route(url, route => {
+    const request = route.request()
+    requests.push([request.method(), request.headers().referer, request.postData()])
+    return route.fulfill({ contentType: 'text/html', body: '<p>Player loaded</p>' })
+  })
+  await page.context().setOffline(false)
+  await click('Add report')
+  await dialog.getByLabel(/Report text/).fill('Ordinary fictional submission.')
+  await click('File report', dialog)
+  assert.equal(await frame.count(), 0)
+  await click('Undo last')
+  await click('Add report')
+  await dialog.getByLabel(/Report text/).fill('Fictional ROSHAN reminder.')
+  assert.deepEqual(requests, [])
+  await click('File report', dialog)
+  const loaded = frame.contentFrame().getByText('Player loaded')
+  await loaded.waitFor()
+  assert.deepEqual(requests, [['GET', new URL(page.url()).origin + '/', null]])
+  assert.match(await frame.getAttribute('allow'), /autoplay/)
+  const link = dialog.getByRole('link', { name: 'Watch on YouTube' })
+  assert.equal(await link.getAttribute('href'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+  await onScreen(frame)
+  await onScreen(link)
+  await click('Hide video')
+  await frame.waitFor({ state: 'detached' })
+  await onScreen(dialog.getByRole('img', { name: 'Roshan' }))
+  await click('Play video')
+  await loaded.waitFor()
+  assert.equal(requests.length, 2)
+  await click('Close both')
+  await frame.waitFor({ state: 'detached' })
+  assert.match(await queue.innerText(), /41 reports/)
+  await click('Undo last')
+  assert.match(await queue.innerText(), /40 reports/)
+}
+
 const server = await preview({
   root, base: '/response/', configFile: false,
   preview: { host: '127.0.0.1', port: 0, open: false },
@@ -225,8 +267,9 @@ try {
       await decisions(page)
       await intake(page)
       await photo(page)
+      await player(page)
       assert.deepEqual(errors, [])
-      console.log('PASS', width + '×' + height, 'offline decisions, input handling, approvals, undo and reset')
+      console.log('PASS', width + '×' + height, 'offline exercise, photo and simulated YouTube embed')
     } finally {
       await context.close()
     }

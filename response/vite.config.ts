@@ -2,10 +2,11 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Use static, same-origin assets. The production desk has no data connections.
+// The only external frame is the fixed YouTube embed in EncoreDialog.
 const policy = [
   "default-src 'none'", "script-src 'self'", "style-src 'self'", "font-src 'self'",
   "img-src data:",
+  "frame-src https://www.youtube.com/embed/dQw4w9WgXcQ",
   "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "object-src 'none'",
 ].join('; ')
 
