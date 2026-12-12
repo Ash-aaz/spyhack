@@ -6,6 +6,8 @@ Should Northbridge warn staff that its portal has been compromised? A duty analy
 
 The analyst traces references and challenges sources (**analysis**), prepares a cited brief for the incident lead (**dissemination**) and revisits decisions as evidence arrives (**feedback**). The carbon-copy stack shows how one article can fill an inbox.
 
+For a tour of the code, [follow a single report from the inbox to the brief](READING-THE-CODE.md). The walkthrough explains why ten extra copies leave the recommendation unchanged and why E-025 changes it.
+
 ## Run locally
 
 From `app/`, use Node.js 22.12+ and npm. Install and build before leaving Wi-Fi.
