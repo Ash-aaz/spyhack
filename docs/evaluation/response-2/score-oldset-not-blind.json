@@ -1,0 +1,212 @@
+{
+ "reportsIn": 40,
+ "reportsGrouped": 40,
+ "notGrouped": [],
+ "rejected": [],
+ "toolGroupCount": 26,
+ "answerGroupCount": 18,
+ "falseMerges": {
+  "n": 0,
+  "d": 38,
+  "pairs": []
+ },
+ "missedMerges": {
+  "n": 35,
+  "d": 73,
+  "pairs": [
+   "19-256",
+   "19-733",
+   "87-256",
+   "87-733",
+   "256-412",
+   "256-733",
+   "256-958",
+   "412-733",
+   "733-958",
+   "142-301",
+   "142-640",
+   "142-875",
+   "301-875",
+   "640-875",
+   "64-523",
+   "64-810",
+   "523-810",
+   "205-377",
+   "205-902",
+   "33-344",
+   "33-671",
+   "118-344",
+   "118-671",
+   "189-344",
+   "189-671",
+   "270-344",
+   "270-671",
+   "344-459",
+   "344-588",
+   "344-744",
+   "344-921",
+   "459-671",
+   "588-671",
+   "671-744",
+   "671-921"
+  ]
+ },
+ "topCorrect": true,
+ "campaigns": [
+  {
+   "expected": [
+    412,
+    87,
+    733,
+    256,
+    958,
+    19
+   ],
+   "fragments": [
+    [
+     412,
+     87,
+     958,
+     19
+    ],
+    [
+     256
+    ],
+    [
+     733
+    ]
+   ],
+   "fullyRecovered": false
+  },
+  {
+   "expected": [
+    640,
+    301,
+    875,
+    142
+   ],
+   "fragments": [
+    [
+     640,
+     301
+    ],
+    [
+     142
+    ],
+    [
+     875
+    ]
+   ],
+   "fullyRecovered": false
+  },
+  {
+   "expected": [
+    523,
+    64,
+    810
+   ],
+   "fragments": [
+    [
+     64
+    ],
+    [
+     523
+    ],
+    [
+     810
+    ]
+   ],
+   "fullyRecovered": false
+  },
+  {
+   "expected": [
+    377,
+    902,
+    205
+   ],
+   "fragments": [
+    [
+     205
+    ],
+    [
+     377,
+     902
+    ]
+   ],
+   "fullyRecovered": false
+  },
+  {
+   "expected": [
+    33,
+    118,
+    189,
+    270,
+    344,
+    459,
+    588,
+    671,
+    744,
+    921
+   ],
+   "fragments": [
+    [
+     33,
+     118,
+     189,
+     270,
+     459,
+     588,
+     744,
+     921
+    ],
+    [
+     344,
+     671
+    ]
+   ],
+   "fullyRecovered": false
+  },
+  {
+   "expected": [
+    158,
+    549
+   ],
+   "fragments": [
+    [
+     158,
+     549
+    ]
+   ],
+   "fullyRecovered": true
+  }
+ ],
+ "firstThree": [
+  {
+   "ids": [
+    697
+   ],
+   "level": "Immediate",
+   "decisive": 697,
+   "reason": "Sent money"
+  },
+  {
+   "ids": [
+    19,
+    87,
+    412,
+    958
+   ],
+   "level": "Priority",
+   "decisive": 87,
+   "reason": "Opened the link or file"
+  },
+  {
+   "ids": [
+    205
+   ],
+   "level": "Priority",
+   "decisive": 205,
+   "reason": "Opened the link or file"
+  }
+ ]
+}
