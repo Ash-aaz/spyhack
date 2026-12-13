@@ -18,15 +18,15 @@ function Slip({ data }: NodeProps) {
         .map((k) => (
           <div key={k} className="absolute inset-0 border border-ink bg-sheet" style={{ transform: `translate(${k * 6}px, ${k * 6}px)` }} />
         ))}
-      <div className="absolute inset-0 overflow-hidden border border-ink bg-sheet px-2 py-1" style={d.selected ? { outline: '3px solid var(--color-ink)', outlineOffset: 2 } : undefined}>
-        <div className="typed flex justify-between">
-          <b>{d.item.id}</b>
-          <span>{shortDtg(d.item.time)}</span>
+      <div className="absolute inset-0 overflow-hidden border border-ink bg-sheet px-2 py-1" style={d.selected ? { outline: '2px solid var(--color-ink)', outlineOffset: -2 } : undefined}>
+        <div className="flex justify-between text-[15px] leading-5">
+          <b className="font-semibold">{d.item.id}</b>
+          <span className="text-desk tabular-nums">{shortDtg(d.item.time)}</span>
         </div>
         <div className="truncate font-medium">{d.item.source.name === '[unknown]' ? d.item.text : d.item.source.name}</div>
         <div className="label">{d.roleText}</div>
         {d.copies > 0 && (
-          <button type="button" className="nodrag nopan typed relative z-10 cursor-pointer font-bold underline"
+          <button type="button" className="nodrag nopan relative z-10 cursor-pointer font-semibold underline underline-offset-4"
             aria-label={(d.expanded ? 'Hide ' : 'Show ') + d.copies + (d.copies === 1 ? ' copy' : ' copies') + ' of ' + d.item.id}
             aria-expanded={d.expanded} onClick={event => { event.stopPropagation(); d.toggle() }}>
             {d.expanded ? 'Hide ' : 'Show '}<span>{d.copies} {d.copies === 1 ? 'copy' : 'copies'}</span>
@@ -51,7 +51,7 @@ function Slip({ data }: NodeProps) {
 
 function Ghost() {
   return (
-    <div className="typed flex items-center border border-ink bg-folder px-2" style={{ width: W, height: GHOST_H, lineHeight: '20px' }}>
+    <div className="flex items-center border border-desk bg-sheet px-2 text-[15px] text-desk" style={{ width: W, height: GHOST_H, lineHeight: '20px' }}>
       [earlier source not established]
       <Handle type="target" position={Position.Top} isConnectable={false} />
       <Handle type="source" position={Position.Bottom} isConnectable={false} />
@@ -202,7 +202,7 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="cable-controls border-b border-ink bg-sheet px-3 py-2">
+      <div className="cable-controls trace-claims">
         <span className="label">Trace for</span>
         {assessment.findings.map((f) => (
           <button key={f.claimId} type="button" className="min-h-6 text-left wrap-anywhere aria-pressed:font-semibold aria-pressed:underline aria-pressed:decoration-2 aria-pressed:underline-offset-4" aria-pressed={f.claimId === finding.claimId} onClick={() => { onClaim(f.claimId); setReason(undefined) }}>
@@ -222,9 +222,9 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
         )}
       </div>
 
-      <div ref={canvas} className="relative min-h-0 flex-1">
+      <div ref={canvas} className="trace-canvas relative min-h-0 flex-1">
         {nodes.length === 0 && <div className="absolute inset-0 grid place-items-center px-8">
-          <p className="box max-w-[38ch] p-5">No records in this finding yet. Check the terms or open a first-hand record in the inbox to review it.</p>
+          <p className="max-w-[38ch] p-5">No records in this finding yet. Check the terms or open a first-hand record in the inbox to review it.</p>
         </div>}
         <ReactFlow
           nodes={nodes}
@@ -255,7 +255,7 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
         {reason && layout.edges.some(edge => edge.id === reason.edge.id) && <ReasonSlip edge={reason.edge} x={reason.x} y={reason.y} onClose={() => setReason(undefined)} onOpen={onOpen} />}
       </div>
 
-      {layout.edges.length > 0 && <div className="label flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink bg-sheet px-3 pt-2">
+      {layout.edges.length > 0 && <div className="label flex flex-wrap items-center gap-x-4 gap-y-1 pt-2">
         {layout.edges.some(e => e.kind === 'explicit' && !e.ghostFor) && <span className="flex items-center gap-2">
           <svg width="36" height="4" aria-hidden="true"><line x1="0" y1="2" x2="36" y2="2" stroke="var(--color-ink)" strokeWidth="1.5" /></svg>
           Recorded reference
@@ -266,7 +266,7 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
           Possible link, machine suggestion
         </span>}
         {fanned && hasCopies && (
-          <span className="ml-auto flex gap-4 text-body">
+          <span className="ml-auto flex gap-4 text-ink">
             <button type="button" className="link min-h-6" onClick={() => void flow.fitView(fitOptions)}>Fit all</button>
             <button type="button" className="link min-h-6" onClick={() => {
               const target = layout.nodes.find(n => n.id === item?.id) ?? layout.nodes.find(n => n.kind === 'slip')
@@ -277,10 +277,10 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
       </div>}
 
       {item && inTrace && (
-        <div className="bg-sheet px-3 pt-2">
+        <div className="pt-2">
           <div className="cable-controls">
-            <span className="typed min-w-0 flex-1 truncate">
-              <b>{item.id}</b> {item.source.name}
+            <span className="min-w-0 flex-1 truncate">
+              <b className="font-semibold">{item.id}</b> {item.source.name}
             </span>
             <button type="button" className="link min-h-6" onClick={() => onOpen(item.id)}>
               Open item
@@ -298,7 +298,7 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
           <p className="typed line-clamp-2 wrap-anywhere">{item.text.replace(/^Statement\s*\n+/, '')}</p>
         </div>
       )}
-      <div className="cable-controls bg-sheet px-3 py-1.5">
+      <div className="cable-controls trace-foot">
         <span className="min-w-28 flex-1">
           {fanned && layout.undrawn
             ? `Showing the first ${MAX_FANNED_COPIES} copies. The other ${layout.undrawn} are counted on the stack but not drawn, which keeps the page responsive.`
@@ -307,12 +307,12 @@ function TraceInner({ echo, claimId, onClaim, selected, onSelect, onOpen, onEdit
             : layout.edges.length ? 'Select a slip or line to inspect it.' : 'Separate records have no recorded link.'}
         </span>
         {copiesPreset && (
-          <button type="button" className={copiesAdded ? 'link' : 'btn btn-primary'} onClick={() => add('copies')}>
+          <button type="button" className={copiesAdded ? 'link' : 'btn btn-small btn-primary'} onClick={() => add('copies')}>
             {copiesAdded ? 'Add 10 more copies' : copiesPreset.label}
           </button>
         )}
         {recordPreset && (
-          <button type="button" className={copiesAdded && !recordFiled ? 'btn btn-primary' : 'link disabled:no-underline'} disabled={recordFiled} onClick={() => add(recordPreset.id)}>
+          <button type="button" className={copiesAdded && !recordFiled ? 'btn btn-small btn-primary' : 'link disabled:no-underline'} disabled={recordFiled} onClick={() => add(recordPreset.id)}>
             {recordFiled ? `${recordPreset.fixedId} on file` : recordPreset.label}
           </button>
         )}
@@ -326,7 +326,7 @@ function ReasonSlip({ edge, x, y, onClose, onOpen }: { edge: TraceEdge; x: numbe
   const l = edge.link
   const possible = edge.kind === 'possible'
   return (
-    <div className={`absolute w-[340px] max-w-[calc(100%-16px)] max-h-[90%] overflow-auto border bg-sheet p-3 ${possible ? 'border-dashed border-machine' : 'border-ink'}`} style={{ left: x, top: y, outline: '3px solid var(--color-folder)' }} role="dialog" aria-label="Reason for this line">
+    <div className={`absolute w-[340px] max-w-[calc(100%-16px)] max-h-[90%] overflow-auto border bg-sheet p-3 ${possible ? 'border-dashed border-machine' : 'border-ink'}`} style={{ left: x, top: y }} role="dialog" aria-label="Reason for this line">
       <div className="flex items-start justify-between gap-2">
         {possible ? <span className="machine font-semibold">Possible link</span> : <span className={edge.kind === 'analyst' ? 'pencil' : 'label'}>{edge.kind === 'analyst' ? 'Analyst link' : 'Recorded reference'}</span>}
         <button type="button" className="link min-h-6" onClick={onClose}>

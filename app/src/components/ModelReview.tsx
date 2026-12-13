@@ -29,7 +29,7 @@ export function ModelReview({ echo, onTrace, onSelect }: { echo: Echo; onTrace: 
     echo.act({ kind: 'model', key: linkKey(link), label: link.from + ' and ' + link.to, accepted, link })
   }
   return (
-    <section className="box registry-model no-print" aria-label="Gemini suggestions">
+    <section className="registry-block registry-model no-print" aria-label="Gemini suggestions">
       <div className="label" role="status">{requesting ? 'Checking for suggestions… Local rules are ready.'
         : suggestions?.notice ?? (suggestions ? 'Gemini · ' + total + ' to review · ' + pendingLinks.length + ' unresolved ' + (pendingLinks.length === 1 ? 'link' : 'links') : 'Optional second look')}</div>
       {!!total && <details open>

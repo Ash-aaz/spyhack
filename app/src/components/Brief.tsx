@@ -54,7 +54,7 @@ function ParagraphEditor({ paragraph, base, stale, echo, close }: {
         <button type="submit" className="btn btn-primary" disabled={!!error}>
           {stale ? 'Confirm revised wording' : 'Save edit'}
         </button>
-        <button type="button" className="btn border-0 bg-transparent underline underline-offset-4" onClick={close}>Cancel</button>
+        <button type="button" className="link" onClick={close}>Cancel</button>
       </div>
     </form>
   )
@@ -91,13 +91,13 @@ export function Brief({ echo, onSelect }: BriefProps) {
   }
 
   return (
-    <article className="registry-sheet box cable border-0" ref={sheet} aria-label="Intelligence brief">
+    <article className="registry-sheet cable" ref={sheet} aria-label="Intelligence brief">
       <header>
         <div className="registry-bar">
           <h2 className="stamp">{echo.custom ? echo.active.name : 'Fictional exercise'}</h2>
           <span>Template brief</span>
         </div>
-        <div className="typed cable-routing border-desk print:border-ink">
+        <div className="cable-routing border-desk print:border-ink">
           <div className="registry-bar"><strong>{caseFile.urgency}</strong>{date && <time dateTime={date}>{dtg(date)}</time>}</div>
           <div>FROM {caseFile.from} / TO {caseFile.to}</div>
           <div>SUBJECT {caseFile.subject}</div>
@@ -134,7 +134,7 @@ export function Brief({ echo, onSelect }: BriefProps) {
                   onClick={() => echo.act({ kind: 'discard-edit', key: p.key, heading: p.heading })}>
                   Use template
                 </button>}
-                {!active && <button type="button" className="btn btn-small border-0 bg-transparent text-body underline-offset-4 enabled:underline disabled:text-desk" id={'edit-' + p.key}
+                {!active && <button type="button" className="link" id={'edit-' + p.key}
                   aria-label={'Edit ' + p.heading} disabled={!!editing}
                   onClick={() => setPendingEdit({ key: p.key, text: p.text, base })}>Edit</button>}
               </div>
@@ -143,12 +143,12 @@ export function Brief({ echo, onSelect }: BriefProps) {
               <div className="cable-difference">
                 <strong>Evidence changed since this edit</strong>
                 <p>Review your wording against the current template below.</p>
-                <p className="typed record-text">{citations(base)}</p>
+                <p className="brief-text record-text">{citations(base)}</p>
               </div>
             )}
             {p.edited && <span className="pencil">Analyst edit</span>}
             {active && <ParagraphEditor paragraph={p} base={base} stale={stale} echo={echo} close={close} />}
-            <div className={'record-text ' + (active ? 'print-only ' : '') + (p.edited ? 'pencil' : 'typed')}>
+            <div className={'record-text ' + (active ? 'print-only ' : '') + (p.edited ? 'pencil' : 'brief-text')}>
               {p.text.split('\n').map((line, j) => {
                 const confidence = p.key === 'confidence' && !p.edited ? current.assessment.findings[j]?.confidence : undefined
                 return <p key={j} className={confidence ? confidence.by === 'analyst' ? 'pencil' : 'machine' : ''}>{citations(line, p.edited)}</p>

@@ -16,7 +16,7 @@ export function Judgement({ echo, onBrief }: { echo: Echo; onBrief: () => void }
     : last === 'add' && previous ? (current.signature === previous.signature ? 'Brief unchanged' : 'Brief changed')
     : current.approved ? 'Approved brief' : 'Review brief'
   return (
-    <section className="box border-0 px-4 py-3" aria-label="Suggested action" aria-live="polite" aria-atomic="true">
+    <section className="registry-action" aria-label="Suggested action" aria-live="polite" aria-atomic="true">
       <div className="registry-bar">
         <span>Suggested action</span>
         <button type="button" className="link" onClick={onBrief}>{state}</button>
@@ -32,7 +32,7 @@ function Count({ label, now, before }: { label: string; now: number; before?: nu
   const changed = before !== undefined && before !== now
   return (
     <div className="flex min-w-0 flex-col justify-between">
-      <div className="label font-medium">{label}</div>
+      <div className="label">{label}</div>
       <div className="text-count font-semibold tabular-nums">
         {changed && <span className="struck mr-2 font-normal">{before}</span>}
         {now}
@@ -67,7 +67,7 @@ function FindingBox({
   const openGaps = f.gaps.filter(g => g.open).length
 
   return (
-    <section aria-label={`Finding ${n}`} className={`box py-3 pr-4 ${active ? 'border-y-0 border-r-0 border-l-4 pl-3' : 'border-0 pl-4'}`}>
+    <section aria-label={`Finding ${n}`} className={'registry-finding' + (active ? ' is-active' : '')}>
       <div className="flex items-baseline gap-2">
         <h3 className="heading min-w-0 flex-1"><span className="mr-1">{n}.</span>{f.short}</h3>
         <button type="button" className="link shrink-0" aria-pressed={active} onClick={onTrace}>
@@ -110,7 +110,7 @@ function FindingBox({
               <button
                 key={l}
                 type="button"
-                className={`btn btn-small ${byAnalyst && f.confidence.level === l ? 'btn-primary' : ''}`}
+                className="btn btn-small"
                 aria-pressed={byAnalyst && f.confidence.level === l}
                 onClick={() => echo.act({ kind: 'confidence', claimId: f.claimId, claimShort: f.short, level: l })}
               >
@@ -135,7 +135,7 @@ function FindingBox({
           )}
         </p>
         <details className="mt-2">
-          <summary className="cursor-pointer underline underline-offset-2">
+          <summary className="cursor-pointer">
             {openGaps ? 'Reasons and ' + openGaps + ' open ' + (openGaps === 1 ? 'gap' : 'gaps') : 'Reasons and resolved gaps'}
           </summary>
           <ul className="mt-2 list-disc space-y-1 pl-4">
@@ -197,7 +197,7 @@ export function Findings({ echo, activeClaim, tracing, onSelect, onTrace }: { ec
 export function AnalystLog({ echo, onSelect }: { echo: Echo; onSelect: (id: string) => void }) {
   const lines = [...echo.lines].reverse()
   return (
-    <Box label="Analyst log" className="border-0">
+    <Box label="Analyst log">
       {lines.length === 0 && <p className="pencil">AJ. Case opened for review.</p>}
       <ol className="flex flex-col gap-3">
         {lines.map((l) => (

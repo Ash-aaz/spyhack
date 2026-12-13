@@ -26,12 +26,12 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
   }, [selected, open])
 
   return (
-    <aside className="no-print flex min-h-0 min-w-0 flex-col bg-folder">
-      <div className="flex items-baseline justify-between border-b border-desk px-3 py-2">
+    <aside className="registry-inbox no-print flex min-h-0 min-w-0 flex-col">
+      <div className="flex items-baseline justify-between pb-2">
         <h2 className="heading">Inbox</h2>
         <span className="label">{items.length} items</span>
       </div>
-      {items.length === 0 && <p className="typed p-3">Inbox empty. Load a case to begin.</p>}
+      {items.length === 0 && <p className="py-3">Inbox empty. Load a case to begin.</p>}
       <ol ref={inbox} className="min-h-0 flex-1 overflow-y-auto">
         {items.map((i) => {
           const current = i.id === selected
@@ -43,19 +43,19 @@ export function Inbox({ echo, selected, onSelect }: { echo: Echo; selected?: str
                 type="button"
                 aria-current={current || undefined}
                 onClick={() => onSelect(i.id)}
-                className={`relative block w-full border-b border-desk px-3 py-2 text-left focus-visible:-outline-offset-3 ${current ? 'bg-ink text-sheet focus-visible:outline-sheet' : 'hover:bg-sheet'}`}
+                className={`inbox-row relative block w-full border-t border-desk py-2 pr-1 text-left focus-visible:-outline-offset-3 ${current ? 'is-current' : ''}`}
               >
                 <span className="sr-only">{i.id} </span>
                 <span className={`block truncate font-semibold ${out ? 'line-through' : ''}`}>{preview(sender)}</span>
-                <span className="block truncate text-body">{preview(subject)}</span>
+                <span className="block truncate text-[15px] text-desk">{preview(subject)}</span>
                 {out && <span className="sr-only">Excluded from assessment</span>}
               </button>
             </li>
           )
         })}
       </ol>
-      <div className="min-h-0 overflow-y-auto border-t border-desk p-2">
-        <button type="button" className="btn btn-small w-full border-0 bg-transparent px-1 text-body underline underline-offset-4" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <div className="min-h-0 overflow-y-auto border-t border-desk py-2">
+        <button type="button" className="link text-left" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Close the record form' : 'Type a record'}
         </button>
         {open && <RecordForm echo={echo} onDone={() => setOpen(false)} />}
@@ -133,7 +133,7 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
         <p id="review-help" className="label py-1">Unverified claims stay on file and do not affect findings. Choose what this source establishes.</p>
       )}
       {questions.map(({ claim, options, choice }) => (
-        <label key={claim.id} className="field bg-sheet">
+        <label key={claim.id} className="field">
           <span>{claim.short}</span>
           <select aria-label={claim.short} aria-describedby="review-help" value={choice.value}
             onChange={event => setReview({ ...review, [claim.id]: event.target.value as ReviewDecision })}>
@@ -141,8 +141,8 @@ function RecordForm({ echo, onDone }: { echo: Echo; onDone: () => void }) {
           </select>
         </label>
       ))}
-      {error && <p role="alert" className="label bg-sheet p-1">{error}</p>}
-      <button type="button" className="btn btn-primary" onClick={submit}>
+      {error && <p role="alert" className="label">{error}</p>}
+      <button type="button" className="btn btn-small btn-primary self-start" onClick={submit}>
         Add record
       </button>
     </div>
