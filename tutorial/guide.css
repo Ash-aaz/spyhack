@@ -1,84 +1,60 @@
-/* Paper guide shared by the three self-contained Vite builds. */
+/* Guided demo: the landing page's band and masthead, then the step on the same sheet. */
 main.guide-page {
   display: block;
-  padding: 22px clamp(14px, 4vw, 56px) 40px;
+  padding: 0 0 40px;
   min-height: 100vh;
   height: auto;
   overflow: visible;
-  background: var(--color-desk);
+  background: var(--color-sheet);
   color: var(--color-ink);
-  font: 400 16px/1.45 var(--font-form);
+  font: 400 17px/1.45 var(--font-form);
 }
-.guide-page .guide-bar, .guide-page .guide {
-  margin: 0 auto;
-  width: min(960px, 100%);
-}
-.guide-page .guide-bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-  color: var(--color-sheet);
-}
-.guide-bar :is(a, strong) { font: 700 24px/1 var(--font-stamp); border: 2px solid; padding: 3px 8px; }
-.guide-bar > span { font: 16px/1.25 var(--font-typed); }
-.guide-bar button { margin-left: auto; color: inherit; font: 500 15px/22px var(--font-form); padding: 7px 0; text-decoration: underline; text-underline-offset: 4px; }
-.guide-bar :focus-visible { outline: 2px solid var(--color-sheet); outline-offset: 4px; }
+.guide-page .guide-bar .exercise-band { display: block; }
+.guide-page .guide-bar .wordmark { text-decoration: none; }
+.guide-page .guide-bar .mast-actions button { padding: 0; text-decoration: none; }
+.guide-page .guide-bar .mast-actions button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .guide-page .guide {
   display: block;
+  margin: 0 auto;
+  width: min(960px, 100% - 48px);
   padding: 0;
-  background: var(--color-sheet);
-  border: 1px solid var(--color-ink);
 }
-.guide-heading, .guide-actions, .guide-evidence { padding-inline: clamp(22px, 3.6vw, 46px); }
-.guide-page .guide-heading { padding-block: 28px 24px; }
-.guide-heading .guide-kicker { font: 700 16px/22px var(--font-typed); color: var(--color-desk); margin: 0 0 10px; }
+.guide-page .guide-heading { padding-block: 32px 24px; }
+.guide-heading .guide-kicker { font: 500 15px/22px var(--font-form); color: var(--color-desk); margin: 0 0 10px; }
 .guide-heading h1 {
-  font: 600 clamp(28px, 3.3vw, 42px)/1.09 var(--font-form);
-  letter-spacing: -.027em;
+  font: 600 clamp(32px, 3.8vw, 48px)/1.05 var(--font-form);
+  letter-spacing: -.04em;
   text-wrap: balance;
   margin: 0;
 }
 .guide-heading h1[tabindex="-1"]:focus { outline: 0; }
-.guide-heading > p:last-child:not(.guide-kicker) { margin-top: 10px; max-width: 72ch; font-size: 18px; line-height: 1.45; }
-.guide-page .guide-evidence { padding-block: 22px; border-block: 1px solid var(--color-ink); background: var(--color-folder); }
-.guide-page .guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-block: 20px; }
-.guide-actions .guide-primary, .guide-evidence .guide-primary, .guide-actions .guide-back {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 46px;
-  padding: 10px 20px;
+.guide-heading > p:last-child:not(.guide-kicker) { margin-top: 14px; max-width: 66ch; font-size: 18px; line-height: 1.45; }
+.guide-page .guide-evidence { padding-block: 22px; border-top: 1px solid var(--color-desk); }
+.guide-page .guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; border-top: 1px solid var(--color-desk); }
+.guide-actions .guide-primary, .guide-evidence .guide-primary {
+  display: inline-block;
+  padding: 12px 24px;
   font: 600 17px/22px var(--font-form);
   cursor: pointer;
-  border: 1px solid var(--color-ink);
-  text-align: center;
+  border: 0;
+  background: var(--color-ink);
+  color: var(--color-sheet);
 }
-.guide-actions .guide-primary, .guide-evidence .guide-primary { background: var(--color-ink); color: var(--color-sheet); }
 .guide-actions .guide-primary { margin-left: auto; }
-.guide-actions .guide-back { font-weight: 500; background: none; color: var(--color-ink); }
-.guide-actions button:hover, .guide-page a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.guide-page button:disabled { opacity: .6; cursor: default; }
-.guide-page .guide button:focus-visible { outline: 3px solid var(--color-pencil); outline-offset: 3px; }
+.guide-actions .guide-back { font: 500 17px/22px var(--font-form); padding: 0; border: 0; background: none; color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.guide-actions button:hover, .guide-page a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.guide-page button:disabled { color: var(--color-desk); cursor: default; }
 .guide-page :where(figure, blockquote, dl, dd) { margin: 0; }
 [hidden].app-shell, [hidden].shell { display: none !important; }
-.guide-entry { cursor: pointer; font: 500 14px/20px var(--font-form); text-decoration: underline; text-underline-offset: 3px; padding: 5px 0; white-space: nowrap; }
+.guide-entry { cursor: pointer; white-space: nowrap; }
 @media (min-width: 701px) and (max-height: 750px) {
-  main.guide-page { padding-block: 12px 20px; }
-  .guide-page .guide-bar { margin-bottom: 12px; }
-  .guide-page .guide-heading { padding-block: 20px 18px; }
+  .guide-page .guide-heading { padding-block: 24px 18px; }
   .guide-page .guide-actions, .guide-page .guide-evidence { padding-block: 16px; }
 }
 @media (max-width: 700px) {
-  main.guide-page { padding: 12px; }
-  .guide-page .guide-bar { gap: 10px; margin-bottom: 12px; }
-  .guide-bar :is(a, strong) { font-size: 20px; }
-  .guide-bar > span { font: 13px/18px var(--font-form); }
-  .guide-bar button { flex-shrink: 0; font-size: 14px; }
-  .guide-heading, .guide-evidence, .guide-actions { padding-inline: 16px; }
+  .guide-page .guide { width: calc(100% - 32px); }
   .guide-page .guide-heading, .guide-page .guide-evidence, .guide-page .guide-actions { padding-block: 17px; }
   .guide-heading > p:last-child:not(.guide-kicker) { font-size: 16px; }
-  .guide-actions .guide-primary, .guide-actions .guide-back { font-size: 16px; padding: 9px 12px; }
 }
 @media print {
   main.guide-page { min-height: auto; padding: 0; background: white; }
