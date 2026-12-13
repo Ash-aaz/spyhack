@@ -3,7 +3,8 @@
   max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--color-ink);
+  border: 0;
+  border-top: 1px solid var(--color-ink);
   color: var(--color-ink);
   background: var(--color-sheet);
   overflow-wrap: anywhere;
@@ -20,31 +21,32 @@
 }
 .case-dialog > header, .case-dialog footer {
   justify-content: space-between;
-  padding: 12px 18px;
-  background: var(--color-folder);
+  padding: 20px 28px 14px;
+  background: var(--color-sheet);
 }
 .case-dialog > header {
-  border-bottom: 1px solid var(--color-ink);
+  align-items: baseline;
+  border-bottom: 1px solid var(--color-desk);
 }
+.case-dialog > header h2 { font-size: 19px; flex: 1 1 260px; }
 .case-dialog h2:focus {
   outline: none;
 }
 .case-dialog footer {
-  border-top: 1px solid var(--color-ink);
+  border-top: 1px solid var(--color-desk);
+  padding-block: 16px 22px;
 }
 .case-dialog footer p {
   flex: 1 1 230px;
 }
 .case-dialog footer button:disabled {
-  color: var(--color-ink);
-  background: var(--color-sheet);
   cursor: default;
 }
 .case-dialog footer button:last-child {
   margin-left: auto;
 }
 .case-dialog form > :not(footer) {
-  margin: 10px 18px;
+  margin: 16px 28px;
 }
 .case-dialog form > .field + #report-help {
   margin-top: -5px;
@@ -66,11 +68,12 @@
 }
 .case-dialog fieldset {
   min-width: 0;
-  padding: 8px 12px 12px;
-  border: 1px solid var(--color-ink);
+  padding: 10px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--color-desk);
 }
 .case-dialog legend {
-  padding: 0 6px;
+  padding: 0 8px 0 0;
   font-weight: 600;
 }
 .case-dialog :is(fieldset, details, .case-claims) > * + :not(.link) {
@@ -90,7 +93,10 @@
   row-gap: 8px;
 }
 .case-dialog .case-options details {
-  border-top: 1px solid var(--color-ink);
+  border-top: 1px solid var(--color-desk);
+}
+.case-dialog .case-options details:last-child {
+  border-bottom: 1px solid var(--color-desk);
 }
 .case-dialog summary {
   font-weight: 500;
@@ -115,10 +121,11 @@
 }
 .case-dialog input::file-selector-button {
   cursor: pointer;
-  background: var(--color-sheet);
-  border: 1px solid var(--color-ink);
-  padding: 5px 10px;
-  margin-right: 10px;
+  background: none;
+  border: 1px solid var(--color-desk);
+  padding: 6px 12px;
+  margin-right: 12px;
+  font: inherit;
 }
 .case-dialog :is(button, a, summary) {
   cursor: pointer;
@@ -126,16 +133,17 @@
   align-content: center;
 }
 .case-dialog .case-error {
+  color: var(--color-pencil);
   padding-left: 10px;
   border-left: 3px solid var(--color-pencil);
   font-weight: 500;
 }
 @media (max-width: 540px) {
   .case-dialog > header, .case-dialog footer {
-    padding: 10px 12px;
+    padding: 14px 16px;
   }
   .case-dialog form > :not(footer) {
-    margin: 10px 12px;
+    margin: 12px 16px;
   }
   .case-dialog .case-tools .field {
     flex-basis: 100%;
