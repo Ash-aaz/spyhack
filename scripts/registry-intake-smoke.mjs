@@ -30,6 +30,7 @@ export async function checkRegistry(page, origin) {
   const heading = name => page.getByRole('heading', { level: 1 }).filter({ hasText: name }).waitFor()
   await page.goto(origin + '/registry/')
   await click('Show the evidence')
+  await click('Records (24)')
   await visible('24 items')
   await click('Add 10 copies')
   await visible('34 items')
@@ -42,7 +43,7 @@ export async function checkRegistry(page, origin) {
   const start = async (name, importFile = true) => {
     await click('New case')
     await dialog.getByLabel('Case name').fill(name)
-    if (importFile) await dialog.getByText('Import JSON, CSV or PDF').click()
+    if (importFile) await dialog.getByText('Import a file or a screenshot').click()
   }
   const open = async (name, count) => {
     assert.equal(await dialog.getByRole('checkbox', { name: 'Ask Gemini for suggestions' }).isChecked(), false)

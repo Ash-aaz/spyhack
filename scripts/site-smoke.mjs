@@ -118,6 +118,7 @@ try {
     await fits()
     await click('Open Registry')
     await click('Show the evidence')
+    await click('Records (24)')
     assert.match(await text(), /24 items/)
     await button('Show 20 copies of E-001').press('Enter')
     await button('Hide 20 copies of E-001').waitFor()

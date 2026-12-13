@@ -127,7 +127,7 @@ function Grading({ echo, item }: { echo: Echo; item: Item }) {
             {Object.entries(informationGrades).map(([code, words]) => <option key={code} value={code}>{code}, {words}</option>)}
           </select>
         </label>
-        <button className="btn btn-small justify-self-start" type="submit">Save grades</button>
+        <button className="btn btn-small btn-primary justify-self-start" type="submit">Save grades</button>
       </form>
     </details>
   )
@@ -139,7 +139,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
   const links = useMemo(() => extractReferences(items), [items])
   const item = items.find(i => i.id === itemId)
   if (!item || !itemId) {
-    return <p className="box p-4" role="status">Select a record in the inbox to read its source and references.</p>
+    return <p className="registry-sheet" role="status">Select a record in the inbox to read its source and references.</p>
   }
 
   const outgoing = links.filter(l => l.from === itemId)
@@ -159,7 +159,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
   )
 
   return (
-    <article className="registry-sheet box item-sheet" aria-label={'Record ' + itemId} key={itemId}>
+    <article className="registry-sheet item-sheet" aria-label={'Record ' + itemId} key={itemId}>
       <header>
         <h2 className="item-subject">{recordText(subject, outgoing, onSelect)}</h2>
         <div className="item-byline">
@@ -230,7 +230,7 @@ export function ItemSheet({ echo, itemId, onSelect }: ItemProps) {
               <p className="pencil" aria-live="polite">{claim.short} / {choice.label}
                 {choice.value === 'unverified' && ' (held out of findings)'}
               </p>
-              <select className="btn btn-small no-print" value={choice.value}
+              <select className="item-review-select no-print" value={choice.value}
                 aria-label={'Review ' + claim.short + ' for ' + itemId} aria-describedby="item-review-help"
                 onChange={event => {
                   const option = options.find(o => o.value === event.target.value)

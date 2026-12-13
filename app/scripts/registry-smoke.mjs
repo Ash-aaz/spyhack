@@ -370,10 +370,7 @@ try {
         const desks = await nav.locator(':scope > *').evaluateAll(controls => controls.map(el => [
           el.textContent, el.tagName === 'A' ? new URL(el.href).pathname : el.getAttribute('aria-current') || 'unavailable',
         ]))
-        assert.deepEqual(desks.map(([name]) => name), ['ECHO', 'Response', 'Registry', 'Check'])
-        const available = process.env.VITE_DESKS?.split(',')
-        const route = desk => available && !available.includes(desk) ? 'unavailable' : '/' + desk + '/'
-        assert.deepEqual(desks.map(([, target]) => target), ['/', route('response'), 'page', route('check')])
+        assert.deepEqual(desks, [['ECHO', '/'], ['Registry', 'page']])
       }
       await exercise(page)
     } finally {

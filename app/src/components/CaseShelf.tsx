@@ -37,7 +37,7 @@ export function CaseShelf({ echo, onClose, onSwitch, onNew }: ShelfProps) {
       onCancel={event => { event.preventDefault(); if (action) setAction(undefined); else onClose() }}>
       <header>
         <h2 id="folder-title" className="heading">Open cases</h2>
-        <button className="btn btn-small" type="button" onClick={onClose}>Close panel</button>
+        <button className="link" type="button" onClick={onClose}>Close panel</button>
       </header>
       <p>Registry saves each case in this browser. Export a backup to take it to another device. Imported briefs need fresh approval.</p>
       <button className="btn btn-primary" type="button" onClick={onNew}>New case</button>

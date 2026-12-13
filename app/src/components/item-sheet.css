@@ -2,6 +2,7 @@
   font-size: clamp(21px, 1.85vw, 26px);
   line-height: 1.22;
   font-weight: 600;
+  letter-spacing: -.02em;
   text-wrap: pretty;
 }
 .item-sheet .item-byline, .item-sheet .item-address, .item-sheet .item-id,
@@ -19,27 +20,33 @@
 .item-sheet .item-byline { flex-wrap: wrap; gap: 4px 16px; }
 .item-byline strong { color: var(--color-ink); font-size: 17px; font-weight: 600; }
 .item-id { margin-left: auto; }
-.item-icon { flex: none; }
+/* No icons in this theme: decorative ones are hidden; labelled ones keep their words for assistive technology. */
+.item-icon[aria-hidden="true"] { display: none; }
+.item-icon[role="img"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.item-sheet .item-id { color: var(--color-ink); font-weight: 600; }
 .item-sheet .record-text { margin-top: 20px; font-size: 17px; line-height: 1.5; }
 .item-sheet .item-references {
   margin-top: 18px;
   padding-block: 5px;
-  border-block: 1px solid color-mix(in srgb, var(--color-desk) 38%, transparent);
+  border-block: 1px solid var(--color-desk);
 }
 .item-sheet > details > summary, .item-grading > summary, .item-actions > button {
   cursor: pointer;
   font-size: 15px;
   font-weight: 500;
   min-height: 34px;
-  list-style: none;
 }
-.item-sheet > details > summary::-webkit-details-marker, .item-grading > summary::-webkit-details-marker { display: none; }
-.item-sheet details[open] > summary .item-chevron { transform: rotate(90deg); }
+/* Disclosures show the browser's own marker, as on the landing page. */
+.item-sheet > details > summary, .item-grading > summary { display: list-item; align-content: center; padding-top: 6px; }
+.item-sheet > details > summary > span { margin-right: 10px; }
+.item-actions > button { text-decoration: underline; text-underline-offset: 4px; }
 .item-references > summary { flex-wrap: wrap; }
-.item-warning { font-size: 14px; margin-left: auto; font-weight: 600; }
+.item-warning { font-size: 14px; font-weight: 600; }
 .item-references .reference-row, .item-suggestions p { margin-block: 10px; font-size: 15px; }
 .item-references blockquote { white-space: pre-wrap; margin-bottom: 6px; }
 .item-sheet .item-actions { flex-wrap: wrap; column-gap: 22px; margin-block: 6px; }
 .item-grading[open] { width: 100%; }
 .item-grading select, .item-sheet .registry-bar select { max-width: 100%; }
 .item-suggestions { margin-top: 6px; }
+.item-suggestions > summary { text-decoration: underline dashed; text-underline-offset: 4px; }
+.item-sheet .item-review-select { border: 1px solid var(--color-desk); background: var(--color-sheet); padding: 4px 8px; font-size: 15px; }

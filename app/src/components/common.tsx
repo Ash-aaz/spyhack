@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** Evidence ID as a link that selects the item. */
 export function IdLink({ id, onSelect }: { id: string; onSelect: (id: string) => void }) {
   return (
-    <button type="button" className="link font-typed" onClick={() => onSelect(id)}>
+    <button type="button" className="link id-link" onClick={() => onSelect(id)}>
       {id}
     </button>
   )
@@ -16,9 +16,9 @@ export function Cited({ text, onSelect }: { text: string; onSelect: (id: string)
 }
 
 export function IdList({ ids, onSelect, empty }: { ids: string[]; onSelect: (id: string) => void; empty: string }) {
-  if (!ids.length) return <span className="typed">{empty}</span>
+  if (!ids.length) return <span>{empty}</span>
   return (
-    <span className="typed">
+    <span>
       {ids.map((id, n) => (
         <span key={id}>
           {n > 0 && ' '}
@@ -30,32 +30,29 @@ export function IdList({ ids, onSelect, empty }: { ids: string[]; onSelect: (id:
 }
 
 export function Banner({ custom = false }: { custom?: boolean }) {
-  return <div className="stamp bg-desk px-4 py-1 text-body text-sheet">
+  return <div className="exercise-band">
     {custom ? 'Your case / Saved in this browser' : 'Fictional exercise / Northbridge example'}
   </div>
 }
 
-/** Keep the standalone demo usable when the other desks aren't installed beside it. */
+/** Wordmark and current desk. On the combined site the wordmark is the way home. */
 export function DeskNav() {
-  if (!/\/registry\/(?:index\.html)?$/.test(window.location.pathname)) return null
-  // Only desks that are part of this build are listed. With Registry alone there is just the way home.
-  const present = import.meta.env.VITE_DESKS?.split(',') ?? ['registry']
-  const desks = ([['Response', 'response'], ['Registry', 'registry'], ['Check', 'check']] as const).filter(([, path]) => present.includes(path))
+  if (!/\/registry\/(?:index\.html)?$/.test(window.location.pathname)) {
+    return <div className="mast-nav"><span className="wordmark">ECHO</span><span className="mast-current" aria-current="page">Registry</span></div>
+  }
   return (
-    <nav aria-label="Desks" className="no-print flex items-center gap-1 pr-4">
-      <a className="btn btn-small" href="../">ECHO</a>
-      {desks.length > 1 && desks.map(([name, path]) => name === 'Registry'
-        ? <span key={name} className="btn btn-small btn-primary" aria-current="page">{name}</span>
-        : <a key={name} className="btn btn-small" href={'../' + path + '/'}>{name}</a>)}
+    <nav aria-label="Desks" className="mast-nav no-print">
+      <a className="wordmark" href="../">ECHO</a>
+      <span className="mast-current" aria-current="page">Registry</span>
     </nav>
   )
 }
 
-/** A ruled form box with its label inside the top-left corner. */
+/** A section under a hairline, with its heading. */
 export function Box({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`box px-3 pb-3 pt-2 ${className}`}>
-      <div className="label mb-1">{label}</div>
+    <section className={`registry-block ${className}`}>
+      <div className="heading mb-2">{label}</div>
       {children}
     </section>
   )

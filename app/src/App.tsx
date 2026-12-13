@@ -81,9 +81,13 @@ export default function App() {
     return (
       <main className="guide-page">
         <header className="guide-bar">
-          {location.protocol !== 'file:' && import.meta.env.VITE_DESKS ? <a href="../" aria-label="ECHO home">ECHO</a> : <strong>ECHO</strong>}
-          <span>Guided demo / Fictional data</span>
-          <button type="button" onClick={leave}>Exit demo</button>
+          <span className="exercise-band">Guided demo / Fictional data</span>
+          <div className="mast page-col">
+            {location.protocol !== 'file:' && import.meta.env.VITE_DESKS ? <a className="wordmark" href="../" aria-label="ECHO home">ECHO</a> : <strong className="wordmark">ECHO</strong>}
+            <div className="mast-actions">
+              <button type="button" onClick={leave}>Exit demo</button>
+            </div>
+          </div>
         </header>
         <RegistryDemo echo={echo} onExit={leave} />
       </main>
@@ -92,7 +96,7 @@ export default function App() {
 
   const dialogs = (
     <>
-      {echo.warning && <p role="alert" className="bg-sheet px-4 py-1">{echo.warning}</p>}
+      {echo.warning && <p role="alert" className="registry-warning wide-col">{echo.warning}</p>}
       {caseOpen && <CaseDialog
         onLoad={(file, name, ask) => { echo.loadCase(file, name, ask); changeCase() }}
         onImportBackup={text => { echo.importBackup(text); changeCase() }} onClose={() => setCaseOpen(false)} />}
@@ -108,21 +112,20 @@ export default function App() {
     const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
     const copies = lead.origins.filter(o => o.counted).reduce((n, o) => n + o.copies.length, 0)
     const STEPS = [['add', 'Add'], ['read', 'Read'], ['decide', 'Decide']] as const
-    const linkStyle = { textDecoration: 'none' } as const
     return (
       <div className="app-shell min-h-screen bg-sheet" style={{ fontSize: 18, lineHeight: '28px' }}>
-        <div className="stamp bg-desk py-1 text-center text-sheet" style={{ fontSize: 13, letterSpacing: '.08em' }}>
+        <div className="exercise-band">
           Fictional exercise{echo.custom ? '' : ' / Northbridge example'}
         </div>
-        <header className="no-print mx-auto flex items-center justify-between border-b border-ink" style={{ width: 'min(960px, 100% - 48px)', padding: '19px 0' }}>
-          <nav aria-label="Desks" className="flex flex-wrap items-center" style={{ gap: 28 }}>
-            <a href="../" style={{ ...linkStyle, fontSize: 26, lineHeight: 1.1, fontWeight: 700, letterSpacing: '-.045em' }}>ECHO</a>
-            <span aria-current="page" style={{ fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 6, textDecorationThickness: 2 }}>Registry</span>
+        <header className="no-print page-col mast">
+          <nav aria-label="Desks" className="mast-nav">
+            <a href="../" className="wordmark">ECHO</a>
+            <span aria-current="page" className="mast-current">Registry</span>
           </nav>
           <Instructions onTutorial={echo.startDemo} />
-          <details className="relative">
-            <summary className="cursor-pointer" style={{ listStyle: 'none' }}>More</summary>
-            <div className="absolute right-0 z-10 mt-2 flex w-56 flex-col gap-2 border border-ink bg-sheet p-4">
+          <details className="more-menu">
+            <summary>More</summary>
+            <div className="more-list">
               <button type="button" className="link text-left" onClick={() => setCaseOpen(true)}>New case</button>
               <button type="button" className="link text-left" onClick={() => setShelfOpen(true)}>Open cases</button>
               <button type="button" className="link text-left" onClick={() => { setRecords(true); setTab('trace'); setDetail(true) }}>Records and full desk</button>
@@ -131,7 +134,7 @@ export default function App() {
           </details>
         </header>
         {dialogs}
-        <main className="mx-auto" style={{ width: 'min(960px, 100% - 48px)', padding: '36px 0 48px' }}>
+        <main className="page-col" style={{ padding: '36px 0 48px' }}>
           <div>
             <nav aria-label="Steps" className="no-print flex" style={{ gap: 28, marginBottom: 36 }}>
               {STEPS.map(([id, label], i) => (
@@ -203,58 +206,61 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell registry-workspace flex h-screen flex-col bg-desk">
-      <div className="flex flex-wrap items-center justify-between">
-        <Banner custom={echo.custom} />
-        <DeskNav />
-      </div>
-      <header className="registry-header no-print flex items-center gap-3 border-y border-ink bg-sheet px-4 py-2">
-        <span className="stamp border border-ink px-2 text-heading">ECHO Registry</span>
-        <h1 className="min-w-0 flex-1 font-form text-question font-semibold wrap-anywhere">
-          {echo.sessionNamed && <small>{echo.active.name}</small>}
-          {echo.custom ? echo.caseFile.question : 'Assess the staff portal warning'}
-        </h1>
-        <button type="button" className="btn btn-small" onClick={() => setDetail(false)}>Summary</button>
-        <button type="button" className="btn btn-small" aria-pressed={records} onClick={() => setRecords(!records)}>{records ? 'Hide records' : `Records (${echo.current.derived.items.length})`}</button>
-        <button type="button" className="btn btn-small" aria-haspopup="dialog" aria-expanded={shelfOpen} onClick={() => {
-          setConfirmReset(false)
-          setShelfOpen(true)
-        }}>Open cases</button>
-        <button type="button" className="btn btn-small" aria-haspopup="dialog" onClick={() => {
-          setConfirmReset(false)
-          setCaseOpen(true)
-        }}>New case</button>
-        <button type="button" className="guide-entry" onClick={() => {
-          setConfirmReset(false)
-          echo.startDemo()
-        }}>Tutorial</button>
-        {confirmReset ? (
-          <span className="flex items-center gap-2">
-            <span className="label">{echo.pendingEdit ? 'Reset will discard this draft and clear the log.' : 'Reset will clear the log and restore the opening case.'}</span>
-            <button type="button" className="btn btn-small btn-primary" onClick={reset}>
-              Reset case
-            </button>
-            <button type="button" className="btn btn-small" onClick={() => setConfirmReset(false)}>
-              Cancel
-            </button>
+    <div className="app-shell registry-workspace flex h-screen flex-col">
+      <Banner custom={echo.custom} />
+      <header className="registry-header no-print">
+        <div className="mast page-col">
+          <DeskNav />
+          <div className="mast-actions">
+            <button type="button" onClick={() => setDetail(false)}>Summary</button>
+            <button type="button" aria-pressed={records} onClick={() => setRecords(!records)}>{records ? 'Hide records' : `Records (${echo.current.derived.items.length})`}</button>
+            <button type="button" aria-haspopup="dialog" aria-expanded={shelfOpen} onClick={() => {
+              setConfirmReset(false)
+              setShelfOpen(true)
+            }}>Open cases</button>
+            <button type="button" aria-haspopup="dialog" onClick={() => {
+              setConfirmReset(false)
+              setCaseOpen(true)
+            }}>New case</button>
+            <button type="button" className="guide-entry" onClick={() => {
+              setConfirmReset(false)
+              echo.startDemo()
+            }}>Tutorial</button>
+            {confirmReset ? (
+              <span className="registry-confirm">
+                <span className="label">{echo.pendingEdit ? 'Reset will discard this draft and clear the log.' : 'Reset will clear the log and restore the opening case.'}</span>
+                <button type="button" className="btn btn-small btn-primary" onClick={reset}>
+                  Reset case
+                </button>
+                <button type="button" className="link" onClick={() => setConfirmReset(false)}>
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button type="button" onClick={() => setConfirmReset(true)}>
+                Reset case
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="registry-question wide-col">
+          <h1 className="min-w-0 flex-1 font-form font-semibold wrap-anywhere">
+            {echo.sessionNamed && <small>{echo.active.name}</small>}
+            {echo.custom ? echo.caseFile.question : 'Assess the staff portal warning'}
+          </h1>
+          <span className="urgency">
+            <span className="label">Incident urgency</span>{' '}
+            <span className="font-semibold">{echo.caseFile.urgency}</span>
           </span>
-        ) : (
-          <button type="button" className="btn btn-small" onClick={() => setConfirmReset(true)}>
-            Reset case
-          </button>
-        )}
-        <span className="urgency text-right">
-          <span className="label block">Incident urgency</span>
-          <span className="stamp text-heading">{echo.caseFile.urgency}</span>
-        </span>
+        </div>
       </header>
 
       {dialogs}
-      <main key={caseNumber} className={`app-main grid min-h-0 flex-1 gap-2 p-2 ${records ? 'grid-cols-[270px_minmax(0,1fr)_360px]' : 'grid-cols-[minmax(0,1fr)_360px]'}`}>
+      <main key={caseNumber} className={`app-main wide-col grid min-h-0 flex-1 ${records ? 'with-records' : ''}`}>
         {records && <Inbox echo={echo} selected={selected} onSelect={open} />}
 
-        <section ref={desk} className="flex min-h-0 flex-col">
-          <div role="tablist" aria-label="Registry desk" className="no-print flex">
+        <section ref={desk} className="registry-desk flex min-h-0 flex-col">
+          <div role="tablist" aria-label="Registry desk" className="registry-tabs no-print flex items-end">
             {TABS.map((t) => (
               <button key={t.id} id={'tab-' + t.id} type="button" role="tab" aria-controls="desk-page"
                 aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} className="tab"
@@ -273,9 +279,9 @@ export default function App() {
                 {t.label}
               </button>
             ))}
-            {echo.pendingEdit && <span id="pending-edit" className="label self-center pl-3 text-sheet" role="status">Unsaved brief edit</span>}
+            {echo.pendingEdit && <span id="pending-edit" className="pencil self-center text-[15px]" role="status">Unsaved brief edit</span>}
           </div>
-          <div key={tab === 'item' ? 'item-' + selected : tab} role="tabpanel" id="desk-page" aria-labelledby={'tab-' + tab} className={`print-flow min-h-0 flex-1 border border-ink bg-folder ${tab !== 'trace' ? 'overflow-y-auto' : ''}`}>
+          <div key={tab === 'item' ? 'item-' + selected : tab} role="tabpanel" id="desk-page" aria-labelledby={'tab-' + tab} className={`print-flow min-h-0 flex-1 ${tab !== 'trace' ? 'overflow-y-auto' : ''}`}>
             {tab === 'trace' && <Trace echo={echo} claimId={claimId} onClaim={trace} selected={selected} onSelect={setSelected} onOpen={open}
               onEditClaims={() => setEditingClaims(true)} />}
             {tab === 'item' && <ItemSheet echo={echo} itemId={selected} onSelect={open} />}
@@ -283,7 +289,7 @@ export default function App() {
           </div>
         </section>
 
-        <aside ref={findings} aria-label="Findings and analyst log" className="no-print flex min-h-0 flex-col gap-2 overflow-y-auto">
+        <aside ref={findings} aria-label="Findings and analyst log" className="registry-findings no-print flex min-h-0 flex-col overflow-y-auto">
           <Judgement echo={echo} onBrief={() => { setTab('brief'); reveal() }} />
           {echo.custom && <ModelReview echo={echo} onTrace={trace} onSelect={open} />}
           <Findings
@@ -296,7 +302,7 @@ export default function App() {
           <AnalystLog echo={echo} onSelect={open} />
         </aside>
       </main>
-      <Banner custom={echo.custom} />
+      <div className="registry-foot"><Banner custom={echo.custom} /></div>
       <AnalystChat key={caseNumber + '-' + chatSession} echo={echo} claimId={claimId} selected={selected} onSelect={open} />
     </div>
   )

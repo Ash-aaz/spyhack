@@ -20,7 +20,7 @@ function Answer({ reply, echo, onSelect }: { reply: Reply; echo: Echo; onSelect:
       index % 2 && records.some(i => i.id === part)
         ? <IdLink key={index} id={part} onSelect={onSelect} /> : part)}</p>
     {reply.citations.map(({ id, quote }) => <details key={id}>
-      <summary><span className="font-typed">{id}</span> {records.find(i => i.id === id)?.source.name}</summary>
+      <summary><span className="font-semibold">{id}</span> {records.find(i => i.id === id)?.source.name}</summary>
       <blockquote>“{quote}”</blockquote>
       <button type="button" className="link" onClick={() => onSelect(id)}>Open {id}</button>
     </details>)}
@@ -149,7 +149,7 @@ export function AnalystChat({ echo, claimId, selected, onSelect }: Props) {
           <p className="label">{echo.active.name} / {items.length} records</p>
         </div>
         {!filing && (history || text || pending || filed) && <button type="button" className="link" onClick={clear}>Clear chat</button>}
-        <button type="button" className="btn" onClick={close}>Close</button>
+        <button type="button" className="link" onClick={close}>Close</button>
       </header>
       {note ? <form className="chat-note" onSubmit={e => { e.preventDefault(); file() }}>
         <h3 className="heading">Review field note</h3>
