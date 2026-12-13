@@ -1,14 +1,6 @@
 import { TeamPhotos } from './TeamPhotos'
 import './cover.css'
 
-const built = new Set((import.meta.env.VITE_DESKS ?? 'registry,check,response').split(',').filter(Boolean))
-const desks = [
-  { id: 'response', name: 'Response', purpose: 'Decide which staff report needs attention first.' },
-  { id: 'registry', name: 'Registry', purpose: 'Trace a claim to its sources and write a brief.' },
-  { id: 'check', name: 'Check', purpose: 'Check a claim in a document, link, image or clip.' },
-]
-const demo = built.has('registry') ? 'registry' : desks.find(d => built.has(d.id))?.id
-
 function SourceTrace() {
   return (
     <figure className="cover-trace" aria-label="Twenty copies of Wire North report E-001 trace back to a single source.">
@@ -42,10 +34,10 @@ export default function Home() {
             <p className="cover-hints">It is built for an analyst writing a brief, for checking a story that only looks confirmed, and for deciding what to tell staff during an incident.</p>
             <div className="cover-actions">
               <a className="cover-start" href="./registry/">Open Registry</a>
-              {demo && <a className="cover-second" href={'./' + demo + '/?demo=1'}>Start guided demo</a>}
+              <a className="cover-second" href="./registry/?demo=1">Start guided demo</a>
             </div>
           </div>
-          {demo === 'registry' && <SourceTrace />}
+          <SourceTrace />
         </section>
         <footer className="cover-footer">
           <details>

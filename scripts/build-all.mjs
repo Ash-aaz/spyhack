@@ -6,11 +6,6 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const cover = { dir: 'home', path: '' }
-// 12 December, 17:30: the team decided to submit Registry alone. Check and Response are no longer
-// built or served. Their code stays in check/ and response/ and can be put back by adding the two
-// lines below to this list.
-//   { dir: 'check', path: 'check' },
-//   { dir: 'response', path: 'response' },
 const DESKS = [
   { dir: 'app', path: 'registry' },
 ]

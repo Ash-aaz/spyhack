@@ -1,15 +1,15 @@
 import { useRef, useState } from 'react'
 import './team-photos.css'
 
-const photos = import.meta.glob<string>('../../response/src/assets/{olli.jpg,anni.png,ashaaz.png}', {
+const photos = import.meta.glob<string>('./assets/{olli.jpg,anni.png,ashaaz.png}', {
   eager: true,
   import: 'default',
   query: '?url',
 })
 const files = [
-  { number: '01', name: 'Olli', src: photos['../../response/src/assets/olli.jpg'] },
-  { number: '02', name: 'Anni', src: photos['../../response/src/assets/anni.png'] },
-  { number: '03', name: 'Ashaaz', src: photos['../../response/src/assets/ashaaz.png'] },
+  { number: '01', name: 'Olli', src: photos['./assets/olli.jpg'] },
+  { number: '02', name: 'Anni', src: photos['./assets/anni.png'] },
+  { number: '03', name: 'Ashaaz', src: photos['./assets/ashaaz.png'] },
 ]
 
 export function TeamPhotos({ variant }: { variant: 'wordmark' | 'stamp' }) {
