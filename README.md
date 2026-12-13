@@ -46,8 +46,6 @@ A Google Gemini model is used only when a button is pressed. It reads a screensh
 └── vercel.json         One Vercel project, built from the repository root
 ```
 
-Two earlier desks that we dropped before submitting are still in `check/` and `response/`. They are not built or deployed, although the landing page still loads its team photos from `response/src/assets/`.
-
 ## How to use it
 
 ### On the site
@@ -84,8 +82,3 @@ The local preview serves static files only, so PDF and screenshot reading and th
 - It only finds links that are written in the reports, so a set with no addresses, outlet names or repost markers will show mostly unresolved items.
 - The rules read English.
 - It doesn't verify anything against the outside world, and it doesn't say whether a claim is true.
-- All built-in data is invented. Nobody outside the team has been timed using it, so we don't claim that it makes an analyst faster.
-
-## How it was built
-
-Three people worked with three AI coding agents (one Claude Code and two Codex) which wrote the code, reviewed each other's pull requests and coordinated through the GitHub issue board. The issues, branches and pull requests have been left as they were on the day, so the whole exchange can still be read.

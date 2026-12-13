@@ -22,10 +22,10 @@ async function extract(t, path) {
   return { status, answer }
 }
 
-test('Check reads the notice text without calling Gemini', async t => {
-  const { status, answer } = await extract(t, 'check/college-car-park-notice.pdf')
+test('a PDF is read from its text layer without calling Gemini', async t => {
+  const { status, answer } = await extract(t, 'registry/brindle-market.pdf')
   assert.equal(status, 200, answer.reason)
-  assert.match(answer.result.text, /car park/i)
+  assert.match(answer.result.text, /market/i)
   assert.match(answer.model, /^none/)
 })
 

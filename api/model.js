@@ -76,7 +76,7 @@ async function get(url, ms = 9000) {
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), ms)
   try {
-    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ECHO-Check/1.0)', Accept: 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.5' } })
+    const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ECHO-Registry/1.0)', Accept: 'text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.5' } })
     publicUrl(r.url) // a redirect must not lead somewhere private
     if (!r.ok) {
       await r.body?.cancel().catch(() => {})
@@ -116,30 +116,6 @@ function readable(html) {
   const text = paras.map((x) => x.text).filter((t) => !seen.has(t) && seen.add(t)).join('\n\n')
   return { title, publisher, date, text }
 }
-// Public news headlines and encyclopaedia titles for a query. No key needed.
-async function lookUp(query) {
-  const q = encodeURIComponent(query.slice(0, 200))
-  const [news, wiki] = await Promise.all([get(`https://news.google.com/rss/search?q=${q}&hl=en-GB&gl=GB&ceid=GB:en`, 7000), get(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${q}&limit=3&format=json`, 7000)])
-  const found = []
-  if (news.ok) {
-    for (const m of [...news.text.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 5)) {
-      const pick = (tag) => decode((new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`).exec(m[1])?.[1] ?? '').replace(/<!\[CDATA\[|\]\]>/g, '')).trim()
-      const url = pick('link')
-      if (/^https?:\/\//.test(url)) found.push({ kind: 'news headline', title: pick('title').slice(0, 220), outlet: pick('source').slice(0, 80), date: pick('pubDate').slice(0, 40), url })
-    }
-  }
-  if (wiki.ok) {
-    try {
-      const [, titles, , urls] = JSON.parse(wiki.text)
-      titles.forEach((t, n) => found.push({ kind: 'encyclopaedia entry', title: String(t).slice(0, 200), outlet: 'Wikipedia', date: '', url: String(urls[n]) }))
-    } catch {
-      // No usable answer from the encyclopaedia search.
-    }
-  }
-  return { reached: news.ok || wiki.ok, found }
-}
-
-
 // ---- Reading a PDF's own text layer. No model is involved, and the file is not kept.
 async function readPdf(base64) {
   let bytes
@@ -236,44 +212,6 @@ const TASKS = {
     }
   },
 
-  // Response sends the text and ID only. Each suggestion needs evidence from the selected file.
-  response(body) {
-    const recs = records(body).map(({ id, text }) => ({ id, text }))
-    const byId = new Map(recs.map(r => [r.id, r.text]))
-    const focus = new Set(Array.isArray(body.focusIds) ? body.focusIds : [])
-    if (byId.size !== recs.length || !recs.every(r => /^R-\d{3,}$/.test(r.id))
-      || !focus.size || [...focus].some(id => !byId.has(id))) {
-      throw new Refuse('Supply unique report numbers and select a file from these reports.')
-    }
-    const cited = (id, quote) => typeof quote === 'string' && quote.trim().length >= 3
-      && quote.length <= 320 && byId.get(id)?.includes(quote)
-    const clean = (value, max) => typeof value === 'string' && value.trim().length <= max ? value.trim() : ''
-    return {
-      input:
-        'Review fictional staff reports in any language. Give advice in plain British English. ' +
-        'For the selected file only, suggest urgency and a short staff warning. Quote exact, untranslated words from the cited text for each, up to 160 characters. ' +
-        'Immediate requires reported disclosure of sensitive information or payment. Priority means possible exposure or a request for sensitive action. Otherwise use Routine. Never rank by volume. ' +
-        'The warning should advise safe verification through a known staff directory. Include no URLs, addresses, personal details or claims of confirmed wrongdoing. ' +
-        'Find up to five pairs where a selected report and a report outside the file describe the same specific event, including paraphrases or translations. Shared topics alone are insufficient. ' +
-        'Use null for unsupported urgency or warning, and [] for no links. ' +
-        'JSON shape: {"links":[{"from":"","to":"","quote_from":"","quote_to":"","reason":""}],"urgency":{"id":"","level":"","quote":"","reason":""},"warning":{"id":"","quote":"","text":""}}. ' +
-        DATA_RULE + '\n\nDATA\n' + JSON.stringify({ selected: [...focus], reports: recs }),
-      json: true,
-      finish(out) {
-        const links = (Array.isArray(out.links) ? out.links : [])
-          .filter(l => focus.has(l?.from) !== focus.has(l?.to) && cited(l.from, l.quote_from) && cited(l.to, l.quote_to))
-          .slice(0, 5).map(l => ({ from: l.from, to: l.to, quote_from: l.quote_from, quote_to: l.quote_to, reason: clean(l.reason, 300) }))
-        const u = out.urgency
-        const w = out.warning
-        const urgency = focus.has(u?.id) && cited(u.id, u.quote) && ['Immediate', 'Priority', 'Routine'].includes(u.level)
-          ? { id: u.id, level: u.level, quote: u.quote, reason: clean(u.reason, 300) } : null
-        const warning = focus.has(w?.id) && cited(w.id, w.quote) && clean(w.text, 1200)
-          ? { id: w.id, quote: w.quote, text: w.text.trim() } : null
-        return { links, urgency, warning }
-      },
-    }
-  },
-
   // Read a link, an image or a short clip into text plus a description of what is shown.
   extract(body) {
     const caption = typeof body.caption === 'string' ? body.caption.slice(0, 500) : ''
@@ -323,64 +261,6 @@ const TASKS = {
         { type: kind, data: m.data, mime_type: m.mime_type },
       ],
       finish: finishExtract,
-    }
-  },
-
-  // Look up the named sources of a report and its main claim in public news headlines and Wikipedia,
-  // then ask the model to judge only what was found. Links can only come from what we fetched.
-  async verify(body) {
-    const claim = str(body.claim, 600, 'The claim')
-    const sources = (Array.isArray(body.sources) ? body.sources : []).slice(0, 5).map((s) => ({
-      name: str(s?.name, 160, 'A source name'),
-      sentence: typeof s?.sentence === 'string' ? s.sentence.slice(0, 600) : '',
-    }))
-    const keywords = claim.replace(/[^\p{L}\p{N}\s'-]/gu, ' ').split(/\s+/).filter((w) => w.length > 3).slice(0, 10).join(' ')
-    const looked = await Promise.all([lookUp(keywords || claim), ...sources.map((s) => lookUp(`"${s.name}"`))])
-    const results = []
-    const section = looked.map((l, i) => {
-      const label = i === 0 ? `Search for the claim (${keywords || claim})` : `Search for the source "${sources[i - 1].name}"`
-      const lines = l.found.map((f) => {
-        results.push(f)
-        return `  [${results.length}] ${f.kind}: ${f.title}${f.outlet ? ` (${f.outlet}${f.date ? `, ${f.date}` : ''})` : ''}`
-      })
-      return `${label}:\n${lines.length ? lines.join('\n') : l.reached ? '  (nothing found)' : '  (the search could not be reached)'}`
-    })
-    const reached = looked.some((l) => l.reached)
-    return {
-      input:
-        `A press officer is checking a report. Below are the report's main claim, its named sources, and the results of searching public news headlines and an encyclopaedia for each. ` +
-        `Judge only from these results. Do not use memory and do not assume a result says more than its title shows.\n` +
-        `For each named source: "found" if a result shows this person or organisation exists and is reported saying or doing what the sentence says; ` +
-        `"different" if results show they exist but nothing matches what the sentence attributes to them, or a result contradicts it; "not_found" if no result is about them. ` +
-        `For the claim: "supported" if two or more separate outlets in the results report it, "disputed" if a result contradicts it, "not_found" otherwise. ` +
-        `"evidence" is one plain sentence saying what the results show. "refs" lists the numbers of the results you relied on. ` +
-        `JSON shape: {"sources":[{"name":"","status":"not_found","evidence":"","refs":[1]}],"claim":{"status":"not_found","evidence":"","refs":[1]}}. ${DATA_RULE}\n\n` +
-        `DATA\nClaim: ${claim}\nNamed sources:\n${sources.map((s, n) => `${n + 1}. ${s.name}${s.sentence ? `: ${s.sentence}` : ''}`).join('\n') || '(none)'}\n\nRESULTS\n${section.join('\n')}`,
-      json: true,
-      finish(out) {
-        const links = (refs) =>
-          [...new Set((Array.isArray(refs) ? refs : []).map(Number))]
-            .filter((n) => Number.isInteger(n) && n >= 1 && n <= results.length)
-            .slice(0, 4)
-            .map((n) => ({ url: results[n - 1].url, title: `${results[n - 1].title}${results[n - 1].outlet ? ` (${results[n - 1].outlet})` : ''}` }))
-        const status = (v, allowed) => (allowed.includes(v) ? v : 'not_found')
-        const unreached = "We couldn't reach the search pages, so nothing was checked."
-        return {
-          sources: sources.map((s) => {
-            const hit = (Array.isArray(out.sources) ? out.sources : []).find((o) => norm(o?.name ?? '') === norm(s.name)) ?? {}
-            const l = links(hit.refs)
-            // A source cannot be 'found' without a result to point at.
-            const st = status(hit.status, ['found', 'different', 'not_found'])
-            return { name: s.name, status: st !== 'not_found' && l.length === 0 ? 'not_found' : st, evidence: reached ? String(hit.evidence ?? '').slice(0, 400) : unreached, links: l }
-          }),
-          claim: (() => {
-            const l = links(out.claim?.refs)
-            const st = status(out.claim?.status, ['supported', 'disputed', 'not_found'])
-            return { status: st !== 'not_found' && l.length === 0 ? 'not_found' : st, evidence: reached ? String(out.claim?.evidence ?? '').slice(0, 400) : unreached, links: l }
-          })(),
-          searched: { where: 'Google News headlines and Wikipedia titles', results: results.length, reached },
-        }
-      },
     }
   },
 }

@@ -5,7 +5,6 @@ import handler from '../api/model.js'
 
 const fixtures = [
   ['registry', 'brindle-market', 'brindle-market-paste.txt', 4],
-  ['response', 'tidewater-reports', 'tidewater-reports-plain.txt', 12],
 ]
 
 for (const [desk, file, plain, count] of fixtures) {

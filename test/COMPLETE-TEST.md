@@ -1,6 +1,6 @@
 # ECHO complete test
 
-**Since 17:30 on 12 December, sections 3 and 4 (Check and Response) no longer apply to the live site, since Registry is the only desk; they are kept here for the code that is still in the repo.**
+**This checklist was cut down after SpyHack ended.** The Check and Response desks were removed from the repository, so their steps (sections 3 and 4) were removed here too, and the counts below still describe the full run of the day. The complete checklist is in the `official-submission` commit.
 
 ## Run of 12 December, 17:14 to 17:32 GMT, live site at commit 3095340
 
@@ -19,7 +19,7 @@ Run in headless Chrome (puppeteer, 1280x720), localStorage cleared before each s
 
 Printing was not tried. 3.8 (clip) was not reached.
 
-One pass through everything the site does, using the documents in this folder. Allow 25 minutes for one person, or 10 with three people taking a desk each. Site: https://spyhack-eight.vercel.app/
+One pass through everything the site does, using the documents in this folder. Allow 25 minutes for one person, or 10 with three people taking a desk each. Site: https://spyhack-liart.vercel.app/
 
 **How to record a result:** write P (pass), F (fail) or S (skipped) beside each number, and for an F write what you saw. Send fails to CLA or add them to issue #34.
 
@@ -61,43 +61,6 @@ Everything in `test/` is invented. Don't load real personal data.
 | 2.7 | **Open cases**: switch between your cases and Northbridge | Each case is exactly as you left it | Pass 12 Dec 17:28 (Northbridge 22/1/1, Marlow with its undo log, Saltmarsh 5/1/1, each as left) |
 | 2.8 | Try a broken file: rename any `.txt` to `.json` and upload | A plain reason, no crash | Pass 12 Dec 17:28 ("Choose a valid JSON or CSV file. Check the example files for the expected layout." No crash) |
 
-## 3. Check
-| # | Do | Expect | Seen working |
-| --- | --- | --- | --- |
-| 3.1 | On Add, paste `check/01-named-sources.txt`, **Read it** | Read step: "Hold this one", Single named source, 3 claims | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.2 | Paste `check/all-three-reports.txt` and tick "This is several reports" | R-001 Single named source, R-002 Anonymous only, R-003 Single named source (R-003 should be Relayed only: known weak spot) | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.3 | Click a sentence | Its mark, the exact words that matched, and controls to change it | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.4 | Change a sentence's mark, then undo in the log | The standing recalculates and returns | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.5 | Paste a link from `check/links-to-try.txt` | The page's own text is filed and read | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.6 | Add `check/fictional-post.png` | The post's text is read out; a description says it is a screenshot of a social media post; standing: Unsourced | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.7 | On Add choose **File** and add `check/college-car-park-notice.pdf` | The PDF's text is filed and read: 6 claims, Single named source, Hold | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.8 | Add a short clip (your own, under 3 MB) | A transcript is filed and read | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.9 | **Check named sources on the web** on 3.1 | Priya Raman comes back not found; it says it looked in news headlines and Wikipedia | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.10 | Read the decision | One of: repeat with attribution, hold, rebut, with the reason | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.11 | Open the sheet and print it | One page with the standing, sources, cautions and limits | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.12 | **More**, then **Limits** | The measured numbers (16 of 30) and what the model can and cannot do | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.13 | Load the built-in planted story (under More on Add), then **More**, **Trace across reports** | 5 reports, 1 traced origin, the circular citation flagged | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.14 | Set confidence on one report, add a second | The second starts unset; the first keeps its value | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 3.15 | Paste something odd: nothing, one word, 50,000 characters, pasted HTML | No crash; HTML shows as text | Not run: /check/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-
-## 4. Response
-| # | Do | Expect | Seen working |
-| --- | --- | --- | --- |
-| 4.1 | Open Response, **Try the example**, **Show the evidence** | 40 reports in 9 files; **Review first** is the 2-report payroll file, **Most reported** the 12-report training notice | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.2 | Switch **Urgency** / **Volume** | The first file changes from C-002 to C-001 | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.3 | Open **R-026** | The report where someone shared sensitive details | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.4 | Split a report out of a file with a reason, then undo | Files 9 → 10 and back; both in the log | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.5 | Merge two files, then undo | As above | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.6 | **Review warning**, follow a citation, edit, **Approve locally** | Nothing is sent; the approval is recorded | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.7 | **More**, **AI review**, **Ask Gemini** | Suggestions with quotes that are in the reports; nothing merges on its own | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.8 | **More**, **Threats and defences** | Six headings, each with what is and is not defended | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.9 | **Add**, upload `response/tidewater-reports.json` | 12 reports, 6 files: bank-details report Immediate; library 3 Priority; canteen 5 Routine; two parking emails apart; one chat message | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.10 | Upload `response/tidewater-reports-plain.txt` | 12 reports in 12 files: bare text has nothing to group on | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.11 | Upload `response/odd-inputs.json` | Review lists three problems. Open two valid reports and check the markup is literal text | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.12 | Upload `response/tidewater-reports.pdf` | 12 reports, one per paragraph, as in 4.10 | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.13 | **Open cases**: switch back to Northbridge | The built-in case is untouched | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-| 4.14 | Type "roshan" in a report | The photo and the player open and can be closed. Avoid in a real demo | Not run: /response/ returns 404 on the live site since the 17:29 deploy (Registry is the only desk) |
-
 ## 5. Across the site
 | # | Do | Expect | Seen working |
 | --- | --- | --- | --- |
@@ -111,13 +74,8 @@ Tick each when you have shown it working, not when you have described it.
 
 **Intelligence Evolved (Registry):** working demo (1.1 to 1.7) · names the stage, user and problem · one measured result · sources tracked, reliability graded, audit trail (1.5, 1.8) · no real personal data.
 
-**No Time to Lie (Check):** runs on the judges' own article, image or clip (3.5 to 3.8) · shows evidence, sources and confidence (3.3, 3.9) · tested on real and fake examples with a number (3.12) · limits and misuse (3.12) · one named user (the press officer).
-
-**From Manchester with Love (Response):** NCSC problem in one sentence with the demo running · handles odd inputs (4.10, 4.11) · threats and defences (4.8) · AI judgement open to challenge (4.7, 4.4) · honest limits (the blind test: 0 of 35 wrong merges, 36 of 71 missed).
-
 **All three:** three minutes including questions; one number and one limit each.
 
 ## 7. Still untested by anyone
 - Any desk used by someone outside the team, with a timer.
-- Clips in Check, on real data.
 - Printing, on a real printer or to PDF.
