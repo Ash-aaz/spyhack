@@ -2,10 +2,13 @@
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { preview } from 'vite'
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright')
-const server = await preview({ preview: { host: '127.0.0.1', port: 4392, open: false } })
+// The repository root serves the ECHO cover. Always preview the Registry build.
+const root = fileURLToPath(new URL('../', import.meta.url))
+const server = await preview({ root, preview: { host: '127.0.0.1', port: 4392, open: false } })
 const origin = 'http://127.0.0.1:' + server.httpServer.address().port
 let browser
 try {
